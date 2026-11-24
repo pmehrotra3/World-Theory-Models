@@ -12,6 +12,8 @@
 
 # os builds file paths and creates folders.
 import os
+# subprocess runs the nvidia-smi command.
+import subprocess
 # time gives the current time for the log lines.
 import time
 # numpy handles arrays of numbers and the .npz file format.
@@ -173,21 +175,26 @@ def pick_device(compute_config):
     import torch
     # Limit the CPU threads of this process (resource limit: all jobs together stay within the core budget).
     torch.set_num_threads(compute_config["train_threads"])
+    # The GPUs are shared with other users, so we look for the one with the most free memory. We ask nvidia-smi,
+    # because asking through PyTorch would open every GPU, which fails when one of them is full. The choice is made
+    # visible as the only GPU of this process. This must happen before PyTorch touches a GPU.
+    if compute_config["device"] == "cuda" and "CUDA_VISIBLE_DEVICES" not in os.environ:
+        answer = subprocess.run(["nvidia-smi", "--query-gpu=uuid,memory.free", "--format=csv,noheader,nounits"],
+                                capture_output=True, text=True, check=False)
+        best_uuid = None
+        best_free = -1
+        # One line per GPU: its name and its free memory.
+        for line in answer.stdout.strip().splitlines():
+            pieces = line.split(",")
+            if len(pieces) == 2 and int(pieces[1]) > best_free:
+                best_free = int(pieces[1])
+                best_uuid = pieces[0].strip()
+        if best_uuid is not None:
+            os.environ["CUDA_VISIBLE_DEVICES"] = best_uuid
     # Check whether the config asks for a GPU and one is usable.
     if compute_config["device"] == "cuda" and torch.cuda.is_available():
-        # The GPUs are shared with other users, so we look for the one with the most free memory.
-        best_index = 0
-        best_free_bytes = -1
-        # Go through every GPU of the machine.
-        for gpu_index in range(torch.cuda.device_count()):
-            # Ask the GPU how many bytes are free and how many it has in total.
-            free_bytes, total_bytes = torch.cuda.mem_get_info(gpu_index)
-            # Remember this GPU if it has more free memory than the best one so far.
-            if free_bytes > best_free_bytes:
-                best_free_bytes = free_bytes
-                best_index = gpu_index
-        # Use the GPU with the most free memory.
-        device = torch.device("cuda:" + str(best_index))
+        # The chosen GPU is the first (and only) visible one.
+        device = torch.device("cuda:0")
     else:
         # Otherwise train on the CPU.
         device = torch.device("cpu")

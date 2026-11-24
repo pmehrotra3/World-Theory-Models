@@ -275,6 +275,15 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 01:16 CST - tick: walker and hopper VAE and 2 tries of cheetah's normal WTM FAILED: pick_device opened
+  every GPU to ask for its free memory and GPU 0 was full. Fixed in all three data.py (nvidia-smi + CUDA_VISIBLE_DEVICES
+  set before PyTorch opens a GPU); checked on faistos, rendering still works. VAE+encoding of walker and hopper redone
+  with .claude/jobs/data_redo.sh (writes "<env> data done (redo)" to data_chain.log; memory_chain waits for it).
+  Cheetah: VAE done (recon 0.75), WM memory DONE; normal WTM try 3 at 01:16; aux ~2.6 s/step (~2.9 h).
+  Next: check try 3 of the cheetah WTM and the finger/reacher VAEs.
+- 2026-11-24 00:49 CST - tick: all four chains alive (data 5 min in). Cheetah: 1000 + 100 episodes and held-out sets
+  collected, LowFriction (last one) running, then its VAE. Memory/controller/adapt chains waiting. No errors. Load 72,
+  disk 23 GB. Smoke test on the aux WTM memory. Next: cheetah VAE check (reconstructions), memories start.
 - 2026-11-24 00:12 CST - tick: no change, nothing of ours running on faistos. Waiting for the user on the DMC plan.
 - 2026-11-23 23:56 CST - tick: nothing of ours running on faistos. Five DMC tasks + altered worlds pushed (0ec16fb).
   Waiting for the user: start the DMC plan? retrain the controller after a change?
