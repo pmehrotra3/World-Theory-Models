@@ -9,8 +9,7 @@
 - Each chain waits for the previous one through "<env> data done", the memory logs' DONE, "<env> <algo> controller done".
   End markers: "ALL DONE (data|memory|controllers|adaptation)". A chain can be restarted: finished steps are skipped
   (except 06 and 07, which are simply redone).
-- ~/wtm_smoke.sh = tiny end-to-end test (output ~/wtm_smoke.out, runs/smoke_cheetah_run); delete its outputs when it has
-  printed SMOKE_FINISHED (they are my own test files), also ~/wtm_smoke*, ~/wtm_scale.py, ~/wtm_cr*.
+- The tiny end-to-end test passed for all three models; its files were deleted (01:53 CST).
 - Data note: the official random policy moves the cheetah less than uniform actions (0.42 vs 1.39 pixel change per step,
   2-7% still frames). Kept, to stay with the paper's procedure.
 
@@ -275,6 +274,32 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 02:57 CST - tick: no errors. All 5 cheetah WM adaptations done. Walker WM controller gen 46, mean 268.
+  Memories (of 4000): cheetah 2500/2200, walker 2300/2300, hopper 1400/1200. Disk 20 GB.
+  FAIRNESS FIX: 07_adapt adapts on uniform actions but tests on the gentler official policy. New
+  scripts/11_matched_heldout.py retests every saved round on matched data + "nothing changes" baseline
+  (runs/<env>/matched/<change>.csv); matched_chain.sh runs it after each task's adaptation (log matched_chain.log,
+  end "ALL DONE (matched)"). Cheetah WM Swap03, 10-step matched error: n=0 8.4, n=50 14.0, n=2500 7.6, n=10000 6.0
+  (official set: 2.0 -> 3.7). Models beat the baseline on both sets (17.9 / 6.9). CarRacing Phase 2 has the same
+  mismatch: its adaptation errors must not be quoted as "fine-tuning makes it worse" without this retest.
+- 2026-11-24 02:35 CST - tick: FIRST CONTROLLER: cheetah WM 276.9 +- 46.4 (normal, 100 ep). Altered, no adaptation:
+  Disable0 56, Disable1 188, Disable2 206, Disable3 171, Disable4 154, Disable5 257, Weak3 252, Swap03 12, Flip0 7,
+  LowFriction 204. Cheetah WM adaptation: Weak3 and Swap03 done, others on the 20-episode round. Memories: cheetah WTM
+  step 2000, aux 1700; walker 1700-1800; hopper 700-900 of 4000. Walker WM controller (gap job) gen 14, mean 107.
+  No errors, disk 20 GB, load 97. Results synced to the laptop (not pushed).
+- 2026-11-24 02:14 CST - tick: cheetah WM controller gen 93/100, mean 262 (done ~02:20, then 11 evals). WM memories done:
+  cheetah, walker, hopper. Cheetah WTMs step 1300-1400, walker 1200, hopper 200-500 of 4000. No errors, disk 20 GB.
+  Added fill_gap.sh: walker's WM controller uses the cores while the chain waits for cheetah's WTM memories (~03:50);
+  controller_chain skips it when it gets there.
+- 2026-11-24 01:53 CST - tick: DATA STAGE DONE for all 5 tasks. Hopper's "data done" marker had been overwritten in
+  data_chain.log (redo script appended while the chain wrote from its own offset); restored, hopper memories started.
+  Cheetah WM controller gen 59/100, mean 238 (33 s/gen). Cheetah WTMs step 900, walker 600-700 of 4000 (~2.5-3 s/step).
+  No errors. Disk 20 GB. Next: first controller ~02:20 CST, then its 11 evaluations.
+- 2026-11-24 01:36 CST - tick: no new errors. VAEs done for cheetah, walker, hopper, finger (recon 0.75/15.2/2.3/2.3);
+  reacher's training. WM memories done: cheetah, walker. WTMs training (cheetah step 300/500, walker 100, ~2.5 s/step).
+  Cheetah WM controller gen 25/100, mean 152 (47 s/gen while data runs). Disk 20 GB, load 103 (data + CMA-ES).
+  RISK: walker and hopper lie on the floor in most random data, so the VAE/memories hardly see them upright; walker
+  reconstruction is blurred. May limit these two tasks (paper's remedy: data rounds with the trained controller).
 - 2026-11-24 01:16 CST - tick: walker and hopper VAE and 2 tries of cheetah's normal WTM FAILED: pick_device opened
   every GPU to ask for its free memory and GPU 0 was full. Fixed in all three data.py (nvidia-smi + CUDA_VISIBLE_DEVICES
   set before PyTorch opens a GPU); checked on faistos, rendering still works. VAE+encoding of walker and hopper redone

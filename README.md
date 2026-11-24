@@ -41,6 +41,10 @@ After a change (needs the held-out data of that change first):
     python scripts/07_adapt.py --algo world_models --seed 0 --change SwapPedals
     python scripts/07_adapt.py --algo world_theory_model --seed 0 --change SwapPedals     # --relink-first changes the edit order
 
+Test the adapted memories on new episodes with the same kind of actions they adapted on:
+
+    python scripts/11_matched_heldout.py --env cheetah_run --change Swap03
+
 Figures and report:
 
     python scripts/08_figures.py
