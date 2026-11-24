@@ -118,7 +118,10 @@ def encode_all(vae, paths, num_heldout, device):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Encode frames to mu and logvar (official series.py).")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # With this flag the script encodes the NORMAL-world episodes (episodes_normal -> series_normal.npz).
     parser.add_argument("--normal-world", action="store_true")
@@ -129,6 +132,8 @@ def main():
     parser.add_argument("--episodes-dir", default=None)
     parser.add_argument("--output-name", default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Read the experiment config.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     # The shared folder of this seed: runs/<experiment>/shared/<seed>.

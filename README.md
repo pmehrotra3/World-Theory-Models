@@ -1,6 +1,7 @@
 # World Theory Models
 
-World Models (Ha & Schmidhuber, 2018) and the World Theory Model (WTM) on CarRacing-v3, in PyTorch.
+World Models (Ha & Schmidhuber, 2018) and the World Theory Model (WTM) from pixels, on CarRacing-v3 and five tasks of
+the DeepMind Control Suite, in PyTorch.
 
 The agents are Vision (VAE) -> Memory -> Controller. They share the same vision model and the same linear
 controller trained with CMA-ES in the real environment. Only the memory differs:
@@ -56,8 +57,8 @@ Figures and report:
 | `algorithms/world_models/` | PyTorch port of the official World Models code |
 | `algorithms/world_theory_model/` | the normal World Theory Model |
 | `algorithms/world_theory_model_aux/` | the World Theory Model with the auxiliary head |
-| `envs/` | the standard, randomized and changed CarRacing environments |
-| `configs/` | every size, count and learning rate |
+| `envs/` | one self-contained folder per environment: normal, randomized and altered worlds |
+| `configs/` | one folder per environment: every size, count and learning rate |
 | `scripts/` | the pipeline, in order |
 | `tests/` | unit tests, and the check of the port against the official trained weights |
 | `references/` | the official code (submodule) and the World Models paper |
@@ -71,19 +72,26 @@ Figures and report:
 | `world_models`, `world_models_controller_seed1` | World Models, two controller seeds |
 | `world_theory_model` | normal WTM, memory reads [z, E] |
 | `world_theory_model_aux` | WTM aux, memory reads [z, a], head weight 4 at t+1, t+5, t+10 |
-| `ablation_normal_action_input` | normal WTM reading [z, a] (`configs/ablations/normal_action_input.yaml`) |
-| `ablation_aux_weight1`, `ablation_aux_weight1_controller_seed1` | WTM aux with a weaker head (`configs/ablations/aux_weight1.yaml`), two controller seeds |
+| `ablation_normal_action_input` | normal WTM reading [z, a] (`configs/carracing/ablations/normal_action_input.yaml`) |
+| `ablation_aux_weight1`, `ablation_aux_weight1_controller_seed1` | WTM aux with a weaker head (`configs/carracing/ablations/aux_weight1.yaml`), two controller seeds |
 
 Each folder in `algorithms/` is self-contained and shares no code with the others.
 
-## Changed environments
+## Environments
 
-`SwapPedals`, `WeakGas`, `NoBrake`, `NoGas`, `FlipSteer`, `WeakSteer`, `LowGrip`, `SwapPedalsWeakSteer`
-(environment id `CarRacingWM-<name>-v0`).
+| `--env` | Task | Normal world | Altered worlds |
+|---|---|---|---|
+| `carracing` | CarRacing-v3 | `CarRacingWM-v0` | SwapPedals, WeakGas, NoBrake, NoGas, FlipSteer, WeakSteer, LowGrip, SwapPedalsWeakSteer |
+| `cheetah_run` | HalfCheetah (DMC cheetah-run) | `CheetahRunWM-v0` | Disable0 to Disable5, Weak3, Swap03, Flip0, LowFriction |
+| `walker_walk` | DMC walker-walk | `WalkerWalkWM-v0` | Disable0, Weak3, Swap03, Flip0, LowFriction |
+| `hopper_stand` | DMC hopper-stand | `HopperStandWM-v0` | Disable0, Weak2, Swap02, Flip0, LowFriction |
+| `finger_spin` | DMC finger-spin | `FingerSpinWM-v0` | Disable0, Weak1, Swap01, Flip0, LowFriction |
+| `reacher_easy` | DMC reacher-easy | `ReacherEasyWM-v0` | Disable0, Weak1, Swap01, Flip0, HighDamping |
 
-## DeepMind Control Suite environments
+Each environment has its own self-contained folder in `envs/`, its own configs in `configs/` and its own results in
+`runs/`. Every script takes `--env` (default `carracing`). All observations are 64x64 pixels. The altered world
+`<prefix>-<name>-v0` and the randomized training worlds `<prefix>-Random-v0` are registered for each.
 
-All 51 tasks of the suite (19 domains) are available from 64x64 pixels as `DMCWM-<domain>-<task>-v0`. Five of them
-also have randomized worlds (`-Random-v0`) and altered worlds: `cheetah-run`, `walker-walk`, `hopper-stand`,
-`finger-spin` and `reacher-easy`. The altered worlds are listed in `envs/dmc/tasks.py`, for example
-`DMCWM-cheetah-run-swap_0_3-v0`. The training scripts support CarRacing only so far.
+Retrain a controller in an altered world, starting from the trained one:
+
+    python scripts/05_train_controller.py --env cheetah_run --algo world_models --method cmaes --change Swap03 --generations 10

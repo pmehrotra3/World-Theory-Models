@@ -34,8 +34,6 @@ import pandas as pd
 # Helpers: timestamped printing and reading configs.
 from algorithms.world_models.data import log_message, load_config
 
-# The changed worlds of the sweep, in the order they are shown (mild ones first).
-SWEEP_CHANGES = ["WeakGas", "NoBrake", "WeakSteer", "LowGrip", "SwapPedalsWeakSteer", "SwapPedals", "NoGas", "FlipSteer"]
 
 
 # What it does:
@@ -157,7 +155,7 @@ def html_table(header, rows, caption=""):
 #   experiment_dir: string.   runs: list of {"run", "label", "memory_log"}.
 # Returns:
 #   html: string.
-def table_normal_world(experiment_dir, runs):
+def table_normal_world(experiment_dir, runs, environment_config):
     # The header: the generations at which CMA-ES evaluated the mean solution.
     generations = [25, 50, 75, 100, 125, 150]
     header = ["Agent", "Return, 100 episodes", "2nd CMA-ES seed"]
@@ -167,8 +165,8 @@ def table_normal_world(experiment_dir, runs):
     rows = []
     for run in runs:
         # The final evaluation and the second seed's.
-        final = read_eval(os.path.join(experiment_dir, run["run"], "0", "eval_CarRacingWM-v0.txt"))
-        second = read_eval(os.path.join(experiment_dir, run["run"] + "_controller_seed1", "0", "eval_CarRacingWM-v0.txt"))
+        final = read_eval(os.path.join(experiment_dir, run["run"], "0", "eval_" + environment_config["id_prefix"] + "-v0.txt"))
+        second = read_eval(os.path.join(experiment_dir, run["run"] + "_controller_seed1", "0", "eval_" + environment_config["id_prefix"] + "-v0.txt"))
         # Skip runs without a controller yet.
         if final is None:
             continue
@@ -195,15 +193,15 @@ def table_normal_world(experiment_dir, runs):
 #   experiment_dir: string.   runs: list of run dictionaries.
 # Returns:
 #   html: string.
-def table_sweep(experiment_dir, runs):
+def table_sweep(experiment_dir, runs, environment_config):
     header = ["World"]
     for run in runs:
         header.append(run["label"])
     rows = []
     # The normal world first, then the changes.
-    worlds = [("normal", "eval_CarRacingWM-v0.txt")]
-    for change in SWEEP_CHANGES:
-        worlds.append((change, "eval_CarRacingWM-" + change + "-v0.txt"))
+    worlds = [("normal", "eval_" + environment_config["id_prefix"] + "-v0.txt")]
+    for change in environment_config["evaluation_changes"]:
+        worlds.append((change, "eval_" + environment_config["id_prefix"] + "-" + change + "-v0.txt"))
     for name, file_name in worlds:
         row = [name]
         for run in runs:
@@ -347,7 +345,10 @@ def image_uri(relative_path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Build the final HTML report.")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--template", default="reports/report_template.html")
     parser.add_argument("--output", default="reports/final_report.html")
     parser.add_argument("--figures-dir", default="figures")
@@ -358,6 +359,8 @@ def main():
     parser.add_argument("--ablations", default="ablation_normal_action_input=WTM with memory input [z a],"
                                                "ablation_aux_weight1=WTM aux with weight 1")
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
@@ -375,14 +378,14 @@ def main():
     with open(os.path.join(PROJECT_ROOT, args.template)) as template_file:
         html = template_file.read()
     # The tables.
-    html = html.replace("{{NORMAL_WORLD}}", table_normal_world(experiment_dir, runs))
+    html = html.replace("{{NORMAL_WORLD}}", table_normal_world(experiment_dir, runs, experiment_config["environment"]))
     # The ablations get their own table, so they are never mixed with the three algorithms.
     ablations = []
     for entry in args.ablations.split(","):
         pieces = entry.strip().split("=", 1)
         ablations.append({"run": pieces[0], "label": pieces[1], "memory_log": "04_train_memory_" + pieces[0] + "_seed0.log"})
-    html = html.replace("{{ABLATIONS}}", table_normal_world(experiment_dir, ablations))
-    html = html.replace("{{SWEEP}}", table_sweep(experiment_dir, runs))
+    html = html.replace("{{ABLATIONS}}", table_normal_world(experiment_dir, ablations, experiment_config["environment"]))
+    html = html.replace("{{SWEEP}}", table_sweep(experiment_dir, runs, experiment_config["environment"]))
     html = html.replace("{{PHASE2}}", table_phase2(figures_dir, runs))
     html = html.replace("{{SUMMARY}}", table_summary(figures_dir))
     html = html.replace("{{EXAMPLES}}", table_examples(figures_dir, ["normal", "SwapPedals", "WeakGas"]))

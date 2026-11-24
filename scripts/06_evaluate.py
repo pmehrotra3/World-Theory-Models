@@ -29,7 +29,10 @@ def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Evaluate an agent on real episodes (official model.py norender).")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -46,6 +49,8 @@ def main():
     parser.add_argument("--memory-file", default="memory.pt")
     parser.add_argument("--policy-file", default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Each algorithm folder is self-contained, so take the functions from the chosen algorithm's folder.
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config

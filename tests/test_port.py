@@ -167,7 +167,7 @@ def reorder_lstm_gates(tensorflow_values, rnn_size):
 # What it does:
 #   Builds our MDN-RNN and fills it with the official weights from rnn/rnn.json.
 # Inputs:
-#   wm_config: dictionary, the contents of configs/world_models.yaml.
+#   wm_config: dictionary, the contents of configs/carracing/world_models.yaml.
 # Returns:
 #   rnn: an MDNRNN with the official weights.
 def load_official_rnn(wm_config):
@@ -235,7 +235,7 @@ def load_official_controller():
 #   vae, rnn, controller: our three modules with the official weights.
 def load_official_agent():
     # Read our World Models config (network sizes).
-    wm_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_models.yaml"))
+    wm_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_models.yaml"))
     # Load the three parts.
     vae = load_official_vae()
     rnn = load_official_rnn(wm_config)

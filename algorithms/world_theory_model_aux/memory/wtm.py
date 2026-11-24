@@ -81,7 +81,7 @@ class WorldTheoryModel(MemoryModel):
     # What it does:
     #   Creates the codebook, the settings, the links, the four networks and the memory.
     # Inputs:
-    #   config: dictionary, the "wtm" section of configs/world_theory_model_aux.yaml.
+    #   config: dictionary, the "wtm" section of configs/<environment>/world_theory_model_aux.yaml.
     #   num_episodes: integer, the number of training episodes (each gets its own settings).
     #   change_scale: numpy array of shape (32,) from compute_change_scale.
     # Returns:

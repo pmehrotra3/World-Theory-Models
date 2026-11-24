@@ -207,10 +207,17 @@ def save_reconstructions(vae, heldout_frames, device, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train the VAE (official vae_train.py).")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
-    parser.add_argument("--wm-config", default="configs/world_models.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
+    parser.add_argument("--wm-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
+    if args.wm_config is None:
+        args.wm_config = "configs/" + args.env + "/world_models.yaml"
     # Read the two config files.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     wm_config = load_config(os.path.join(PROJECT_ROOT, args.wm_config))

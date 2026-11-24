@@ -87,7 +87,7 @@ def policy_file_name(policy_seed):
 #   Trains the controller with PPO inside the dream and saves it.
 # Inputs:
 #   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
-#   experiment_config: dictionary of configs/experiment.yaml.
+#   experiment_config: dictionary of configs/<environment>/experiment.yaml.
 # Returns: nothing.
 def train_with_ppo(args, parts, experiment_config):
     # Shorter names for the helpers we use most.
@@ -129,7 +129,8 @@ def train_with_ppo(args, parts, experiment_config):
     else:
         dream_env = parts["DreamEnv"](model, starts, ppo_config["num_dream_envs"], ppo_config["horizon"])
     feature_size = model.z_size + model.rnn_size
-    agent = parts["ActorCritic"](feature_size, model.action_size, ppo_config["hidden_size"]).to(device)
+    agent = parts["ActorCritic"](feature_size, model.action_size, ppo_config["hidden_size"],
+                                 experiment_config["environment"]["action_mapping"]).to(device)
     # Open the CSV log and write its header.
     log_file = open(os.path.join(run_dir, "ppo_train_log" + policy_file_name(args.policy_seed)[6:-3] + ".csv"), "w")
     log_file.write("imagined_steps,mean_dream_reward,policy_loss,value_loss,entropy,approximate_kl\n")
@@ -147,7 +148,7 @@ def train_with_ppo(args, parts, experiment_config):
 #   (so 06_evaluate.py and 07_adapt.py load it like any controller).
 # Inputs:
 #   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
-#   experiment_config: dictionary of configs/experiment.yaml.
+#   experiment_config: dictionary of configs/<environment>/experiment.yaml.
 # Returns: nothing.
 def train_with_cmaes(args, parts, experiment_config):
     # Each algorithm folder has its own copy of the CMA-ES code.
@@ -158,7 +159,7 @@ def train_with_cmaes(args, parts, experiment_config):
     else:
         from algorithms.world_theory_model_aux.controller.cmaes import train_cmaes
     log_message = parts["log_message"]
-    # The official numbers live in configs/world_models.yaml (section "cmaes"); the budget may be reduced there.
+    # The official numbers live in configs/<environment>/world_models.yaml (section "cmaes"); the budget may be reduced there.
     cmaes_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.cmaes_config))["cmaes"]
     # The folders.
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
@@ -167,20 +168,36 @@ def train_with_cmaes(args, parts, experiment_config):
     if args.run_name is not None:
         run_name = args.run_name
     run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
-    parts["save_config"]({"seed": args.seed, "algo": args.algo, "method": "cmaes", "cmaes": cmaes_config,
-                          "experiment": experiment_config}, os.path.join(run_dir, "controller_config_used.yaml"))
     # The fixed parts of the agent and the settings of the run.
     paths = {"vae": os.path.join(shared_dir, "vae.pt"), "memory": os.path.join(run_dir, "memory.pt")}
     settings = {"env_id": experiment_config["phase1"]["eval_env_id"], "num_workers": experiment_config["compute"]["num_workers"],
-                "run_dir": run_dir, "seed": args.seed * 100 + args.cma_seed}
+                "run_dir": run_dir, "seed": args.seed * 100 + args.cma_seed,
+                "action_mapping": experiment_config["environment"]["action_mapping"], "start_parameters": None}
+    # Numbers given on the command line replace the config values.
+    if args.generations is not None:
+        cmaes_config["max_generations"] = args.generations
+    if args.eval_every is not None:
+        cmaes_config["eval_every_generations"] = args.eval_every
+    if args.sigma is not None:
+        cmaes_config["sigma_init"] = args.sigma
+    # Retraining in an altered world: its environment, its own output folder, and the trained controller as the start.
+    if args.change is not None:
+        settings["env_id"] = experiment_config["environment"]["id_prefix"] + "-" + args.change + "-v0"
+        checkpoint = torch.load(os.path.join(run_dir, "policy.pt"), map_location="cpu")
+        settings["start_parameters"] = checkpoint["parameters"].numpy()
+        settings["run_dir"] = os.path.join(run_dir, "retrain", args.change)
+        os.makedirs(settings["run_dir"], exist_ok=True)
     if args.workers is not None:
         settings["num_workers"] = args.workers
+    # Save the configs used by this run.
+    parts["save_config"]({"seed": args.seed, "algo": args.algo, "method": "cmaes", "cmaes": cmaes_config,
+                          "experiment": experiment_config}, os.path.join(settings["run_dir"], "controller_config_used.yaml"))
     log_message("CMA-ES in the real env for " + args.algo + ": population " + str(cmaes_config["population_size"]) + ", "
                 + str(cmaes_config["episodes_per_candidate"]) + " episodes per candidate, " + str(cmaes_config["max_generations"])
                 + " generations, " + str(settings["num_workers"]) + " workers")
     best_parameters, best_score = train_cmaes(paths, cmaes_config, settings, log_message)
     # Save the best controller as policy.pt, the file the other scripts load.
-    shutil.copy(os.path.join(run_dir, "controller_cmaes_best.pt"), os.path.join(run_dir, "policy.pt"))
+    shutil.copy(os.path.join(settings["run_dir"], "controller_cmaes_best.pt"), os.path.join(settings["run_dir"], "policy.pt"))
     log_message("best CMA-ES controller: " + str(round(best_score, 1)) + " -> saved as policy.pt")
 
 
@@ -192,7 +209,10 @@ def main():
     parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--method", choices=["ppo", "cmaes"], default="ppo")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -202,10 +222,21 @@ def main():
     # Worker processes for CMA-ES (None = the config value).
     parser.add_argument("--workers", type=int, default=None)
     # The config file that holds the "cmaes" section (default: the World Models config).
-    parser.add_argument("--cmaes-config", default="configs/world_models.yaml")
+    parser.add_argument("--cmaes-config", default=None)
     # Extra CMA-ES seed (different search and episode seeds on the same memory model), for error bars.
     parser.add_argument("--cma-seed", type=int, default=0)
+    # Retrain the controller in an ALTERED world (CMA-ES only): start at the trained controller policy.pt and search in
+    # <id_prefix>-<change>-v0. The result goes to <run folder>/retrain/<change>/ (policy.pt is not touched).
+    parser.add_argument("--change", default=None)
+    # Optional CMA-ES numbers of a retraining (None = the config values).
+    parser.add_argument("--generations", type=int, default=None)
+    parser.add_argument("--eval-every", type=int, default=None)
+    parser.add_argument("--sigma", type=float, default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
+    if args.cmaes_config is None:
+        args.cmaes_config = "configs/" + args.env + "/world_models.yaml"
     # Get the chosen algorithm's own functions and read the experiment config.
     parts = load_algorithm_parts(args.algo)
     experiment_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.experiment_config))

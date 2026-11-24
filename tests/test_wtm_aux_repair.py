@@ -77,7 +77,7 @@ def make_data_from_model(model, true_link, num_transitions):
 def test_repair_finds_swapped_links():
     # Build the model, freeze it, and read the repair config.
     model = build_strong_model()
-    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model_aux.yaml"))["repair"]
+    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model_aux.yaml"))["repair"]
     # Try the re-link edit first in this test.
     repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
     # The "real world" has gas and brake swapped: links [0, 2, 1]. Use 10 transitions.
@@ -106,7 +106,7 @@ def test_repair_finds_swapped_links():
 def test_repair_keeps_an_unchanged_world():
     # Build the model, freeze it, and read the repair config (default edit order).
     model = build_strong_model()
-    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model_aux.yaml"))["repair"]
+    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model_aux.yaml"))["repair"]
     # The "real world" is the model with its own links.
     data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10)
     # Repair the model.
@@ -124,7 +124,7 @@ def test_repair_keeps_an_unchanged_world():
 def test_repair_unlinks_a_dead_action():
     # Build the model, freeze it, and read the repair config with re-link first.
     model = build_strong_model()
-    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model_aux.yaml"))["repair"]
+    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model_aux.yaml"))["repair"]
     repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
     # The "real world" has a dead brake: links [0, 1, -1]. Re-linking needs 2 transitions (config).
     data = make_data_from_model(model, torch.tensor([0, 1, -1]), 2)

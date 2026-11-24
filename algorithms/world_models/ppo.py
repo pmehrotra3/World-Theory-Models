@@ -52,12 +52,14 @@ class ActorCritic(nn.Module):
     #   hidden_size: integer, hidden units per layer (CleanRL uses 64).
     # Returns:
     #   Nothing (it builds the object).
-    def __init__(self, feature_size=288, action_size=3, hidden_size=64):
+    def __init__(self, feature_size=288, action_size=3, hidden_size=64, action_mapping="carracing"):
         # Let nn.Module set itself up.
         super().__init__()
         # Remember the sizes, so a saved policy can be rebuilt.
         self.feature_size = feature_size
         self.action_size = action_size
+        # Remember how raw actions become environment actions (see map_raw_action_to_env_action).
+        self.action_mapping = action_mapping
         self.hidden_size = hidden_size
         # CleanRL: the critic — two tanh hidden layers, then one value (output scale 1.0).
         self.critic = nn.Sequential(
@@ -129,7 +131,7 @@ class ActorCritic(nn.Module):
         # Squash the sample to [-1, 1]^3 with tanh. Shape (batch, 3).
         raw_action = torch.tanh(gaussian_action)
         # Official: model.py lines 113-114 — the same action mapping as the World Models controller.
-        env_action = map_raw_action_to_env_action(raw_action)
+        env_action = map_raw_action_to_env_action(raw_action, self.action_mapping)
         # Give the environment action back.
         return env_action
 
@@ -356,7 +358,8 @@ def train_ppo(agent, dream_env, ppo_config, total_steps, log_message, log_file):
 def save_policy(agent, path):
     # Collect the weights and the sizes in one dictionary.
     checkpoint = {"state_dict": agent.state_dict(), "feature_size": agent.feature_size,
-                  "action_size": agent.action_size, "hidden_size": agent.hidden_size}
+                  "action_size": agent.action_size, "hidden_size": agent.hidden_size,
+                  "action_mapping": agent.action_mapping}
     # Write to a temporary file first, then rename it, so a crash never leaves a half-written file.
     torch.save(checkpoint, path + ".tmp")
     os.replace(path + ".tmp", path)
@@ -372,7 +375,11 @@ def load_policy(path, device):
     # Read the checkpoint onto the device.
     checkpoint = torch.load(path, map_location=device)
     # Rebuild the networks with the saved sizes.
-    agent = ActorCritic(checkpoint["feature_size"], checkpoint["action_size"], checkpoint["hidden_size"])
+    # Checkpoints without the entry are CarRacing policies.
+    action_mapping = "carracing"
+    if "action_mapping" in checkpoint:
+        action_mapping = checkpoint["action_mapping"]
+    agent = ActorCritic(checkpoint["feature_size"], checkpoint["action_size"], checkpoint["hidden_size"], action_mapping)
     # Copy the saved weights into them.
     agent.load_state_dict(checkpoint["state_dict"])
     # Move the policy to the device and give it back.

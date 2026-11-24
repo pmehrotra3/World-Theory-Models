@@ -187,7 +187,10 @@ def draw_error_curve(errors_by_model, title, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Pictures of next-frame predictions for the report.")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # The run folders of the three memories.
     parser.add_argument("--wm-run", default="world_models")
@@ -206,6 +209,8 @@ def main():
     # Where the PNG and CSV go (default: runs/<experiment>/figures/examples_<world>.png / .csv).
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])

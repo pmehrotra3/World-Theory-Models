@@ -164,7 +164,7 @@ def split_episode_files(paths, heldout_fraction):
 # What it does:
 #   Chooses where training runs: the GPU with the most free memory, or the CPU.
 # Inputs:
-#   compute_config: dictionary, the "compute" section of configs/experiment.yaml
+#   compute_config: dictionary, the "compute" section of configs/<environment>/experiment.yaml
 #     ("device": "cuda" or "cpu";  "train_threads": CPU threads used by a training process).
 # Returns:
 #   device: a torch.device, for example cuda:2 or cpu.

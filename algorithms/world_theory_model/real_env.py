@@ -44,7 +44,11 @@ def load_agent(paths, device):
     # Load the controller C: a PPO policy, or the linear CMA-ES controller (checkpoint with "controller": "linear").
     checkpoint = torch.load(paths["policy"], map_location=device)
     if "controller" in checkpoint and checkpoint["controller"] == "linear":
-        agent = LinearController(checkpoint["input_size"], checkpoint["action_size"])
+        # Checkpoints without the entry are CarRacing controllers.
+        action_mapping = "carracing"
+        if "action_mapping" in checkpoint:
+            action_mapping = checkpoint["action_mapping"]
+        agent = LinearController(checkpoint["input_size"], checkpoint["action_size"], action_mapping)
         agent.set_parameters_from_vector(checkpoint["parameters"].cpu().numpy())
         agent = agent.to(device)
     else:

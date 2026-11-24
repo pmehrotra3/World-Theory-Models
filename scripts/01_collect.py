@@ -44,7 +44,7 @@ from algorithms.world_models.controller.linear import LinearController
 # What it does:
 #   Builds the random policy of one episode: a VAE, an MDN-RNN and a controller with random weights.
 # Inputs:
-#   wm_config: dictionary, the contents of configs/world_models.yaml.
+#   wm_config: dictionary, the contents of configs/<environment>/world_models.yaml.
 #   random_generator: a numpy random Generator seeded with the episode seed.
 # Returns:
 #   vae, rnn, controller: the three models with random Cauchy weights.
@@ -55,8 +55,9 @@ def build_random_policy(wm_config, random_generator):
     vae = ConvVAE(z_size=wm_config["vae"]["z_size"])
     # Build the MDN-RNN from its config section.
     rnn = MDNRNN(wm_config["mdn_rnn"])
-    # Build the linear controller (288 inputs, 3 actions).
-    controller = LinearController(wm_config["controller"]["input_size"], wm_config["controller"]["action_size"])
+    # Build the linear controller (288 inputs, one output per action dimension).
+    controller = LinearController(wm_config["controller"]["input_size"], wm_config["controller"]["action_size"],
+                                  wm_config["controller"]["action_mapping"])
     # Official: model.py lines 147-148 — random Cauchy weights for the controller.
     controller.set_random_parameters(random_generator, stdev)
     # Official: vae/vae.py line 150 and rnn/rnn.py line 226 — set_model_params divides the values it is
@@ -191,9 +192,12 @@ def parse_arguments():
     # Create the argument reader.
     parser = argparse.ArgumentParser(description="Collect random-policy episodes (official extract.py).")
     # The experiment config (seeds, counts, workers).
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     # The World Models config (network sizes, collection numbers).
-    parser.add_argument("--wm-config", default="configs/world_models.yaml")
+    parser.add_argument("--wm-config", default=None)
     # The experiment seed; outputs go to runs/<experiment>/shared/<seed>/episodes.
     parser.add_argument("--seed", type=int, default=0)
     # Optional overrides of the config values (None means "use the config").
@@ -217,6 +221,10 @@ def parse_arguments():
     parser.add_argument("--round", type=int, default=1)
     # Read the arguments.
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
+    if args.wm_config is None:
+        args.wm_config = "configs/" + args.env + "/world_models.yaml"
     # Give them back.
     return args
 
@@ -224,7 +232,7 @@ def parse_arguments():
 # What it does:
 #   Fills in the settings of this run from the configs and the command-line overrides.
 # Inputs:
-#   args: the parsed arguments.   experiment_config: dictionary of configs/experiment.yaml.
+#   args: the parsed arguments.   experiment_config: dictionary of configs/<environment>/experiment.yaml.
 # Returns:
 #   settings: dictionary with "num_episodes", "num_workers", "env_id", "output_dir".
 def resolve_settings(args, experiment_config):
@@ -250,7 +258,7 @@ def resolve_settings(args, experiment_config):
     if args.heldout_change is not None:
         # Use the changed env, and the count and fixed seeds of the held-out set from the config.
         settings["num_episodes"] = experiment_config["phase2"]["heldout_episodes"]
-        settings["env_id"] = "CarRacingWM-" + args.heldout_change + "-v0"
+        settings["env_id"] = experiment_config["environment"]["id_prefix"] + "-" + args.heldout_change + "-v0"
         settings["seed_offset"] = experiment_config["phase2"]["heldout_seed_start"]
         settings["output_dir"] = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"],
                                               "shared", str(args.seed), "episodes_heldout_" + args.heldout_change)
@@ -327,7 +335,7 @@ def run_policy_episode(env, seed, policy, max_frames):
 # What it does:
 #   Builds the list of jobs, one per episode.
 # Inputs:
-#   settings: dictionary from resolve_settings.   wm_config: dictionary of configs/world_models.yaml.
+#   settings: dictionary from resolve_settings.   wm_config: dictionary of configs/<environment>/world_models.yaml.
 #   experiment_seed: integer, the seed of the experiment.
 # Returns:
 #   jobs: list of dictionaries, each with "seed", "env_id", "output_path", "wm_config".

@@ -291,7 +291,10 @@ def write_summary_table(table, runs, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Draw the Phase 2 figures.")
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     # The World Models run folder (under runs/<experiment>/) that holds its Phase 2 results.
     parser.add_argument("--wm-run", default="world_models")
     # The WTM run folders, comma separated, each as "folder=legend text" (the legend text is optional).
@@ -300,6 +303,8 @@ def main():
     # The output folder name under runs/<experiment>/ (default "figures").
     parser.add_argument("--figures-dir", default="figures")
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])

@@ -16,12 +16,17 @@ import torch.nn as nn
 
 
 # What it does:
-#   Maps raw actions in [-1, 1]^3 to environment actions, exactly as the official controller does.
+#   Maps raw actions in [-1, 1] to environment actions.
 # Inputs:
-#   raw_action: tensor of shape (batch, 3) with values in [-1, 1] (the output of a tanh).
+#   raw_action: tensor of shape (batch, m) with values in [-1, 1] (the output of a tanh).
+#   action_mapping: string. "carracing" = the official mapping to (steer, gas, brake); "identity" = the raw action is
+#   the environment action (the MuJoCo tasks, whose motors take numbers in [-1, 1]).
 # Returns:
-#   env_action: tensor of shape (batch, 3): steer in [-1, 1], gas in [0, 1], brake in [0, 1].
-def map_raw_action_to_env_action(raw_action):
+#   env_action: tensor of shape (batch, m). For "carracing": steer in [-1, 1], gas in [0, 1], brake in [0, 1].
+def map_raw_action_to_env_action(raw_action, action_mapping="carracing"):
+    # MuJoCo: nothing to do.
+    if action_mapping == "identity":
+        return raw_action
     # Steering is used as it is. steer has shape (batch,).
     steer = raw_action[:, 0]
     # Official: model.py line 113 — gas = (a1 + 1) / 2 maps [-1, 1] to [0, 1]. gas has shape (batch,).
@@ -35,21 +40,25 @@ def map_raw_action_to_env_action(raw_action):
 
 
 # What it is:
-#   The linear controller a = tanh(W x + b), with W of shape (288, 3) and b of shape (3,): 867 parameters.
+#   The linear controller a = tanh(W x + b), with W of shape (288, m) and b of shape (m,):
+#   289 x m parameters (867 for CarRacing, where m = 3).
 class LinearController(nn.Module):
 
     # What it does:
     #   Creates the single linear layer.
     # Inputs:
-    #   input_size: integer, size of the features [z, h] (288).   action_size: integer (3).
+    #   input_size: integer, size of the features [z, h] (288).   action_size: integer m (3 for CarRacing).
+    #   action_mapping: string, see map_raw_action_to_env_action.
     # Returns:
     #   Nothing (it builds the object).
-    def __init__(self, input_size=288, action_size=3):
+    def __init__(self, input_size=288, action_size=3, action_mapping="carracing"):
         # Let nn.Module set itself up.
         super().__init__()
         # Remember the two sizes.
         self.input_size = input_size
         self.action_size = action_size
+        # Remember how raw actions become environment actions.
+        self.action_mapping = action_mapping
         # Official: model.py lines 74-76 — one weight matrix (288 x 3) and one bias (3): 867 parameters.
         self.linear = nn.Linear(input_size, action_size)
 
@@ -63,7 +72,7 @@ class LinearController(nn.Module):
         # Official: model.py line 111 — action = tanh(features . W + b). raw_action has shape (batch, 3).
         raw_action = torch.tanh(self.linear(features))
         # Official: model.py lines 113-114 — map gas to [0, 1] and clip brake to [0, 1].
-        env_action = map_raw_action_to_env_action(raw_action)
+        env_action = map_raw_action_to_env_action(raw_action, self.action_mapping)
         # Give the environment action back.
         return env_action
 

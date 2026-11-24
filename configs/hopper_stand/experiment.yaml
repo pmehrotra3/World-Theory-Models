@@ -1,0 +1,176 @@
+# The experiment: seeds, world changes, rounds and budgets.
+
+# Name of the experiment: outputs go to runs/<experiment_name>/...
+experiment_name: hopper_stand
+
+# The environment.
+environment:
+  # Environment IDs are <id_prefix>-v0, <id_prefix>-Random-v0 and <id_prefix>-<change>-v0.
+  id_prefix: HopperStandWM
+  # Number of action dimensions, and how the controller's numbers in [-1, 1] become actions:
+  # "carracing" = the official (steer, gas, brake) mapping, "identity" = used as they are.
+  action_size: 4
+  action_mapping: identity
+  # Entry of the true state that the linear probe predicts (the horizontal speed).
+  probe_state_index: 7
+  # Altered worlds in which every agent is evaluated without adaptation.
+  evaluation_changes: [Disable0, Weak2, Swap02, Flip0, LowFriction]
+# Random seeds to run.
+seeds: [0]
+
+# CPU budget.
+compute:
+  # The most CPU cores all running jobs together may use.
+  max_total_cores: 100
+  # Worker processes for data collection and evaluation (each uses 1 torch thread = 1 core).
+  num_workers: 100
+  # Torch threads used by a training process (only matters when training on CPU).
+  train_threads: 16
+  # Where training runs: "cuda" uses a GPU when one is available, "cpu" never does.
+  device: cuda
+
+# Phase 1 data collection (official extract.py: 64 workers x 200 episodes, first 10,000 used).
+collect:
+  # Training worlds: new random physics at every reset.
+  env_id: HopperStandWM-Random-v0
+  # Number of random-policy episodes (the official code uses 10,000).
+  num_episodes: 1000
+  # Fraction of the episodes held out to measure the memory models' loss.
+  heldout_fraction: 0.05
+
+# Normal-world data (standard robot, random policy). The WTM fits its one settings table theta to it after
+# training and measures its noise floor epsilon_0 on the held-out part (paper, "After training").
+normal_world:
+  # The standard robot.
+  env_id: HopperStandWM-v0
+  # Number of random-policy episodes.
+  num_episodes: 100
+  # Added to the episode seeds, so these tracks differ from the training tracks.
+  seed_offset: 500000
+  # Fraction of these episodes held out for epsilon_0.
+  heldout_fraction: 0.2
+
+# Phase 1 memory-model training (scripts/04_train_memory.py).
+memory:
+  # Controlled comparison: the MDN-RNN gets a reward head, so PPO in the dream has rewards for both algorithms.
+  # (configs/<environment>/world_models.yaml keeps use_reward_head: false for the faithful port; this value overrides it.)
+  wm_use_reward_head: true
+  # Print a progress line every this many training steps.
+  log_every_steps: 100
+  # Measure the held-out loss and save a checkpoint every this many training steps.
+  eval_every_steps: 500
+  # WTM dream: "none" = deterministic, "vae" = clean mean + fresh VAE noise each step.
+  wtm_dream_noise: none
+  # WTM reward network's next-latent convention: "persistent" (matches noise "none") or "fresh" (matches "vae").
+  wtm_reward_mode: persistent
+  # Temperature of the WTM dream noise in "vae" mode (noise x sqrt(temperature), as in the official dream).
+  wtm_dream_temperature: 1.0
+  # Number of training episodes used to fit the linear speed probe.
+  probe_train_episodes: 200
+
+# Phase 1 evaluation and optional extra data rounds.
+phase1:
+  # Normal-world env used for evaluation.
+  eval_env_id: HopperStandWM-v0
+  # Real episodes for the Phase 1 evaluation.
+  eval_episodes: 100
+  # Optional data rounds: collect with the PPO policy, add the data, retrain M and PPO.
+  num_data_rounds: 0
+  # Episodes collected per data round.
+  episodes_per_data_round: 20
+
+# PPO inside the dream (used by both algorithms).
+ppo:
+  # Parallel dream rollouts.
+  num_dream_envs: 1024
+  # Length H of one dream rollout.
+  horizon: 20
+  # Imagined steps of Phase 1 training.
+  phase1_total_steps: 2000000
+  # Imagined steps of each Phase 2 fine-tune. (500k steps give 24 PPO updates with 1024 dreams x 20 steps;
+  # the same budget is used for both algorithms.)
+  phase2_total_steps: 500000
+  # Adam learning rate.
+  learning_rate: 0.0003
+  # Discount factor.
+  gamma: 0.99
+  # GAE lambda.
+  gae_lambda: 0.95
+  # PPO clipping range.
+  clip_coefficient: 0.2
+  # Epochs over each batch of rollouts.
+  update_epochs: 4
+  # Minibatches per epoch.
+  num_minibatches: 8
+  # Weight of the entropy bonus.
+  entropy_coefficient: 0.0
+  # Weight of the value loss.
+  value_coefficient: 0.5
+  # Gradient norm limit (CleanRL default).
+  max_grad_norm: 0.5
+  # Hidden units of the policy and value networks.
+  hidden_size: 64
+  # Dream start states for Phase 1 come from this encoded series (normal world: series_normal.npz).
+  start_series: series_normal.npz
+  # Start states are cut from real episodes: this many cut times, each with this many episodes.
+  num_start_cuts: 40
+  episodes_per_cut: 100
+
+# Phase 2: the world changes.
+phase2:
+  # The changes. The env id is HopperStandWM-<change>-v0.
+  changes: [Disable0, Weak2, Swap02, Flip0, LowFriction]
+  # The change happens inside a real episode: the agent first acts this many steps in the normal world,
+  # then the world is switched in place.
+  warmup_steps: 60
+  # The seed (track) of that real episode.
+  episode_seed: 700000
+  # Cumulative numbers of real transitions since the change at which we adapt and evaluate.
+  rounds: [0, 1, 5, 20, 50, 100]
+  # After those rounds: numbers of WHOLE real episodes in the altered world (random actions), and the length of the
+  # segments they are cut into for adaptation.
+  episode_rounds: [1, 5, 20]
+  episode_segment_length: 50
+  # Fixed held-out set in the changed env: random policy, fixed seeds, shared by both algorithms.
+  heldout_episodes: 20
+  # First seed of the held-out episodes.
+  heldout_seed_start: 900000
+  # Real evaluation episodes per round (50: with 20, PPO noise alone moved the return by about +-200).
+  eval_episodes: 50
+  # Worker processes per Phase 2 run for the real evaluation (two runs at a time stay within 100 cores).
+  eval_workers: 50
+  # How the transitions since the change are collected: "exploration" = uniformly random actions (in [-1, 1])
+  # with fixed seeds, the same for both algorithms; "policy" = the agent's own
+  # controller.
+  buffer_actions: exploration
+  # Whether the controller is adapted inside the adapted dream at all. false = the Phase 1 controller is kept in
+  # every round, so Figure 2 isolates the memory model (adapting the controller in the dream lowered the
+  # return for both algorithms).
+  adapt_controller: false
+  # Controller adaptation inside the adapted dream with CMA-ES (used when the controller is the linear one).
+  dream_cmaes:
+    # Candidates per generation and number of generations (same for both algorithms).
+    population_size: 32
+    generations: 20
+    # Spread of the search around the Phase 1 controller.
+    sigma_init: 0.02
+    # Dream rollouts per candidate (all start from the real states since the change) and their length.
+    rollouts_per_candidate: 256
+    horizon: 20
+  # If an adaptation round leaves the memory model unchanged, the policy is not fine-tuned again and the
+  # round reuses the evaluation of the last round with the same model (the PPO fine-tune is the main noise).
+  skip_ppo_if_model_unchanged: true
+  # The fair held-out state error: open-loop rollouts of this many steps, starting every start_every frames
+  # from first_start, from a sampled z and the memory built from the real past.
+  heldout_rollout:
+    horizon: 10
+    start_every: 50
+    first_start: 50
+  # First seed of the evaluation episodes.
+  eval_seed_start: 800000
+  # Learning rates tried when fine-tuning the MDN-RNN (best on a held-out 20% is used).
+  wm_finetune_learning_rates: [0.00001, 0.0001, 0.001]
+  # Gradient steps of the MDN-RNN fine-tune.
+  wm_finetune_num_steps: 200
+  # Fewest transitions needed before the MDN-RNN is fine-tuned (the same minimum as the WTM's fine-tune edit).
+  wm_finetune_min_transitions: 5

@@ -19,8 +19,8 @@ vae:
 mdn_rnn:
   # Size of the latent vector z (rnn_train.py line 41).
   z_size: 32
-  # Size of the action: steer, gas, brake (rnn_train.py line 40: 35 = 32 + 3).
-  action_size: 3
+  # Size of the action: one number per motor.
+  action_size: 2
   # Number of LSTM units (rnn_train.py line 42).
   rnn_size: 256
   # Gaussians per latent dimension (rnn_train.py line 45).
@@ -30,7 +30,7 @@ mdn_rnn:
   # Number of gradient steps (rnn_train.py line 38).
   num_steps: 4000
   # Transitions per sequence: inputs t=0..998, targets t=1..999 (rnn_train.py line 39).
-  sequence_length: 999
+  sequence_length: 499
   # Adam learning rate, no decay because decay_rate is 1.0 (rnn_train.py lines 46-47).
   learning_rate: 0.001
   # Each gradient element is clipped to [-grad_clip, grad_clip] (rnn_train.py line 44, rnn.py line 167).
@@ -50,8 +50,10 @@ mdn_rnn:
 controller:
   # Controller input: z (32) and LSTM hidden state h (256) (model.py line 22: MODE_ZH).
   input_size: 288
-  # Controller output: steer, gas, brake (model.py line 74).
-  action_size: 3
+  # Controller output: one number per motor.
+  action_size: 2
+  # How the controller's numbers in [-1, 1] become actions (see algorithms/*/controller/linear.py).
+  action_mapping: identity
 
 cmaes:
   # Number of candidates per generation (log file name carracing.cma.16.64: population 64).
@@ -68,13 +70,13 @@ cmaes:
   # Number of real episodes in that evaluation (train.py: one per population member = 64).
   eval_episodes: 64
   # Stop after this many generations (ours: the official code runs until stopped by hand).
-  max_generations: 150
+  max_generations: 100
   # Most steps per real episode (CarRacing's own limit is 1000).
-  max_episode_steps: 1000
+  max_episode_steps: 500
 
 # Data collection with a random policy (official: extract.py).
 collect:
   # Frames per episode (extract.py line 12).
-  max_frames: 1000
+  max_frames: 500
   # Random weights are standard_cauchy * stdev with stdev ~ U(0, this value) (extract.py line 36).
   random_stdev_max: 0.01

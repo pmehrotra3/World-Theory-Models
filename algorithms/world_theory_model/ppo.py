@@ -228,7 +228,8 @@ def train_ppo(agent, dream_env, ppo_config, total_steps, log_message, log_file):
 def save_policy(agent, path):
     # Collect the weights and the sizes in one dictionary.
     checkpoint = {"state_dict": agent.state_dict(), "feature_size": agent.feature_size,
-                  "action_size": agent.action_size, "hidden_size": agent.hidden_size}
+                  "action_size": agent.action_size, "hidden_size": agent.hidden_size,
+                  "action_mapping": agent.action_mapping}
     # Write to a temporary file first, then rename it, so a crash never leaves a half-written file.
     torch.save(checkpoint, path + ".tmp")
     os.replace(path + ".tmp", path)
@@ -244,7 +245,11 @@ def load_policy(path, device):
     # Read the checkpoint onto the device.
     checkpoint = torch.load(path, map_location=device)
     # Rebuild the networks with the saved sizes.
-    agent = ActorCritic(checkpoint["feature_size"], checkpoint["action_size"], checkpoint["hidden_size"])
+    # Checkpoints without the entry are CarRacing policies.
+    action_mapping = "carracing"
+    if "action_mapping" in checkpoint:
+        action_mapping = checkpoint["action_mapping"]
+    agent = ActorCritic(checkpoint["feature_size"], checkpoint["action_size"], checkpoint["hidden_size"], action_mapping)
     # Copy the saved weights into them.
     agent.load_state_dict(checkpoint["state_dict"])
     # Move the policy to the device and give it back.

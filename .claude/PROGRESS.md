@@ -1,14 +1,16 @@
 # PROGRESS
 
-## DMC (2026-11-24 00:00 CST) - user asked for 5 tasks that fit in 2 days for all three algorithms, with altered worlds
-- Suite: 19 domains, 51 tasks, all registered as DMCWM-<domain>-<task>-v0 (64x64 pixels). 35 tests pass.
-- CHOSEN: cheetah-run, walker-walk, hopper-stand, finger-spin, reacher-easy (envs/dmc/tasks.py ALTERED_TASKS).
-  Randomized worlds + 30 altered worlds (disable / weak50 / swap / flip / low_friction or high_damping; cheetah also
-  has all 8 of neotm.py). Every change visibly changes the frames; none of the 5 tasks stands still (0-1% still).
-- Rendering on faistos: use MUJOCO_EGL_DEVICE_ID=3 (= physical GPU 0, the freest on 11-24; CHECK first), ~9,000
-  frames/s with 40-80 processes, ~5 GB GPU memory at 80. Device 0-2 were 4x slower per process.
-- NOT DONE: the algorithms and scripts still assume CarRacing (3 actions, true_state 11, off-field reward, action
-  mapping, one 1000-frame episode length). Nothing has been trained on DMC. Plan given to the user, waiting.
+## MUJOCO TASKS (2026-11-24) - user said "yes sure this works, build everything"; CPU LIMIT NOW 100 CORES
+- One self-contained folder per environment (user instruction): envs/{carracing,cheetah_run,walker_walk,hopper_stand,
+  finger_spin,reacher_easy}, configs/<env>/, runs/<env>/. Every script takes --env. The common envs/dmc (51 tasks) is
+  in .claude/archive/envs_common_dmc (laptop and faistos).
+- Action repeat 2 -> 500 actions per episode. action_mapping identity. CMA-ES: 100 generations.
+- 07_adapt: rounds [0,1,5,20,50,100] transitions, then episode_rounds [1,5,20] whole episodes (segments of 50).
+- 05 --change X = retrain the controller in an altered world (warm start), output in <run>/retrain/X/.
+- CarRacing proven unchanged (12 returns identical). 35 tests pass with CUDA_VISIBLE_DEVICES="" (GPU 0 can be full).
+- Rendering needs MUJOCO_EGL_DEVICE_ID: check nvidia-smi first; on 11-24 device 3 = physical GPU 0.
+- Plan: per task collect -> VAE -> encode -> 3 memories (GPU, parallel) -> 3 controllers (100 cores, one at a time)
+  -> evaluation in normal + altered worlds -> adaptation -> retraining for Swap* and Disable0.
 
 ## THREE ALGORITHMS (2026-11-23 23:40 CST)
 - algorithms/: world_models, world_theory_model (normal, no aux head code), world_theory_model_aux. --algo takes these
@@ -259,6 +261,9 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 00:12 CST - tick: no change, nothing of ours running on faistos. Waiting for the user on the DMC plan.
+- 2026-11-23 23:56 CST - tick: nothing of ours running on faistos. Five DMC tasks + altered worlds pushed (0ec16fb).
+  Waiting for the user: start the DMC plan? retrain the controller after a change?
 - 2026-11-23 23:41 CST - tick: no experiment running. The leftover pytest from the interrupted DMC command ended by itself (result not seen).
   DMC work stays stopped and uncommitted; main is at the three-algorithm split. Disk 24 GB. Waiting for the user.
 - 2026-11-23 23:13 CST - tick: nothing running on faistos, disk 25 GB, all gates done. Added the CORRECTIONS

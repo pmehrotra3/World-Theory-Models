@@ -21,12 +21,17 @@ import torch.nn as nn
 
 
 # What it does:
-#   Maps raw actions in [-1, 1]^3 to environment actions, exactly as the official controller does.
+#   Maps raw actions in [-1, 1] to environment actions.
 # Inputs:
-#   raw_action: tensor of shape (batch, 3) with values in [-1, 1] (the output of a tanh).
+#   raw_action: tensor of shape (batch, m) with values in [-1, 1] (the output of a tanh).
+#   action_mapping: string. "carracing" = the official mapping to (steer, gas, brake); "identity" = the raw action is
+#   the environment action (the MuJoCo tasks, whose motors take numbers in [-1, 1]).
 # Returns:
-#   env_action: tensor of shape (batch, 3): steer in [-1, 1], gas in [0, 1], brake in [0, 1].
-def map_raw_action_to_env_action(raw_action):
+#   env_action: tensor of shape (batch, m). For "carracing": steer in [-1, 1], gas in [0, 1], brake in [0, 1].
+def map_raw_action_to_env_action(raw_action, action_mapping="carracing"):
+    # MuJoCo: nothing to do.
+    if action_mapping == "identity":
+        return raw_action
     # Steering is used as it is. steer has shape (batch,).
     steer = raw_action[:, 0]
     # Official: model.py line 113 — gas = (a1 + 1) / 2 maps [-1, 1] to [0, 1]. gas has shape (batch,).
@@ -67,12 +72,14 @@ class ActorCritic(nn.Module):
     #   hidden_size: integer, hidden units per layer (CleanRL uses 64).
     # Returns:
     #   Nothing (it builds the object).
-    def __init__(self, feature_size=288, action_size=3, hidden_size=64):
+    def __init__(self, feature_size=288, action_size=3, hidden_size=64, action_mapping="carracing"):
         # Let nn.Module set itself up.
         super().__init__()
         # Remember the sizes, so a saved policy can be rebuilt.
         self.feature_size = feature_size
         self.action_size = action_size
+        # Remember how raw actions become environment actions (see map_raw_action_to_env_action).
+        self.action_mapping = action_mapping
         self.hidden_size = hidden_size
         # CleanRL: the critic — two tanh hidden layers, then one value (output scale 1.0).
         self.critic = nn.Sequential(
@@ -144,7 +151,7 @@ class ActorCritic(nn.Module):
         # Squash the sample to [-1, 1]^3 with tanh. Shape (batch, 3).
         raw_action = torch.tanh(gaussian_action)
         # Official: model.py lines 113-114 — the same action mapping as the World Models controller.
-        env_action = map_raw_action_to_env_action(raw_action)
+        env_action = map_raw_action_to_env_action(raw_action, self.action_mapping)
         # Give the environment action back.
         return env_action
 

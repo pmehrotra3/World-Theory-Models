@@ -29,7 +29,7 @@ class MDNRNN(MemoryModel):
     # What it does:
     #   Creates the LSTM, the mixture output layer and (optionally) the reward head.
     # Inputs:
-    #   config: dictionary, the "mdn_rnn" section of configs/world_models.yaml.
+    #   config: dictionary, the "mdn_rnn" section of configs/<environment>/world_models.yaml.
     # Returns:
     #   Nothing (it builds the object).
     def __init__(self, config):

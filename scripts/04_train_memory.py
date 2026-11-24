@@ -31,14 +31,16 @@ import torch
 
 
 # The World Theory Model config file (set in main before build_memory_model runs).
-WTM_CONFIG_PATH = "configs/world_theory_model.yaml"
+WTM_CONFIG_PATH = "configs/carracing/world_theory_model.yaml"
+# The World Models config file (set in main before build_memory_model runs).
+WM_CONFIG_PATH = "configs/carracing/world_models.yaml"
 
 
 # What it does:
 #   Builds the memory model of the chosen algorithm and gets that algorithm's own data helpers.
 #   (Each algorithm folder is self-contained, so the helpers are imported from the chosen folder.)
 # Inputs:
-#   algo: string, the name of a folder in algorithms/.   experiment_config: dictionary of configs/experiment.yaml.
+#   algo: string, the name of a folder in algorithms/.   experiment_config: dictionary of configs/<environment>/experiment.yaml.
 #   series: dictionary from load_series (only needed by the WTM, for its normalization).
 #   train_indices: numpy array, the episode numbers used for training.
 # Returns:
@@ -51,7 +53,7 @@ def build_memory_model(algo, experiment_config, series, train_indices):
         from algorithms.world_models.data import load_config, make_sequence_batch
         from algorithms.world_models.memory.mdn_rnn import MDNRNN
         # Read the MDN-RNN section of the World Models config.
-        model_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_models.yaml"))["mdn_rnn"]
+        model_config = load_config(os.path.join(PROJECT_ROOT, WM_CONFIG_PATH))["mdn_rnn"]
         # Controlled comparison: the experiment config decides whether the reward head is on.
         model_config["use_reward_head"] = experiment_config["memory"]["wm_use_reward_head"]
         # Build the MDN-RNN.
@@ -145,11 +147,11 @@ def train_one_step(model, optimizer, series, train_indices, model_config, make_s
 #   Collects the controller's features [z, h] and the true car speed for a set of episodes.
 # Inputs:
 #   model: the memory model.   series: dictionary from load_series.   episode_indices: numpy array.
-#   make_sequence_batch: the batch function.   device: torch.device.
+#   make_sequence_batch: the batch function.   device: torch.device.   state_index: integer, the entry to predict.
 # Returns:
 #   features: tensor (rows, 288) with [z of frame t+1, memory after frames 0..t].
 #   speed: tensor (rows,), the true speed of the car at frame t+1.
-def collect_probe_data(model, series, episode_indices, make_sequence_batch, device):
+def collect_probe_data(model, series, episode_indices, make_sequence_batch, device, state_index):
     # Lists for the features and speeds of each chunk of episodes.
     feature_list = []
     speed_list = []
@@ -167,8 +169,8 @@ def collect_probe_data(model, series, episode_indices, make_sequence_batch, devi
         next_z = batch["z"][:, 1:, :]
         # The controller's features [z, h], shape (chunk, L-1, 288).
         features = torch.cat([next_z, hidden], dim=2)
-        # The true speed at frame t+1 (entry 6 of the true state), shape (chunk, L-1).
-        speed = torch.from_numpy(series["true_state"][chunk_indices][:, 1:, 6]).to(device)
+        # The true speed at frame t+1 (one entry of the true state), shape (chunk, L-1).
+        speed = torch.from_numpy(series["true_state"][chunk_indices][:, 1:, state_index]).to(device)
         # Flatten episodes and time into rows.
         feature_list.append(features.reshape(-1, features.shape[2]))
         speed_list.append(speed.reshape(-1))
@@ -211,15 +213,16 @@ def linear_probe_r_squared(train_features, train_speed, heldout_features, heldou
 # Inputs:
 #   model: the trained memory model.   series: dictionary from load_series.
 #   train_indices, heldout_indices: numpy arrays of episode numbers.   num_probe_episodes: integer.
-#   make_sequence_batch: the batch function.   device: torch.device.
+#   make_sequence_batch: the batch function.   device: torch.device.   state_index: the entry of the true state to predict.
 # Returns:
 #   two floats: R^2 with features [z, h], and R^2 with z alone.
-def run_speed_probe(model, series, train_indices, heldout_indices, num_probe_episodes, make_sequence_batch, device):
+def run_speed_probe(model, series, train_indices, heldout_indices, num_probe_episodes, make_sequence_batch, device,
+                    state_index):
     # Use the first training episodes to fit the probe.
     probe_indices = train_indices[:num_probe_episodes]
     # Collect features and speeds for the fitting rows and the held-out rows.
-    train_features, train_speed = collect_probe_data(model, series, probe_indices, make_sequence_batch, device)
-    heldout_features, heldout_speed = collect_probe_data(model, series, heldout_indices, make_sequence_batch, device)
+    train_features, train_speed = collect_probe_data(model, series, probe_indices, make_sequence_batch, device, state_index)
+    heldout_features, heldout_speed = collect_probe_data(model, series, heldout_indices, make_sequence_batch, device, state_index)
     # The probe on the full features [z, h].
     r_squared_z_and_h = linear_probe_r_squared(train_features, train_speed, heldout_features, heldout_speed)
     # The probe on z alone (the first 32 columns), to see how much the memory adds.
@@ -291,7 +294,10 @@ def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train a memory model (official rnn_train.py).")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -307,14 +313,17 @@ def main():
     parser.add_argument("--extra-series", nargs="*", default=[])
     parser.add_argument("--init-from", default=None)
     parser.add_argument("--num-steps", type=int, default=None)
-    # The World Theory Model config file (default: configs/<algo>.yaml; the ablations are in configs/ablations).
+    # The World Theory Model config file (default: configs/<environment>/<algo>.yaml).
     parser.add_argument("--wtm-config", default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Make the chosen WTM config visible to build_memory_model (a module-level name set once, before use).
     if args.wtm_config is not None:
         globals()["WTM_CONFIG_PATH"] = args.wtm_config
     elif args.algo != "world_models":
-        globals()["WTM_CONFIG_PATH"] = "configs/" + args.algo + ".yaml"
+        globals()["WTM_CONFIG_PATH"] = "configs/" + args.env + "/" + args.algo + ".yaml"
+    globals()["WM_CONFIG_PATH"] = "configs/" + args.env + "/world_models.yaml"
     # Each algorithm folder is self-contained, so take the helpers from the chosen algorithm's folder.
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config, save_config, load_series, pick_device
@@ -397,7 +406,8 @@ def main():
     # The linear probe from [z, h] to the true car speed.
     r_squared_z_and_h, r_squared_z_only = run_speed_probe(model, series, train_indices, heldout_indices,
                                                           experiment_config["memory"]["probe_train_episodes"],
-                                                          make_sequence_batch, device)
+                                                          make_sequence_batch, device,
+                                                          experiment_config["environment"]["probe_state_index"])
     log_message("SPEED PROBE: R^2 from [z, h] = " + str(round(r_squared_z_and_h, 4)) + ", R^2 from z alone = "
                 + str(round(r_squared_z_only, 4)))
     # Write the probe result to a small text file next to the checkpoint.

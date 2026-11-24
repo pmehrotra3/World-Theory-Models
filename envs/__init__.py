@@ -15,7 +15,7 @@ import gymnasium
 # Tell SDL (used by pygame inside CarRacing) to draw without a screen, for headless runs.
 # setdefault keeps the user's own value if SDL_VIDEODRIVER is already set.
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
-# On Linux, tell MuJoCo (the DMC tasks) to draw without a screen. This must be set BEFORE dm_control is imported,
+# On Linux, tell MuJoCo to draw without a screen. This must be set BEFORE dm_control is imported,
 # so scripts import "envs" first. The user's own value is kept.
 if sys.platform.startswith("linux"):
     os.environ.setdefault("MUJOCO_GL", "egl")
@@ -50,36 +50,31 @@ for env_id_and_entry_point in ENV_ENTRY_POINTS:
         # Register the ID. disable_env_checker=True because our inner env is already checked by Gymnasium.
         gymnasium.register(id=env_id, entry_point=entry_point, disable_env_checker=True)
 
-# The DeepMind Control Suite, from pixels. Only names are handled here: MuJoCo is loaded when an env is made.
-from envs.dmc.tasks import DMC_TASKS, ALTERED_TASKS, ALTERED_CHANGES, dmc_env_id
+# The MuJoCo environments, each in its own folder. Only names are written here, so "import envs" does not load MuJoCo;
+# tests/test_mujoco_envs.py checks that the change names match each folder's changed.py.
+# Each row: folder, ID prefix, names of the altered worlds.
+MUJOCO_ENVIRONMENTS = [
+    ["cheetah_run", "CheetahRunWM", ["Disable0", "Disable1", "Disable2", "Disable3", "Disable4", "Disable5", "Weak3", "Swap03", "Flip0", "LowFriction"]],
+    ["walker_walk", "WalkerWalkWM", ["Disable0", "Weak3", "Swap03", "Flip0", "LowFriction"]],
+    ["hopper_stand", "HopperStandWM", ["Disable0", "Weak2", "Swap02", "Flip0", "LowFriction"]],
+    ["finger_spin", "FingerSpinWM", ["Disable0", "Weak1", "Swap01", "Flip0", "LowFriction"]],
+    ["reacher_easy", "ReacherEasyWM", ["Disable0", "Weak1", "Swap01", "Flip0", "HighDamping"]],
+]
 
-# A plain list of every DMC environment ID, and the IDs of the altered worlds alone.
-ALL_DMC_ENV_IDS = []
-ALTERED_DMC_ENV_IDS = []
-# The ID, entry point and fixed inputs of every DMC environment.
-DMC_ENTRY_POINTS = []
-# One standard environment per task of the suite.
-for domain_and_tasks in DMC_TASKS:
-    for task_name in domain_and_tasks[1]:
-        task_inputs = {"domain": domain_and_tasks[0], "task": task_name}
-        full_name = domain_and_tasks[0] + "-" + task_name
-        # The tasks of the experiment use the class whose physics can be changed.
-        if full_name in ALTERED_TASKS:
-            DMC_ENTRY_POINTS.append([dmc_env_id(domain_and_tasks[0], task_name), "envs.dmc.worlds:make_world_env",
-                                     task_inputs])
-            # Their randomized training worlds.
-            DMC_ENTRY_POINTS.append(["DMCWM-" + full_name + "-Random-v0", "envs.dmc.worlds:make_random_env", task_inputs])
-            # Their altered worlds.
-            for change_name in ALTERED_CHANGES[full_name]:
-                altered_id = "DMCWM-" + full_name + "-" + change_name + "-v0"
-                ALTERED_DMC_ENV_IDS.append(altered_id)
-                DMC_ENTRY_POINTS.append([altered_id, "envs.dmc.worlds:make_world_env",
-                                         {"domain": domain_and_tasks[0], "task": task_name, "change_name": change_name}])
-        else:
-            DMC_ENTRY_POINTS.append([dmc_env_id(domain_and_tasks[0], task_name), "envs.dmc.base:make_dmc_env",
-                                     task_inputs])
-# Register them all.
-for dmc_entry in DMC_ENTRY_POINTS:
-    ALL_DMC_ENV_IDS.append(dmc_entry[0])
-    if dmc_entry[0] not in gymnasium.registry:
-        gymnasium.register(id=dmc_entry[0], entry_point=dmc_entry[1], kwargs=dmc_entry[2], disable_env_checker=True)
+# A plain list of every MuJoCo environment ID.
+ALL_MUJOCO_ENV_IDS = []
+# Go through every folder and register its normal, randomized and altered worlds.
+for mujoco_row in MUJOCO_ENVIRONMENTS:
+    folder = "envs." + mujoco_row[0]
+    prefix = mujoco_row[1]
+    # Each entry: the ID, the function that builds the environment and its fixed inputs.
+    mujoco_entries = [[prefix + "-v0", folder + ".base:make_standard_env", {}],
+                      [prefix + "-Random-v0", folder + ".randomized:make_random_env", {}]]
+    for change_name in mujoco_row[2]:
+        mujoco_entries.append([prefix + "-" + change_name + "-v0", folder + ".changed:make_changed_env",
+                               {"change_name": change_name}])
+    for mujoco_entry in mujoco_entries:
+        ALL_MUJOCO_ENV_IDS.append(mujoco_entry[0])
+        if mujoco_entry[0] not in gymnasium.registry:
+            gymnasium.register(id=mujoco_entry[0], entry_point=mujoco_entry[1], kwargs=mujoco_entry[2],
+                               disable_env_checker=True)

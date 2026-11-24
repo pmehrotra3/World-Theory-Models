@@ -41,8 +41,43 @@ import torch
 import gymnasium
 # Importing envs registers every environment ID.
 import envs
-# The function that switches the world of a running environment.
-from envs.carracing.changed import apply_change_to_env
+
+
+# What it does:
+#   Gives the function that switches the world of a running environment, from the chosen environment's own folder.
+# Inputs:
+#   env_name: string, the name of a folder in envs/.
+# Returns:
+#   the function apply_change_to_env(env, change_name) of that folder.
+def load_change_function(env_name):
+    if env_name == "carracing":
+        from envs.carracing.changed import apply_change_to_env
+    elif env_name == "cheetah_run":
+        from envs.cheetah_run.changed import apply_change_to_env
+    elif env_name == "walker_walk":
+        from envs.walker_walk.changed import apply_change_to_env
+    elif env_name == "hopper_stand":
+        from envs.hopper_stand.changed import apply_change_to_env
+    elif env_name == "finger_spin":
+        from envs.finger_spin.changed import apply_change_to_env
+    else:
+        from envs.reacher_easy.changed import apply_change_to_env
+    return apply_change_to_env
+
+
+# What it does:
+#   Draws one uniformly random environment action.
+# Inputs:
+#   exploration: a numpy Generator.   environment_config: the "environment" config section.
+# Returns:
+#   action: list of numbers. CarRacing: steer in [-1, 1], gas and brake in [0, 1]. Otherwise every number in [-1, 1].
+def random_environment_action(exploration, environment_config):
+    if environment_config["action_mapping"] == "carracing":
+        return [exploration.uniform(-1.0, 1.0), exploration.uniform(0.0, 1.0), exploration.uniform(0.0, 1.0)]
+    action = []
+    for dimension in range(environment_config["action_size"]):
+        action.append(exploration.uniform(-1.0, 1.0))
+    return action
 
 
 # What it does:
@@ -197,8 +232,7 @@ def encode_current_frame(driver, parts, observation):
 #   memory: the memory model used for acting (on the CPU).   agent: the policy (on the CPU).
 #   num_steps: whole number of real steps to take.
 #   buffer: None, or a dictionary of lists ("z", "mu", "action", "reward") that the transitions are added to.
-#   exploration: None, or a numpy Generator: then the actions are drawn uniformly at random (steer in [-1, 1],
-#     gas and brake in [0, 1]) instead of coming from the controller.
+#   exploration: None, or a numpy Generator: then the actions are drawn uniformly at random instead of coming from the controller.
 # Returns: nothing (the driver and the buffer are updated in place).
 def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploration=None):
     # Take the requested number of real steps.
@@ -209,7 +243,7 @@ def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploratio
             features = torch.cat([driver["z"], driver["state"][0]], dim=1)
             if exploration is not None:
                 # Exploration: a uniformly random action, the same for both algorithms (fixed seeds).
-                random_action = [exploration.uniform(-1.0, 1.0), exploration.uniform(0.0, 1.0), exploration.uniform(0.0, 1.0)]
+                random_action = random_environment_action(exploration, driver["environment_config"])
                 action_tensor = torch.tensor([random_action], dtype=torch.float32)
             elif is_linear(agent, parts):
                 # The linear controller has no sampling: its action is its only action.
@@ -239,17 +273,18 @@ def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploratio
 # Inputs:
 #   parts: the algorithm parts.   paths: dictionary with the "vae", "memory" and "policy" checkpoint files.
 #   change: string, the name of the change.   phase2_config: the "phase2" config section.
+#   environment_config: the "environment" config section.   env_name: string, the name of a folder in envs/.
 # Returns:
 #   driver: dictionary with "env", "vae", "z", "mu" (latents of the current frame), "state" (the acting
 #   memory) and "start_state" (the memory at the moment of the change).
-def start_real_episode(parts, paths, change, phase2_config):
+def start_real_episode(parts, paths, change, phase2_config, environment_config, env_name):
     # The acting models live on the CPU (one frame at a time is fast enough there).
     cpu = torch.device("cpu")
-    driver = {"vae": parts["load_vae"](paths["vae"], cpu)}
+    driver = {"vae": parts["load_vae"](paths["vae"], cpu), "environment_config": environment_config}
     base_memory = parts["load_memory_model"](paths["memory"], cpu)
     base_agent = load_controller(parts, paths, cpu)
     # The episode starts in the NORMAL world. full_episode=True: it never ends early.
-    driver["env"] = gymnasium.make("CarRacingWM-v0", full_episode=True)
+    driver["env"] = gymnasium.make(environment_config["id_prefix"] + "-v0", full_episode=True)
     observation, info = driver["env"].reset(seed=phase2_config["episode_seed"])
     # The memory starts at zero; encode the first frame.
     driver["state"] = base_memory.initial_state(1)
@@ -257,6 +292,7 @@ def start_real_episode(parts, paths, change, phase2_config):
     # Warm-up: drive in the normal world with the pre-change model and policy (nothing is recorded).
     drive_real_steps(driver, parts, base_memory, base_agent, phase2_config["warmup_steps"], None)
     # THE CHANGE: switch the world of the running environment in place.
+    apply_change_to_env = load_change_function(env_name)
     apply_change_to_env(driver["env"], change)
     # Remember the memory at the moment of the change: every adaptation replays the buffer from here.
     driver["start_state"] = driver["state"]
@@ -270,7 +306,7 @@ def start_real_episode(parts, paths, change, phase2_config):
 #   buffer: dictionary of lists with n transitions.   driver: the real-episode driver.   device: torch.device.
 # Returns:
 #   data: dictionary with "batch" ("z", "mu" (1, n + 1, 32), "action" (1, n + 1, 3), "reward",
-#   "reward_mask" (1, n + 1)), "state" (memory at the first transition) and "count" (n).
+#   "reward_mask" (1, n + 1)), "state" (memory at the first transition), "count" (n) and "total_count" (also n).
 def build_adaptation_data(buffer, driver, device):
     # The number of transitions since the change.
     count = len(buffer["z"])
@@ -278,7 +314,7 @@ def build_adaptation_data(buffer, driver, device):
     z = torch.cat(buffer["z"] + [driver["z"]], dim=0).unsqueeze(0).to(device)
     mu = torch.cat(buffer["mu"] + [driver["mu"]], dim=0).unsqueeze(0).to(device)
     # The actions of frames 0..n-1, plus zeros for frame n (never used). Shape (1, n + 1, 3).
-    action = torch.cat(buffer["action"] + [torch.zeros(1, 3)], dim=0).unsqueeze(0).to(device)
+    action = torch.cat(buffer["action"] + [torch.zeros(1, driver["environment_config"]["action_size"])], dim=0).unsqueeze(0).to(device)
     # The rewards after each action, plus a zero for frame n (never used). Shape (1, n + 1).
     reward = torch.tensor(buffer["reward"] + [0.0], dtype=torch.float32).unsqueeze(0).to(device)
     # Every reward is usable. Shape (1, n + 1).
@@ -287,7 +323,7 @@ def build_adaptation_data(buffer, driver, device):
     state = (driver["start_state"][0].to(device), driver["start_state"][1].to(device))
     # Pack everything.
     batch = {"z": z, "mu": mu, "action": action, "reward": reward, "reward_mask": reward_mask}
-    data = {"batch": batch, "state": state, "count": count}
+    data = {"batch": batch, "state": state, "count": count, "total_count": count}
     # Give the data back.
     return data
 
@@ -343,10 +379,11 @@ def finetune_policy(parts, adapted, starts, paths, experiment_config, device, ro
         dream_env = parts["DreamEnv"](adapted, starts, config["rollouts_per_candidate"], config["horizon"])
         start_parameters = torch.load(paths["policy"], map_location="cpu")["parameters"].cpu().numpy()
         best_parameters, best_fitness = parts["adapt_in_dream"](adapted, dream_env, start_parameters, config, seed,
-                                                                parts["log_message"])
+                                                                parts["log_message"], agent.action_mapping)
         agent.set_parameters_from_vector(best_parameters)
         # Save it in the linear-controller format (policy.pt in the round folder).
-        parts["save_controller"](best_parameters, best_fitness, round_dir, "policy", agent.input_size, agent.action_size)
+        parts["save_controller"](best_parameters, best_fitness, round_dir, "policy", agent.input_size, agent.action_size,
+                                 agent.action_mapping)
         return agent
     # A PPO policy: fine-tune with PPO in the adapted dream.
     ppo_config = experiment_config["ppo"]
@@ -421,7 +458,7 @@ def run_round(context, data):
     phase2_config = experiment_config["phase2"]
     changed = model_was_changed(edits)
     # This round's output folder.
-    round_dir = os.path.join(context["phase2_dir"], "round_" + str(data["count"]))
+    round_dir = os.path.join(context["phase2_dir"], "round_" + str(data["total_count"]))
     os.makedirs(round_dir, exist_ok=True)
     round_paths = {"vae": context["paths"]["vae"], "memory": os.path.join(round_dir, "memory.pt"),
                    "policy": os.path.join(round_dir, "policy.pt")}
@@ -449,7 +486,7 @@ def run_round(context, data):
         seeds = []
         for episode_index in range(phase2_config["eval_episodes"]):
             seeds.append(phase2_config["eval_seed_start"] + episode_index)
-        returns = parts["evaluate_policy"]("CarRacingWM-" + args.change + "-v0", seeds, round_paths,
+        returns = parts["evaluate_policy"](experiment_config["environment"]["id_prefix"] + "-" + args.change + "-v0", seeds, round_paths,
                                            phase2_config["eval_workers"], parts["log_message"])
         # Remember the evaluation of the unchanged agent (same memory, same controller) for later unchanged rounds.
         if not policy_was_finetuned and not changed:
@@ -460,7 +497,7 @@ def run_round(context, data):
     if hasattr(adapted, "link"):
         theory = "links" + str(adapted.link.tolist()).replace(",", "/").replace(" ", "") + " theta" + str(
             [round(float(x), 2) for x in adapted.theta.flatten().tolist()]).replace(",", "/").replace(" ", "")
-    result = {"n": data["count"], "theory": theory, "heldout_state_error": errors["state_error"],
+    result = {"n": data["total_count"], "theory": theory, "heldout_state_error": errors["state_error"],
               "heldout_rollout_error": errors["rollout_error"], "heldout_native_error": errors["native_error"],
               "heldout_reward_error": errors["reward_error"], "return_mean": float(np.mean(returns)),
               "return_std": float(np.std(returns)), "edits": describe_edits(edits),
@@ -471,6 +508,90 @@ def run_round(context, data):
     result["state"] = (acting_state[0].cpu(), acting_state[1].cpu())
     # Give the result back.
     return result
+
+
+# What it does:
+#   Collects whole real episodes in the altered world with random actions (the same for every algorithm) and cuts them
+#   into short segments, so that adapting to thousands of transitions stays fast.
+# Inputs:
+#   context: dictionary (see run_round).   driver: the real-episode driver.   exploration: a numpy Generator.
+#   episodes: list of earlier episodes (dictionaries "z", "mu", "action", "reward"); new ones are added to it.
+#   num_episodes: integer, how many episodes the list must hold afterwards.
+# Returns: nothing.
+def collect_whole_episodes(context, driver, exploration, episodes, num_episodes):
+    phase2_config = context["configs"]["experiment"]["phase2"]
+    environment_config = context["configs"]["experiment"]["environment"]
+    # The altered world from the first frame on.
+    env = gymnasium.make(environment_config["id_prefix"] + "-" + context["args"].change + "-v0", full_episode=True)
+    while len(episodes) < num_episodes:
+        episode = {"z": [], "mu": [], "action": [], "reward": []}
+        # Every episode has its own fixed seed, after the one of the first real episode.
+        observation, info = env.reset(seed=phase2_config["episode_seed"] + 1 + len(episodes))
+        encode_current_frame(driver, context["parts"], observation)
+        finished = False
+        while not finished:
+            # A random action, as in the first rounds.
+            action = random_environment_action(exploration, environment_config)
+            action_tensor = torch.tensor([action], dtype=torch.float32)
+            episode["z"].append(driver["z"])
+            episode["mu"].append(driver["mu"])
+            episode["action"].append(action_tensor)
+            observation, reward, terminated, truncated, info = env.step(action_tensor[0].numpy())
+            episode["reward"].append(float(reward))
+            encode_current_frame(driver, context["parts"], observation)
+            finished = terminated or truncated
+        # The frame after the last action, so the last transition has a next frame.
+        episode["z"].append(driver["z"])
+        episode["mu"].append(driver["mu"])
+        episode["action"].append(torch.zeros(1, environment_config["action_size"]))
+        episode["reward"].append(0.0)
+        episodes.append(episode)
+    env.close()
+
+
+# What it does:
+#   Turns whole episodes into the data dictionary that adaptation uses: one row per segment, each with the memory the
+#   pre-change model has at the start of the segment.
+# Inputs:
+#   context: dictionary (see run_round).   episodes: list from collect_whole_episodes.
+# Returns:
+#   data: dictionary with "batch" (segments, length + 1, ...), "state" (one memory per segment) and "count" (the length
+#   of a segment), and "total_count" (all transitions).
+def build_episode_data(context, episodes):
+    device = context["device"]
+    model = context["base_model"]
+    length = context["configs"]["experiment"]["phase2"]["episode_segment_length"]
+    # Lists of the segments' tensors and start memories.
+    lists = {"z": [], "mu": [], "action": [], "reward": []}
+    h_list = []
+    c_list = []
+    total_count = 0
+    for episode in episodes:
+        # The whole episode, each with a leading batch dimension of 1.
+        z = torch.cat(episode["z"], dim=0).unsqueeze(0).to(device)
+        mu = torch.cat(episode["mu"], dim=0).unsqueeze(0).to(device)
+        action = torch.cat(episode["action"], dim=0).unsqueeze(0).to(device)
+        reward = torch.tensor(episode["reward"], dtype=torch.float32).unsqueeze(0).to(device)
+        num_transitions = z.shape[1] - 1
+        state = model.initial_state(1)
+        with torch.no_grad():
+            for start in range(0, num_transitions - length + 1, length):
+                # Frames start .. start + length are one segment.
+                lists["z"].append(z[:, start: start + length + 1])
+                lists["mu"].append(mu[:, start: start + length + 1])
+                lists["action"].append(action[:, start: start + length + 1])
+                lists["reward"].append(reward[:, start: start + length + 1])
+                h_list.append(state[0])
+                c_list.append(state[1])
+                total_count = total_count + length
+                # The memory at the start of the next segment.
+                state = model.sequence_final_state(z[:, start: start + length], action[:, start: start + length], state)
+    batch = {}
+    for key in lists:
+        batch[key] = torch.cat(lists[key], dim=0)
+    batch["reward_mask"] = torch.ones_like(batch["reward"])
+    state = (torch.cat(h_list, dim=0), torch.cat(c_list, dim=0))
+    return {"batch": batch, "state": state, "count": length, "total_count": total_count}
 
 
 # What it does:
@@ -492,7 +613,7 @@ def build_context(args, parts):
     repair_file = "world_theory_model.yaml"
     if args.algo == "world_theory_model_aux":
         repair_file = "world_theory_model_aux.yaml"
-    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", repair_file))["repair"]
+    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", args.env, repair_file))["repair"]
     run_name = args.change
     if args.relink_first:
         repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
@@ -528,6 +649,28 @@ def build_context(args, parts):
 
 
 # What it does:
+#   Writes one CSV row and prints the same numbers.
+# Inputs:
+#   csv_file: the open CSV file.   args: the parsed arguments.   result: dictionary from run_round.
+#   log_message: the printing helper.
+# Returns: nothing.
+def write_result(csv_file, args, result, log_message):
+    csv_file.write(args.algo + "," + args.change + "," + str(args.seed) + "," + str(result["n"]) + ","
+                   + str(result["heldout_state_error"]) + "," + str(result["heldout_rollout_error"]) + ","
+                   + str(result["heldout_native_error"]) + "," + str(result["heldout_reward_error"]) + ","
+                   + str(result["return_mean"]) + "," + str(result["return_std"]) + "," + result["edits"] + ","
+                   + str(result["policy_finetuned"]) + "," + result["theory"] + "," + str(round(result["wall_time_s"], 1)) + "\n")
+    csv_file.flush()
+    log_message("ROUND n=" + str(result["n"]) + " " + args.algo + " " + args.change + ": held-out 1-step error "
+                + str(round(result["heldout_state_error"], 4)) + ", rollout error "
+                + str(round(result["heldout_rollout_error"], 4)) + ", native error "
+                + str(round(result["heldout_native_error"], 5)) + ", reward error "
+                + str(round(result["heldout_reward_error"], 5)) + ", real return "
+                + str(round(result["return_mean"], 1)) + " +- " + str(round(result["return_std"], 1))
+                + ", edits [" + result["edits"] + "], " + str(round(result["wall_time_s"], 1)) + " s")
+
+
+# What it does:
 #   The main function: drive the real episode, and run one round at each n of the config.
 # Inputs: none (it reads the command line).   Returns: nothing.
 def main():
@@ -535,20 +678,26 @@ def main():
     parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--change", required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
+    # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
+    parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     # WTM only: try the re-link edit before the settings edit.
     parser.add_argument("--relink-first", action="store_true")
     # The run folder name under runs/<experiment>/ (default: the algorithm name).
     parser.add_argument("--run-name", default=None)
     args = parser.parse_args()
+    if args.experiment_config is None:
+        args.experiment_config = "configs/" + args.env + "/experiment.yaml"
     # Get the chosen algorithm's functions and everything that stays the same over the rounds.
     parts = load_algorithm_parts(args.algo)
     log_message = parts["log_message"]
     context = build_context(args, parts)
     phase2_config = context["configs"]["experiment"]["phase2"]
     # Start the real episode: warm-up in the normal world, then the change.
-    driver = start_real_episode(parts, context["paths"], args.change, phase2_config)
+    driver = start_real_episode(parts, context["paths"], args.change, phase2_config,
+                                context["configs"]["experiment"]["environment"], args.env)
     log_message("the world changed to " + args.change + " after " + str(phase2_config["warmup_steps"]) + " warm-up steps")
     # The buffer of real transitions since the change, and the CSV file.
     buffer = {"z": [], "mu": [], "action": [], "reward": []}
@@ -570,24 +719,17 @@ def main():
         # Adapt, fine-tune the policy, and measure.
         data = build_adaptation_data(buffer, driver, context["device"])
         result = run_round(context, data)
-        # Write one CSV row and print the same numbers.
-        csv_file.write(args.algo + "," + args.change + "," + str(args.seed) + "," + str(result["n"]) + ","
-                       + str(result["heldout_state_error"]) + "," + str(result["heldout_rollout_error"]) + ","
-                       + str(result["heldout_native_error"]) + "," + str(result["heldout_reward_error"]) + ","
-                       + str(result["return_mean"]) + "," + str(result["return_std"]) + "," + result["edits"] + ","
-                       + str(result["policy_finetuned"]) + "," + result["theory"] + "," + str(round(result["wall_time_s"], 1)) + "\n")
-        csv_file.flush()
-        log_message("ROUND n=" + str(result["n"]) + " " + args.algo + " " + args.change + ": held-out 1-step error "
-                    + str(round(result["heldout_state_error"], 4)) + ", rollout error "
-                    + str(round(result["heldout_rollout_error"], 4)) + ", native error "
-                    + str(round(result["heldout_native_error"], 5)) + ", reward error "
-                    + str(round(result["heldout_reward_error"], 5)) + ", real return "
-                    + str(round(result["return_mean"], 1)) + " +- " + str(round(result["return_std"], 1))
-                    + ", edits [" + result["edits"] + "], " + str(round(result["wall_time_s"], 1)) + " s")
+        write_result(csv_file, args, result, log_message)
         # The agent now acts with the adapted model and policy; its memory is the replayed one.
         acting_memory = result["memory"]
         acting_agent = result["agent"]
         driver["state"] = result["state"]
+    # The long rounds: whole episodes in the altered world. Their transitions do not include the short rounds' ones.
+    episodes = []
+    for num_episodes in phase2_config["episode_rounds"]:
+        collect_whole_episodes(context, driver, exploration, episodes, num_episodes)
+        result = run_round(context, build_episode_data(context, episodes))
+        write_result(csv_file, args, result, log_message)
     # Close the CSV file and the environment.
     csv_file.close()
     driver["env"].close()

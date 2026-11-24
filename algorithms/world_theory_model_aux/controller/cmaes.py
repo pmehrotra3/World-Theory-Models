@@ -44,8 +44,9 @@ WORKER_MODELS = {}
 #   Runs once in every worker process: loads the VAE and the memory model and creates the environment.
 # Inputs:
 #   paths: dictionary with "vae" and "memory" (checkpoint files).   env_id: string.
+#   action_mapping: string, see controller/linear.py.
 # Returns: nothing (it fills WORKER_MODELS).
-def worker_setup(paths, env_id):
+def worker_setup(paths, env_id, action_mapping):
     # One CPU thread per worker.
     torch.set_num_threads(1)
     # Load the two fixed parts of the agent on the CPU.
@@ -55,7 +56,7 @@ def worker_setup(paths, env_id):
     WORKER_MODELS["env"] = gymnasium.make(env_id, full_episode=False)
     # The controller whose parameters are set anew for every job.
     WORKER_MODELS["controller"] = LinearController(WORKER_MODELS["memory"].z_size + WORKER_MODELS["memory"].rnn_size,
-                                                   WORKER_MODELS["memory"].action_size)
+                                                   WORKER_MODELS["memory"].action_size, action_mapping)
 
 
 # What it does:
@@ -166,14 +167,15 @@ def evaluate_population(pool, candidates, seeds, num_episodes, max_steps):
 #   that real_env.load_agent can read.
 # Inputs:
 #   parameters: numpy array (867,).   score: float.   run_dir: string.   name: string, file name without extension.
-#   input_size, action_size: integers.
+#   input_size, action_size: integers.   action_mapping: string, see controller/linear.py.
 # Returns: nothing.
-def save_controller(parameters, score, run_dir, name, input_size, action_size):
+def save_controller(parameters, score, run_dir, name, input_size, action_size, action_mapping):
     # Official: train.py line 372 — json.dump([params, score]).
     with open(os.path.join(run_dir, name + ".json"), "w") as json_file:
         json.dump([parameters.tolist(), float(score)], json_file)
     # The PyTorch form: the controller type, its sizes and the flat vector.
     checkpoint = {"controller": "linear", "input_size": input_size, "action_size": action_size,
+                  "action_mapping": action_mapping,
                   "parameters": torch.from_numpy(parameters.astype(np.float32)), "score": float(score)}
     torch.save(checkpoint, os.path.join(run_dir, name + ".pt"))
 
@@ -182,7 +184,8 @@ def save_controller(parameters, score, run_dir, name, input_size, action_size):
 #   The CMA-ES training loop in the real environment.
 # Inputs:
 #   paths: dictionary with "vae" and "memory".   cmaes_config: the "cmaes" config section.
-#   settings: dictionary with "env_id", "num_workers", "run_dir", "seed".   log_message: the printing helper.
+#   settings: dictionary with "env_id", "num_workers", "run_dir", "seed", "action_mapping" and
+#   "start_parameters" (None, or the parameters the search starts at).   log_message: the printing helper.
 # Returns:
 #   best_parameters: numpy array (867,), the best evaluated mean solution.   best_score: float.
 def train_cmaes(paths, cmaes_config, settings, log_message):
@@ -192,13 +195,17 @@ def train_cmaes(paths, cmaes_config, settings, log_message):
     action_size = memory.action_size
     num_parameters = input_size * action_size + action_size
     # Official: es.py lines 100-103 — CMA-ES from zero with sigma_init and the population size.
-    strategy = cma.CMAEvolutionStrategy(num_parameters * [0.0], cmaes_config["sigma_init"],
+    # A retraining starts at the trained controller instead.
+    start = num_parameters * [0.0]
+    if settings["start_parameters"] is not None:
+        start = settings["start_parameters"].tolist()
+    strategy = cma.CMAEvolutionStrategy(start, cmaes_config["sigma_init"],
                                         {"popsize": cmaes_config["population_size"], "seed": settings["seed"] + 1})
     # Official: train.py line 279 — the seeder starts at seed_start (we offset by the experiment seed).
     seeder = {"next": settings["seed"] * 10000000 + 1}
     # The worker pool, each worker with the models loaded once.
     context = multiprocessing.get_context("spawn")
-    pool = context.Pool(processes=settings["num_workers"], initializer=worker_setup, initargs=(paths, settings["env_id"]))
+    pool = context.Pool(processes=settings["num_workers"], initializer=worker_setup, initargs=(paths, settings["env_id"], settings["action_mapping"]))
     # The CSV log of the generations.
     log_file = open(os.path.join(settings["run_dir"], "cmaes_log.csv"), "w")
     log_file.write("generation,mean_fitness,best_fitness,mean_steps,eval_return,seconds\n")
@@ -234,9 +241,11 @@ def train_cmaes(paths, cmaes_config, settings, log_message):
             if eval_return > best_score:
                 best_score = eval_return
                 best_parameters = mean_solution
-                save_controller(best_parameters, best_score, settings["run_dir"], "controller_cmaes_best", input_size, action_size)
+                save_controller(best_parameters, best_score, settings["run_dir"], "controller_cmaes_best", input_size, action_size,
+                                settings["action_mapping"])
             # Always save the latest mean solution too.
-            save_controller(mean_solution, eval_return, settings["run_dir"], "controller_cmaes_latest", input_size, action_size)
+            save_controller(mean_solution, eval_return, settings["run_dir"], "controller_cmaes_latest", input_size, action_size,
+                            settings["action_mapping"])
             log_message("EVAL generation " + str(generation) + ": mean solution on " + str(cmaes_config["eval_episodes"])
                         + " episodes = " + str(round(eval_return, 1)) + " (best so far " + str(round(best_score, 1)) + ")")
         # Log the generation.
@@ -263,13 +272,13 @@ def train_cmaes(paths, cmaes_config, settings, log_message):
 # Inputs:
 #   model: the adapted memory model (on the device).   dream_env: a DreamEnv built on it (num_envs rollouts).
 #   start_parameters: numpy array (867,), the Phase 1 controller.   config: the "dream_cmaes" config section.
-#   seed: integer.   log_message: the printing helper.
+#   seed: integer.   log_message: the printing helper.   action_mapping: string, see controller/linear.py.
 # Returns:
 #   best_parameters: numpy array (867,), the best candidate found.   best_fitness: float.
-def adapt_in_dream(model, dream_env, start_parameters, config, seed, log_message):
+def adapt_in_dream(model, dream_env, start_parameters, config, seed, log_message, action_mapping):
     # The controller that is evaluated with each candidate's parameters, on the model's device.
     device = next(model.parameters()).device
-    controller = LinearController(model.z_size + model.rnn_size, model.action_size).to(device)
+    controller = LinearController(model.z_size + model.rnn_size, model.action_size, action_mapping).to(device)
     # Official: es.py lines 100-103 — CMA-ES, here started AT the Phase 1 solution with a small spread.
     strategy = cma.CMAEvolutionStrategy(start_parameters.tolist(), config["sigma_init"],
                                         {"popsize": config["population_size"], "seed": seed + 1})

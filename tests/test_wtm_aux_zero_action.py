@@ -34,7 +34,7 @@ def build_test_model():
     # Fix the random numbers so the test is repeatable.
     torch.manual_seed(0)
     # Read the WTM config.
-    config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model_aux.yaml"))["wtm"]
+    config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model_aux.yaml"))["wtm"]
     # A change scale of 1 for every latent number, shape (32,).
     change_scale = np.ones(config["z_size"], dtype=np.float32)
     # Build the model with 4 training episodes.

@@ -1,0 +1,99 @@
+# Every number of the normal World Theory Model (ours, no auxiliary head). It follows the paper draft, sections 4.1-4.5.
+# The vision model V is the World Models VAE, so its numbers live in world_models.yaml.
+
+wtm:
+  # Size of the latent vector z (same VAE as World Models).
+  z_size: 32
+  # Number of action dimensions m: one per motor.
+  action_size: 2
+  # Number of LSTM units of the memory (matches World Models).
+  rnn_size: 256
+  # What the memory LSTM reads next to z: "action" (the raw action, like the MDN-RNN) or "effect" (the rules'
+  # total effect E; the original design of neotm.py).
+  memory_input: effect
+  # Spare codes in the codebook, so K = action_size + num_spare_codes = 4 codes.
+  num_spare_codes: 2
+  # Size of one code vector.
+  code_size: 16
+  # Size of the settings vectors theta_k (per rule), theta_0 (background) and theta_r (reward).
+  theta_size: 2
+  # Size of one action effect e_i and of the combined effect E.
+  effect_size: 64
+  # Hidden units in every MLP.
+  hidden_size: 256
+  # Hidden layers of the action network u.
+  action_network_layers: 2
+  # Hidden layers of the mixing network mu.
+  mixing_network_layers: 3
+  # Hidden layers of the background network g.
+  background_network_layers: 2
+  # Hidden layers of the reward network nu.
+  reward_network_layers: 2
+  # Penalty eta on the squared size of each training episode's settings.
+  theta_penalty: 0.001
+  # Training numbers below are the same as the MDN-RNN, so only the memory model differs.
+  batch_size: 100
+  num_steps: 4000
+  sequence_length: 499
+  learning_rate: 0.001
+  grad_clip: 1.0
+  forget_bias: 1.0
+
+# Training only the reward network again with the dynamics frozen (scripts/04_train_memory.py --refit-reward-only).
+reward_refit:
+  # Passes over the training episodes; each pass samples fresh latents.
+  num_passes: 4
+  # Gradient steps per pass, on random rows of that pass.
+  steps_per_pass: 1500
+  # Transitions per gradient step.
+  batch_rows: 4096
+  # Adam learning rate.
+  learning_rate: 0.001
+
+# Fitting one theta to data with everything else frozen (after training, and in the settings repair edit).
+fit_theta:
+  # Gradient steps.
+  num_steps: 200
+  # Adam learning rate.
+  learning_rate: 0.05
+
+# Repair after the world changes (ported from neotm.py).
+repair:
+  # Order of the edits. The other supported order is: relink, settings, new_rule, fine_tune.
+  edit_order: [settings, relink, new_rule, fine_tune]
+  # Ours: the re-link edit also tries swapping the links of two action dimensions as ONE edit.
+  # (neotm.py only moves one dimension at a time; set this to false for that behaviour.)
+  relink_try_swaps: true
+  # Accept an edit only if it lowers the error by at least alpha * (E - epsilon0) ...
+  alpha: 0.1
+  # ... and by at least beta * E0, where E0 = error before repair - epsilon0.
+  beta: 0.05
+  # Stop repairing when less than this fraction of E0 remains.
+  stop_fraction: 0.2
+  # Fewest transitions needed for the settings refit and the new rule.
+  min_transitions_settings: 2
+  # Held-out check of every edit: with >= holdout_min_transitions in the buffer, the last holdout_fraction of
+  # it is not used for fitting, and an edit is kept only if the held-out error does not rise by more than
+  # holdout_tolerance (relative). Set holdout_check to false to accept edits on the buffer error alone.
+  holdout_check: true
+  holdout_min_transitions: 5
+  holdout_fraction: 0.2
+  holdout_tolerance: 0.0
+  # Fewest transitions needed for the re-link edit (neotm.py allowed 1; from one transition it picked wrong edits).
+  min_transitions_relink: 2
+  # Fewest transitions needed for fine-tuning.
+  min_transitions_fine_tune: 5
+  # Fraction of the transitions held out during fine-tuning.
+  fine_tune_holdout_fraction: 0.2
+  # Fine-tuning is kept only if the held-out error drops by at least this fraction.
+  fine_tune_min_improvement: 0.05
+  # Gradient steps of fine-tuning (neotm.py line 713).
+  fine_tune_num_steps: 200
+  # Adam learning rates tried in fine-tuning; the best on the held-out part is kept (neotm.py line 755).
+  fine_tune_learning_rates: [0.0001, 0.0003, 0.001]
+  # Gradient steps and Adam learning rate when a repair edit refits one row of settings (neotm.py lines 450, 470).
+  theta_fit_steps: 100
+  theta_fit_learning_rate: 0.05
+  # Gradient steps and Adam learning rate when a new rule's code is trained (neotm.py lines 685, 689).
+  new_rule_steps: 100
+  new_rule_learning_rate: 0.01
