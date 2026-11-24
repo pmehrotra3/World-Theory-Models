@@ -12,7 +12,7 @@
 # Which scripts use it:
 #   Run it directly, for example:
 #     python scripts/09_prediction_examples.py --world normal --starts 100,400,700
-#     python scripts/09_prediction_examples.py --world SwapPedals --extra-memory wtm:PATH:"WTM repaired (n=100)"
+#     python scripts/09_prediction_examples.py --world SwapPedals --extra-memory world_theory_model:PATH:"WTM repaired (n=100)"
 
 # argparse reads the command-line arguments.
 import argparse
@@ -37,10 +37,11 @@ import matplotlib.pyplot as plt
 # Shared helpers (the World Models copy; the WTM copy is identical).
 from algorithms.world_models.data import log_message, load_config, load_series, make_sequence_batch, pick_device, \
     list_episode_files, load_episode
-# The VAE and the two memory models.
+# The VAE and the three memory models.
 from algorithms.world_models.vision.vae import load_vae
 from algorithms.world_models.memory.mdn_rnn import load_memory_model as load_wm_memory
 from algorithms.world_theory_model.memory.wtm import load_memory_model as load_wtm_memory
+from algorithms.world_theory_model_aux.memory.wtm import load_memory_model as load_wtm_aux_memory
 
 
 # What it does:
@@ -188,11 +189,11 @@ def main():
     parser = argparse.ArgumentParser(description="Pictures of next-frame predictions for the report.")
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
-    # The run folders of the two baseline memories.
-    parser.add_argument("--wm-run", default="wm_cmaes")
-    parser.add_argument("--wtm-run", default="wtm_aux")
-    parser.add_argument("--wtm-label", default="WTM [z a] + aux head")
-    # Extra memory files to show, each as "algo:path:label" (algo is wm or wtm; path relative to the project).
+    # The run folders of the three memories.
+    parser.add_argument("--wm-run", default="world_models")
+    parser.add_argument("--wtm-run", default="world_theory_model")
+    parser.add_argument("--wtm-aux-run", default="world_theory_model_aux")
+    # Extra memory files to show, each as "algo:path:label" (algo is the name of a folder in algorithms/; path relative to the project).
     parser.add_argument("--extra-memory", action="append", default=[])
     # The world: "normal" or a change name (uses the held-out episodes of that change).
     parser.add_argument("--world", default="normal")
@@ -220,8 +221,9 @@ def main():
     vae = load_vae(os.path.join(shared_dir, "vae.pt"), device)
     vae.eval()
     # The models to show: label, algorithm, memory file.
-    entries = [("World Models (MDN-RNN)", "wm", os.path.join(experiment_dir, args.wm_run, str(args.seed), "memory.pt")),
-               (args.wtm_label, "wtm", os.path.join(experiment_dir, args.wtm_run, str(args.seed), "memory.pt"))]
+    entries = [("World Models (MDN-RNN)", "world_models", os.path.join(experiment_dir, args.wm_run, str(args.seed), "memory.pt")),
+               ("WTM", "world_theory_model", os.path.join(experiment_dir, args.wtm_run, str(args.seed), "memory.pt")),
+               ("WTM aux", "world_theory_model_aux", os.path.join(experiment_dir, args.wtm_aux_run, str(args.seed), "memory.pt"))]
     for extra in args.extra_memory:
         # Split "algo:path:label" at the first two colons.
         pieces = extra.split(":", 2)
@@ -229,10 +231,12 @@ def main():
     # Load the models.
     models = []
     for label, algo, path in entries:
-        if algo == "wm":
+        if algo == "world_models":
             model = load_wm_memory(path, device)
-        else:
+        elif algo == "world_theory_model":
             model = load_wtm_memory(path, device)
+        else:
+            model = load_wtm_aux_memory(path, device)
         model.eval()
         models.append((label, model))
         log_message("loaded " + label + " from " + path)

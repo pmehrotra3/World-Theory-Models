@@ -7,7 +7,7 @@
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/vae/vae.py (class ConvVAE).
 # Which scripts use it:
-#   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo wtm.
+#   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo world_theory_model.
 
 # numpy handles arrays of numbers.
 import numpy as np

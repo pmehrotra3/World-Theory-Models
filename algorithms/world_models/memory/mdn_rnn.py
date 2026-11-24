@@ -431,7 +431,7 @@ def load_memory_model(path, device):
 # Returns: nothing.
 def save_memory_model(model, path):
     # Collect the weights, the config and the algorithm name in one dictionary.
-    checkpoint = {"state_dict": model.state_dict(), "model_config": model.config, "algo": "wm"}
+    checkpoint = {"state_dict": model.state_dict(), "model_config": model.config, "algo": "world_models"}
     # Save it.
     torch.save(checkpoint, path)
 

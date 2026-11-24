@@ -1,5 +1,13 @@
 # PROGRESS
 
+## THREE ALGORITHMS (2026-11-23 23:40 CST)
+- algorithms/: world_models, world_theory_model (normal, no aux head code), world_theory_model_aux. --algo takes these
+  names. Runs renamed: wm_cmaes->world_models, wtm_cmaes->world_theory_model, wtm_aux2->world_theory_model_aux,
+  wtm_aux->ablation_aux_weight1, wtm_actmem->ablation_normal_action_input, *_s1->*_controller_seed1. Same on faistos.
+- Split verified: all 5 trained memories give bit-identical outputs; 28 tests pass.
+- BASELINE (nothing changes): SwapPedals held-out set is useless (95% still frames, baseline beats all models).
+  Normal/WeakGas: WTMs beat baseline and MDN-RNN to 10 steps; MDN-RNN is ahead at 30 steps in the normal world.
+
 ## LAYOUT CHANGE (2026-11-23 23:30 CST) - read first; older paths below use the OLD names
 - The repository was cleaned into a finished product on the user's request. This file, DEVIATIONS.md and
   paper_method_notes.md now live in .claude/. Development configs, job scripts, diagnostics, logs and runs are in

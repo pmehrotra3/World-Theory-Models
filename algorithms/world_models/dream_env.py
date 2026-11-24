@@ -8,7 +8,7 @@
 #   The dream part is a batched port of WorldModelsExperiments/carracing/dream_env.py.
 # Which scripts use it:
 #   algorithms/world_models/memory/mdn_rnn.py (base class), algorithms/world_models/ppo.py,
-#   scripts/05_train_controller.py and scripts/07_adapt.py when run with --algo wm.
+#   scripts/05_train_controller.py and scripts/07_adapt.py when run with --algo world_models.
 # NOTE: algorithms/world_theory_model/dream_env.py is a separate copy of this file. Each algorithm folder is
 #   self-contained on purpose, so a change here must be repeated there by hand.
 

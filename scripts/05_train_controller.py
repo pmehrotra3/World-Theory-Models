@@ -6,7 +6,7 @@
 #   The CMA-ES method ports WorldModelsExperiments/carracing/train.py. The PPO method is ours
 #   (CleanRL PPO in a batched dream).
 # Which scripts use it:
-#   Run it directly:  python scripts/05_train_controller.py --algo wm --method ppo --seed 0
+#   Run it directly:  python scripts/05_train_controller.py --algo world_models --method ppo --seed 0
 #   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
 
 # argparse reads the command-line arguments.
@@ -32,26 +32,33 @@ import torch
 #   Collects the functions and classes of the chosen algorithm's own folder.
 #   (Each algorithm folder is self-contained, so nothing is shared between them.)
 # Inputs:
-#   algo: string, "wm" or "wtm".
+#   algo: string, the name of a folder in algorithms/.
 # Returns:
 #   parts: dictionary with the helpers ("log_message", "load_config", "save_config", "load_series",
 #   "pick_device", "make_sequence_batch"), "load_memory_model", "collect_start_states", "DreamEnv",
 #   "ActorCritic", "train_ppo" and "save_policy".
 def load_algorithm_parts(algo):
     # Check which algorithm was asked for.
-    if algo == "wm":
+    if algo == "world_models":
         # World Models: everything comes from algorithms/world_models.
         from algorithms.world_models import data
         from algorithms.world_models.memory.mdn_rnn import load_memory_model
         from algorithms.world_models.dream_env import collect_start_states, DreamEnv
         from algorithms.world_models.ppo import ActorCritic, train_ppo, save_policy
-    else:
+    elif algo == "world_theory_model":
         # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
         from algorithms.world_theory_model.memory.wtm import load_memory_model
         from algorithms.world_theory_model.dream_env import collect_start_states, DreamEnv
         from algorithms.world_theory_model.controller.policy import ActorCritic
         from algorithms.world_theory_model.ppo import train_ppo, save_policy
+    else:
+        # World Theory Model with the auxiliary head: everything comes from algorithms/world_theory_model_aux.
+        from algorithms.world_theory_model_aux import data
+        from algorithms.world_theory_model_aux.memory.wtm import load_memory_model
+        from algorithms.world_theory_model_aux.dream_env import collect_start_states, DreamEnv
+        from algorithms.world_theory_model_aux.controller.policy import ActorCritic
+        from algorithms.world_theory_model_aux.ppo import train_ppo, save_policy
     # Put everything in one dictionary.
     parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
              "load_series": data.load_series, "pick_device": data.pick_device,
@@ -112,7 +119,7 @@ def train_with_ppo(args, parts, experiment_config):
                                            random_generator)
     log_message("start pool: " + str(starts["z"].shape[0]) + " states")
     # Build the dream and the policy.
-    if args.algo == "wtm":
+    if args.algo != "world_models":
         # The WTM dream's noise mode ("none" or "vae") comes from the experiment config.
         dream_env = parts["DreamEnv"](model, starts, ppo_config["num_dream_envs"], ppo_config["horizon"],
                                       experiment_config["memory"]["wtm_dream_noise"],
@@ -144,10 +151,12 @@ def train_with_ppo(args, parts, experiment_config):
 # Returns: nothing.
 def train_with_cmaes(args, parts, experiment_config):
     # Each algorithm folder has its own copy of the CMA-ES code.
-    if args.algo == "wm":
+    if args.algo == "world_models":
         from algorithms.world_models.controller.cmaes import train_cmaes
-    else:
+    elif args.algo == "world_theory_model":
         from algorithms.world_theory_model.controller.cmaes import train_cmaes
+    else:
+        from algorithms.world_theory_model_aux.controller.cmaes import train_cmaes
     log_message = parts["log_message"]
     # The official numbers live in configs/world_models.yaml (section "cmaes"); the budget may be reduced there.
     cmaes_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.cmaes_config))["cmaes"]
@@ -181,7 +190,7 @@ def train_with_cmaes(args, parts, experiment_config):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
-    parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--method", choices=["ppo", "cmaes"], default="ppo")
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)

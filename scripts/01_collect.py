@@ -211,7 +211,7 @@ def parse_arguments():
     # collect episodes with a TRAINED agent instead of the random policy. The value is the run folder under
     # runs/<experiment>/ (for example wtm_fresh_noise); the agent is that folder's memory.pt and policy file.
     parser.add_argument("--policy-run", default=None)
-    parser.add_argument("--policy-algo", choices=["wm", "wtm"], default=None)
+    parser.add_argument("--policy-algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], default=None)
     parser.add_argument("--policy-file", default="policy.pt")
     # The data round number (1, 2, ...): sets the output folder episodes_round<k> and the seed offset.
     parser.add_argument("--round", type=int, default=1)
@@ -292,10 +292,12 @@ def resolve_settings(args, experiment_config):
 #   episode: dictionary of lists ("obs", "action", "reward", "true_state", "terminated").   world_vector: (5,).
 def run_policy_episode(env, seed, policy, max_frames):
     # Each algorithm folder is self-contained: take the agent loader and step function from the right one.
-    if policy["algo"] == "wm":
+    if policy["algo"] == "world_models":
         from algorithms.world_models.real_env import load_agent, agent_step
-    else:
+    elif policy["algo"] == "world_theory_model":
         from algorithms.world_theory_model.real_env import load_agent, agent_step
+    else:
+        from algorithms.world_theory_model_aux.real_env import load_agent, agent_step
     # Load the agent on the CPU.
     vae, memory, agent = load_agent(policy, torch.device("cpu"))
     # Start empty lists for everything we record.

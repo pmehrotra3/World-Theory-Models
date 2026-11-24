@@ -1,4 +1,4 @@
-# Every number of the World Theory Model (ours). It follows the paper draft, sections 4.1-4.5.
+# Every number of the normal World Theory Model (ours, no auxiliary head). It follows the paper draft, sections 4.1-4.5.
 # The vision model V is the World Models VAE, so its numbers live in world_models.yaml.
 
 wtm:
@@ -10,7 +10,7 @@ wtm:
   rnn_size: 256
   # What the memory LSTM reads next to z: "action" (the raw action, like the MDN-RNN) or "effect" (the rules'
   # total effect E; the original design of neotm.py).
-  memory_input: action
+  memory_input: effect
   # Spare codes in the codebook, so K = action_size + num_spare_codes = 5 codes.
   num_spare_codes: 2
   # Size of one code vector.
@@ -29,11 +29,6 @@ wtm:
   background_network_layers: 2
   # Hidden layers of the reward network nu.
   reward_network_layers: 2
-  # Auxiliary MDN head on the memory h: h also predicts the next
-  # sampled latent with the MDN-RNN's mixture loss, so it encodes the state like the MDN-RNN's h. Training only.
-  auxiliary_mdn: true
-  auxiliary_weight: 1.0
-  auxiliary_num_mixture: 5
   # Penalty eta on the squared size of each training episode's settings.
   theta_penalty: 0.001
   # Training numbers below are the same as the MDN-RNN, so only the memory model differs.

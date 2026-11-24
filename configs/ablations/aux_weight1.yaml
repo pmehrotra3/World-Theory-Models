@@ -1,4 +1,4 @@
-# VARIANT (run wtm_aux2): stronger auxiliary objective on h: weight 4 and heads at t+1, t+5, t+10.
+# ABLATION: the auxiliary World Theory Model with a weaker head: weight 1, one head at t+1.
 # Every number of the World Theory Model (ours). It follows the paper draft, sections 4.1-4.5.
 # The vision model V is the World Models VAE, so its numbers live in world_models.yaml.
 
@@ -33,9 +33,7 @@ wtm:
   # Auxiliary MDN head on the memory h: h also predicts the next
   # sampled latent with the MDN-RNN's mixture loss, so it encodes the state like the MDN-RNN's h. Training only.
   auxiliary_mdn: true
-  auxiliary_weight: 4.0
-  # Horizons of the auxiliary heads: predict z at t+1, t+5 and t+10 from the memory after frame t.
-  auxiliary_horizons: [1, 5, 10]
+  auxiliary_weight: 1.0
   auxiliary_num_mixture: 5
   # Penalty eta on the squared size of each training episode's settings.
   theta_penalty: 0.001

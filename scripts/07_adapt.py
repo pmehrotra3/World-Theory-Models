@@ -10,7 +10,7 @@
 #   None (the official World Models code has no changed worlds). It follows Algorithm 2 of the paper
 #   with rounds at fixed n instead of an error trigger.
 # Which scripts use it:
-#   Run it directly:  python scripts/07_adapt.py --algo wtm --change SwapPedals --seed 0
+#   Run it directly:  python scripts/07_adapt.py --algo world_theory_model --change SwapPedals --seed 0
 #   It needs the held-out set of the change first:
 #     python scripts/01_collect.py --seed 0 --heldout-change SwapPedals
 #     python scripts/03_encode.py  --seed 0 --heldout-change SwapPedals
@@ -49,12 +49,12 @@ from envs.carracing.changed import apply_change_to_env
 #   Collects the functions of the chosen algorithm's own folder.
 #   (Each algorithm folder is self-contained, so nothing is shared between them.)
 # Inputs:
-#   algo: string, "wm" or "wtm".
+#   algo: string, the name of a folder in algorithms/.
 # Returns:
 #   parts: dictionary of functions and classes, with the same keys for both algorithms.
 def load_algorithm_parts(algo):
     # Check which algorithm was asked for.
-    if algo == "wm":
+    if algo == "world_models":
         # World Models: everything comes from algorithms/world_models.
         from algorithms.world_models import data
         from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
@@ -64,7 +64,7 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.real_env import evaluate_policy, load_agent
         from algorithms.world_models.controller.linear import LinearController
         from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
-    else:
+    elif algo == "world_theory_model":
         # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
         from algorithms.world_theory_model.vision.vae import load_vae, frames_to_tensor
@@ -74,6 +74,16 @@ def load_algorithm_parts(algo):
         from algorithms.world_theory_model.real_env import evaluate_policy, load_agent
         from algorithms.world_theory_model.controller.linear import LinearController
         from algorithms.world_theory_model.controller.cmaes import adapt_in_dream, save_controller
+    else:
+        # World Theory Model with the auxiliary head: everything comes from algorithms/world_theory_model_aux.
+        from algorithms.world_theory_model_aux import data
+        from algorithms.world_theory_model_aux.vision.vae import load_vae, frames_to_tensor
+        from algorithms.world_theory_model_aux.memory.wtm import load_memory_model, save_memory_model
+        from algorithms.world_theory_model_aux.dream_env import DreamEnv
+        from algorithms.world_theory_model_aux.ppo import train_ppo, save_policy, load_policy
+        from algorithms.world_theory_model_aux.real_env import evaluate_policy, load_agent
+        from algorithms.world_theory_model_aux.controller.linear import LinearController
+        from algorithms.world_theory_model_aux.controller.cmaes import adapt_in_dream, save_controller
     # Put everything in one dictionary.
     parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
              "load_series": data.load_series, "pick_device": data.pick_device,
@@ -112,20 +122,24 @@ def is_linear(agent, parts):
 # What it does:
 #   Adapts the memory model to the changed world with the chosen algorithm's own method.
 # Inputs:
-#   algo: "wm" or "wtm".   base_model: the pre-change memory model (never changed).
+#   algo: string, the name of a folder in algorithms/.   base_model: the pre-change memory model (never changed).
 #   data: dictionary with "batch", "state" and "count" (the transitions since the change).
 #   configs: dictionary with "experiment" and "repair" (the WTM repair config, or None for World Models).
 # Returns:
 #   adapted: the adapted memory model (a copy).   edits: list of dictionaries describing what was done.
 def adapt_memory(algo, base_model, data, configs):
     # Check which algorithm is being adapted.
-    if algo == "wm":
+    if algo == "world_models":
         # World Models: fine-tune the MDN-RNN on all transitions since the change.
         from algorithms.world_models.memory.adapt import adapt
         adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"])
-    else:
+    elif algo == "world_theory_model":
         # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
         from algorithms.world_theory_model.memory.repair import repair
+        adapted, edits = repair(base_model, data, configs["repair"])
+    else:
+        # World Theory Model with the auxiliary head: repair the theory (settings, links, new rule, fine-tune).
+        from algorithms.world_theory_model_aux.memory.repair import repair
         adapted, edits = repair(base_model, data, configs["repair"])
     # Give the adapted model and the edit log back.
     return adapted, edits
@@ -134,20 +148,24 @@ def adapt_memory(algo, base_model, data, configs):
 # What it does:
 #   Measures the two held-out errors with the chosen algorithm's own function.
 # Inputs:
-#   algo: "wm" or "wtm".   model: the memory model.   heldout_batch: batch of held-out changed-world episodes.
+#   algo: string, the name of a folder in algorithms/.   model: the memory model.   heldout_batch: batch of held-out changed-world episodes.
 #   change_scale: tensor (32,), the typical one-step change of each latent mean (used by World Models).
 #   rollout_config: the "heldout_rollout" config section.
 # Returns:
 #   errors: dictionary of floats: "state_error", "rollout_error", "native_error", "reward_error".
 def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
     # Check which algorithm is being measured.
-    if algo == "wm":
+    if algo == "world_models":
         # World Models: the fair rollout errors, plus the mixture mean's own error.
         from algorithms.world_models.memory.adapt import heldout_errors
         errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
-    else:
+    elif algo == "world_theory_model":
         # World Theory Model: the fair rollout errors, plus the predicted change's own error.
         from algorithms.world_theory_model.memory.wtm import heldout_errors
+        errors = heldout_errors(model, heldout_batch, rollout_config)
+    else:
+        # World Theory Model with the auxiliary head: the fair rollout errors, plus the predicted change's own error.
+        from algorithms.world_theory_model_aux.memory.wtm import heldout_errors
         errors = heldout_errors(model, heldout_batch, rollout_config)
     # Give the errors back.
     return errors
@@ -471,7 +489,10 @@ def build_context(args, parts):
         run_name = args.run_name
     run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
     # The WTM repair config; the optional flag puts the re-link edit first.
-    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", "world_theory_model.yaml"))["repair"]
+    repair_file = "world_theory_model.yaml"
+    if args.algo == "world_theory_model_aux":
+        repair_file = "world_theory_model_aux.yaml"
+    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", repair_file))["repair"]
     run_name = args.change
     if args.relink_first:
         repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
@@ -512,7 +533,7 @@ def build_context(args, parts):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
-    parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--change", required=True)
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)

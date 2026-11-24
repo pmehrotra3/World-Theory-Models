@@ -6,7 +6,7 @@
 #   None (the official World Models code has no adaptation). The training step follows our port of
 #   rnn_train.py in scripts/04_train_memory.py (same loss, Adam, element-wise gradient clipping).
 # Which scripts use it:
-#   scripts/07_adapt.py --algo wm.
+#   scripts/07_adapt.py --algo world_models.
 
 # copy makes full copies of models, so fine-tuning never changes the pre-change model.
 import copy

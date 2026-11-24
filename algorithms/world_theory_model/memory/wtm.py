@@ -2,17 +2,15 @@
 #   M of the World Theory Model (WTM): a dynamics model in latent space built from learned rules,
 #   one per action dimension. Each rule is a code (WHAT it does) plus a setting theta (HOW strongly, in the
 #   current world). Links say which rule each action dimension follows. The memory is an LSTM that reads
-#   [z, a] (config memory_input "action", the current setting) or [z, E] ("effect", the original design).
+#   [z, E] (config memory_input "effect", the original design) or [z, a] ("action").
 #   This file holds the model, its training loss, its dream step, fit_theta and the after-training step.
 # Which official file it ports:
 #   Port of our own .claude/neotm.py (class NEOTM, predict, error, fit_theta), from HalfCheetah states to
 #   CarRacing latents, with an LSTM memory. Lines copied from neotm.py are marked "neotm.py line N".
 # Which scripts use it:
-#   scripts/04_train_memory.py --algo wtm, algorithms/world_theory_model/memory/repair.py,
-#   algorithms/world_theory_model/dream_env.py, scripts/05-07 with --algo wtm, tests/test_wtm_*.py.
+#   scripts/04_train_memory.py --algo world_theory_model, algorithms/world_theory_model/memory/repair.py,
+#   algorithms/world_theory_model/dream_env.py, scripts/05-07 with --algo world_theory_model, tests/test_wtm_*.py.
 
-# math gives us log and pi.
-import math
 # os builds file paths.
 import os
 # numpy handles arrays of numbers.
@@ -143,30 +141,6 @@ class WorldTheoryModel(MemoryModel):
         # deterministic dream that keeps z_t's noise) or "fresh" (the real sampled z_{t+1}, for a dream that
         # draws new noise every step). Set from the experiment config by the scripts.
         self.reward_mode = "persistent"
-        # Auxiliary MDN head: to make the memory h encode the state the
-        # way the MDN-RNN's h does, h also has to predict the distribution of the next SAMPLED latent through a
-        # mixture-density head with the MDN-RNN's loss. The head is used only in training (it shapes h); the dream
-        # still uses the rules' prediction. Old checkpoints without the key have no head.
-        if "auxiliary_mdn" in config and config["auxiliary_mdn"]:
-            self.auxiliary_mdn = True
-            self.auxiliary_weight = config["auxiliary_weight"]
-            self.auxiliary_num_mixture = config["auxiliary_num_mixture"]
-            # How many steps ahead each head predicts: [1] is the MDN-RNN's own task; [1, 5, 10] also makes h
-            # encode motion, because z_{t+5} and z_{t+10} cannot be predicted without speed and heading rate.
-            if "auxiliary_horizons" in config:
-                self.auxiliary_horizons = list(config["auxiliary_horizons"])
-            else:
-                self.auxiliary_horizons = [1]
-            # Official: rnn/rnn.py line 120 — for each latent dimension, 5 logits, 5 means and 5 log-stds.
-            # One head per horizon, kept in a ModuleList so they are saved and moved with the model.
-            self.auxiliary_heads = nn.ModuleList()
-            for horizon in self.auxiliary_horizons:
-                head = nn.Linear(self.rnn_size, self.z_size * self.auxiliary_num_mixture * 3)
-                nn.init.xavier_uniform_(head.weight)
-                nn.init.zeros_(head.bias)
-                self.auxiliary_heads.append(head)
-        else:
-            self.auxiliary_mdn = False
         # The noise floors: held-out state and reward errors in the normal world (set after training).
         self.register_buffer("epsilon_0", torch.zeros(()))
         self.register_buffer("epsilon_0_reward", torch.zeros(()))
@@ -430,45 +404,8 @@ class WorldTheoryModel(MemoryModel):
         reward_loss = squared_error.sum() / torch.clamp(reward_mask.sum(), min=1.0)
         # The number to minimize.
         loss = state_loss + penalty + reward_loss
-        # The auxiliary MDN loss on h: the memory must also predict the next sampled latent like the MDN-RNN.
-        if self.auxiliary_mdn:
-            # One MDN loss per horizon k: the memory after frame t must predict the sampled z of frame t + k.
-            # hidden[:, t] is the memory after frame t (t = 0..L-2); the target z_{t+k} exists for t + k <= L-1.
-            auxiliary_loss = torch.zeros((), device=state_loss.device)
-            num_frames = batch["z"].shape[1]
-            for head_index in range(len(self.auxiliary_horizons)):
-                k = self.auxiliary_horizons[head_index]
-                hidden_part = hidden[:, : num_frames - k]
-                target_part = batch["z"][:, k:]
-                auxiliary_loss = auxiliary_loss + self.auxiliary_mdn_loss(hidden_part, target_part, self.auxiliary_heads[head_index])
-            auxiliary_loss = auxiliary_loss / len(self.auxiliary_horizons)
-            loss = loss + self.auxiliary_weight * auxiliary_loss
         # Give the losses back.
         return {"loss": loss, "state_loss": state_loss, "reward_loss": reward_loss}
-
-    # What it does:
-    #   The auxiliary MDN loss: the mean negative log-likelihood of the next sampled latent under a mixture
-    #   predicted from h (exactly the MDN-RNN's loss, rnn/rnn.py lines 137-147).
-    # Inputs:
-    #   hidden: (batch, T, 256), the memory after some frames.   target_z: (batch, T, 32), the sampled z to predict.
-    #   head: the nn.Linear of this horizon.
-    # Returns:
-    #   A tensor with one number.
-    def auxiliary_mdn_loss(self, hidden, target_z, head):
-        # The head's output, shape (batch, T, 480), reshaped to (batch, T, 32, 15).
-        output = head(hidden)
-        output = output.reshape(output.shape[0], output.shape[1], self.z_size, self.auxiliary_num_mixture * 3)
-        # Official: rnn/rnn.py lines 145-146 — split into logits, means, log-stds; normalize the logits.
-        k = self.auxiliary_num_mixture
-        logmix = output[..., 0:k]
-        mean = output[..., k:2 * k]
-        logstd = output[..., 2 * k:3 * k]
-        logmix = logmix - torch.logsumexp(logmix, dim=-1, keepdim=True)
-        # Official: rnn/rnn.py lines 137-142 — log of the normal density, add the log weights, log-sum-exp, negative mean.
-        target = target_z.unsqueeze(-1)
-        log_normal = -0.5 * ((target - mean) / torch.exp(logstd)) ** 2 - logstd - math.log(math.sqrt(2.0 * math.pi))
-        log_likelihood = torch.logsumexp(logmix + log_normal, dim=-1)
-        return -log_likelihood.mean()
 
     # What it does:
     #   Gives the memory h that the controller sees at every frame of a batch of episodes (for probes).
@@ -671,16 +608,8 @@ def load_memory_model(path, device):
     change_scale = checkpoint["state_dict"]["change_scale"].cpu().numpy()
     # Build a WTM with the saved config.
     model = WorldTheoryModel(checkpoint["model_config"], num_episodes, change_scale)
-    # Older checkpoints named the single auxiliary head "auxiliary_head"; it is now head 0 of the list.
-    state_dict = checkpoint["state_dict"]
-    renamed = {}
-    for key in state_dict:
-        if key.startswith("auxiliary_head."):
-            renamed["auxiliary_heads.0." + key[len("auxiliary_head."):]] = state_dict[key]
-        else:
-            renamed[key] = state_dict[key]
     # Copy the trained weights, the settings theta, the links and the noise floors into it.
-    model.load_state_dict(renamed)
+    model.load_state_dict(checkpoint["state_dict"])
     # Move it to the device.
     model = model.to(device)
     # After training everything is frozen (repair switches on only what it needs).
@@ -696,7 +625,7 @@ def load_memory_model(path, device):
 # Returns: nothing.
 def save_memory_model(model, path):
     # Collect the weights (with settings, links and noise floors), the config and the algorithm name.
-    checkpoint = {"state_dict": model.state_dict(), "model_config": model.config, "algo": "wtm"}
+    checkpoint = {"state_dict": model.state_dict(), "model_config": model.config, "algo": "world_theory_model"}
     # Save it.
     torch.save(checkpoint, path)
 

@@ -1,13 +1,14 @@
 # What this file is for:
 #   Stage 4 of the pipeline: train a memory model M on the encoded series.
-#     --algo wm   trains the World Models MDN-RNN,
-#     --algo wtm  trains the World Theory Model.
+#     --algo world_models   trains the World Models MDN-RNN,
+#     --algo world_theory_model      trains the normal World Theory Model,
+#     --algo world_theory_model_aux  trains the World Theory Model with the auxiliary head.
 #   Both use the same sequences, batch size, optimizer and element-wise gradient clipping.
 #   It also measures the held-out loss during training and fits the linear speed probe.
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/rnn_train.py.
 # Which scripts use it:
-#   Run it directly:  python scripts/04_train_memory.py --algo wm --seed 0
+#   Run it directly:  python scripts/04_train_memory.py --algo world_models --seed 0
 #   Its output (memory.pt) is read by scripts/05_train_controller.py and later stages.
 
 # argparse reads the command-line arguments.
@@ -29,7 +30,7 @@ import numpy as np
 import torch
 
 
-# The World Theory Model config file (changed by --wtm-config before build_memory_model runs).
+# The World Theory Model config file (set in main before build_memory_model runs).
 WTM_CONFIG_PATH = "configs/world_theory_model.yaml"
 
 
@@ -37,7 +38,7 @@ WTM_CONFIG_PATH = "configs/world_theory_model.yaml"
 #   Builds the memory model of the chosen algorithm and gets that algorithm's own data helpers.
 #   (Each algorithm folder is self-contained, so the helpers are imported from the chosen folder.)
 # Inputs:
-#   algo: string, "wm" or "wtm".   experiment_config: dictionary of configs/experiment.yaml.
+#   algo: string, the name of a folder in algorithms/.   experiment_config: dictionary of configs/experiment.yaml.
 #   series: dictionary from load_series (only needed by the WTM, for its normalization).
 #   train_indices: numpy array, the episode numbers used for training.
 # Returns:
@@ -45,7 +46,7 @@ WTM_CONFIG_PATH = "configs/world_theory_model.yaml"
 #   make_sequence_batch: that algorithm's function that builds a batch.
 def build_memory_model(algo, experiment_config, series, train_indices):
     # Check which algorithm was asked for.
-    if algo == "wm":
+    if algo == "world_models":
         # World Models: its data helpers and the MDN-RNN.
         from algorithms.world_models.data import load_config, make_sequence_batch
         from algorithms.world_models.memory.mdn_rnn import MDNRNN
@@ -55,10 +56,20 @@ def build_memory_model(algo, experiment_config, series, train_indices):
         model_config["use_reward_head"] = experiment_config["memory"]["wm_use_reward_head"]
         # Build the MDN-RNN.
         model = MDNRNN(model_config)
-    else:
+    elif algo == "world_theory_model":
         # World Theory Model: its data helpers and the WTM.
         from algorithms.world_theory_model.data import load_config, make_sequence_batch
         from algorithms.world_theory_model.memory.wtm import WorldTheoryModel, compute_change_scale
+        # Read the WTM section of the World Theory Model config.
+        model_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["wtm"]
+        # The typical size of the one-step change of each latent mean, from the training episodes. Shape (32,).
+        change_scale = compute_change_scale(series["mu"][train_indices])
+        # Build the WTM with one setting per episode of the series.
+        model = WorldTheoryModel(model_config, num_episodes=len(series["mu"]), change_scale=change_scale)
+    else:
+        # World Theory Model with the auxiliary head: its data helpers and the WTM.
+        from algorithms.world_theory_model_aux.data import load_config, make_sequence_batch
+        from algorithms.world_theory_model_aux.memory.wtm import WorldTheoryModel, compute_change_scale
         # Read the WTM section of the World Theory Model config.
         model_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["wtm"]
         # The typical size of the one-step change of each latent mean, from the training episodes. Shape (32,).
@@ -87,7 +98,7 @@ def evaluate_heldout(model, heldout_batch):
 # What it does:
 #   Saves the memory model, its config and its algorithm name.
 # Inputs:
-#   model: the memory model.   model_config: its config section.   algo: "wm" or "wtm".
+#   model: the memory model.   model_config: its config section.   algo: string, the name of a folder in algorithms/.
 #   path: string, the checkpoint file.
 # Returns: nothing.
 def save_checkpoint(model, model_config, algo, path):
@@ -279,7 +290,7 @@ def train(model, model_config, make_sequence_batch, series, train_indices, heldo
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train a memory model (official rnn_train.py).")
-    parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
@@ -296,16 +307,21 @@ def main():
     parser.add_argument("--extra-series", nargs="*", default=[])
     parser.add_argument("--init-from", default=None)
     parser.add_argument("--num-steps", type=int, default=None)
-    # The World Theory Model config file (default configs/world_theory_model.yaml; variants for ablations).
-    parser.add_argument("--wtm-config", default="configs/world_theory_model.yaml")
+    # The World Theory Model config file (default: configs/<algo>.yaml; the ablations are in configs/ablations).
+    parser.add_argument("--wtm-config", default=None)
     args = parser.parse_args()
     # Make the chosen WTM config visible to build_memory_model (a module-level name set once, before use).
-    globals()["WTM_CONFIG_PATH"] = args.wtm_config
+    if args.wtm_config is not None:
+        globals()["WTM_CONFIG_PATH"] = args.wtm_config
+    elif args.algo != "world_models":
+        globals()["WTM_CONFIG_PATH"] = "configs/" + args.algo + ".yaml"
     # Each algorithm folder is self-contained, so take the helpers from the chosen algorithm's folder.
-    if args.algo == "wm":
+    if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config, save_config, load_series, pick_device
-    else:
+    elif args.algo == "world_theory_model":
         from algorithms.world_theory_model.data import log_message, load_config, save_config, load_series, pick_device
+    else:
+        from algorithms.world_theory_model_aux.data import log_message, load_config, save_config, load_series, pick_device
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
@@ -332,7 +348,7 @@ def main():
     # Build the model and move it to the device.
     model, model_config, make_sequence_batch = build_memory_model(args.algo, experiment_config, series, train_indices)
     # The WTM's reward network convention ("persistent" or "fresh") comes from the experiment config.
-    if args.algo == "wtm":
+    if args.algo != "world_models":
         model.reward_mode = experiment_config["memory"]["wtm_reward_mode"]
         log_message("wtm reward mode " + model.reward_mode)
     # A shorter retrain (iterative training) overrides the number of steps.
@@ -364,12 +380,15 @@ def main():
     # Check whether only the reward network is to be trained again.
     if args.refit_reward_only:
         # Load the already trained model instead of training the dynamics again.
-        from algorithms.world_theory_model.memory.wtm import load_memory_model, refit_reward_network
+        if args.algo == "world_theory_model":
+            from algorithms.world_theory_model.memory.wtm import load_memory_model, refit_reward_network
+        else:
+            from algorithms.world_theory_model_aux.memory.wtm import load_memory_model, refit_reward_network
         model = load_memory_model(os.path.join(run_dir, "memory.pt"), device)
         # Which next latent the reward network is trained on (experiment config; "persistent" or "fresh").
         model.reward_mode = experiment_config["memory"]["wtm_reward_mode"]
         log_message("reward mode " + model.reward_mode)
-        refit_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model.yaml"))["reward_refit"]
+        refit_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["reward_refit"]
         refit_reward_network(model, series, train_indices, refit_config, make_sequence_batch, device, log_message)
     else:
         # Train.
@@ -386,10 +405,13 @@ def main():
         probe_file.write("r_squared_z_and_h " + str(r_squared_z_and_h) + "\n")
         probe_file.write("r_squared_z_only " + str(r_squared_z_only) + "\n")
     # The WTM has one more step after training: fit one setting to normal-world data and record epsilon_0.
-    if args.algo == "wtm":
-        from algorithms.world_theory_model.memory.wtm import finish_training
+    if args.algo != "world_models":
+        if args.algo == "world_theory_model":
+            from algorithms.world_theory_model.memory.wtm import finish_training
+        else:
+            from algorithms.world_theory_model_aux.memory.wtm import finish_training
         # The settings of fit_theta (steps, learning rate) from the World Theory Model config.
-        fit_config = load_config(os.path.join(PROJECT_ROOT, "configs", "world_theory_model.yaml"))["fit_theta"]
+        fit_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["fit_theta"]
         # Episodes from the NORMAL world (CarRacingWM-v0), encoded by scripts/03_encode.py --normal-world.
         normal_series = load_series(os.path.join(shared_dir, "series_normal.npz"))
         finish_training(model, fit_config, normal_series, make_sequence_batch, device, log_message)

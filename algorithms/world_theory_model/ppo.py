@@ -7,7 +7,7 @@
 #   Adapted from CleanRL's ppo_continuous_action.py (https://github.com/vwxyzjn/cleanrl) to a batched dream.
 #   Lines copied from it are marked "CleanRL:". Not part of the official World Models code.
 # Which scripts use it:
-#   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo wtm.
+#   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo world_theory_model.
 
 # os renames files.
 import os

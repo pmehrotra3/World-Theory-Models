@@ -10,7 +10,7 @@
 #   The networks follow CleanRL's ppo_continuous_action.py (class Agent); the action mapping is a port of
 #   WorldModelsExperiments/carracing/model.py lines 113-114.
 # Which scripts use it:
-#   algorithms/world_theory_model/ppo.py, and scripts/05-07 when run with --algo wtm.
+#   algorithms/world_theory_model/ppo.py, and scripts/05-07 when run with --algo world_theory_model.
 
 # numpy handles arrays of numbers.
 import numpy as np

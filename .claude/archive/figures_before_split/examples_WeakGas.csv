@@ -1,0 +1,121 @@
+world,start,model,step,error
+WeakGas,60,World Models (MDN-RNN),1,2.4873
+WeakGas,60,World Models (MDN-RNN),2,2.4882
+WeakGas,60,World Models (MDN-RNN),3,2.4404
+WeakGas,60,World Models (MDN-RNN),4,2.1767
+WeakGas,60,World Models (MDN-RNN),5,2.3258
+WeakGas,60,World Models (MDN-RNN),6,2.4162
+WeakGas,60,World Models (MDN-RNN),7,2.5021
+WeakGas,60,World Models (MDN-RNN),8,2.0406
+WeakGas,60,World Models (MDN-RNN),9,2.0748
+WeakGas,60,World Models (MDN-RNN),10,2.4412
+WeakGas,60,World Models (MDN-RNN),11,3.1831
+WeakGas,60,World Models (MDN-RNN),12,4.1442
+WeakGas,60,World Models (MDN-RNN),13,4.9035
+WeakGas,60,World Models (MDN-RNN),14,5.3535
+WeakGas,60,World Models (MDN-RNN),15,5.1815
+WeakGas,60,World Models (MDN-RNN),16,4.3705
+WeakGas,60,World Models (MDN-RNN),17,3.6284
+WeakGas,60,World Models (MDN-RNN),18,3.4138
+WeakGas,60,World Models (MDN-RNN),19,4.0179
+WeakGas,60,World Models (MDN-RNN),20,4.4195
+WeakGas,60,World Models (MDN-RNN),21,5.0550
+WeakGas,60,World Models (MDN-RNN),22,6.0601
+WeakGas,60,World Models (MDN-RNN),23,7.0472
+WeakGas,60,World Models (MDN-RNN),24,6.1168
+WeakGas,60,World Models (MDN-RNN),25,4.6947
+WeakGas,60,World Models (MDN-RNN),26,3.4729
+WeakGas,60,World Models (MDN-RNN),27,3.0283
+WeakGas,60,World Models (MDN-RNN),28,3.2768
+WeakGas,60,World Models (MDN-RNN),29,3.7025
+WeakGas,60,World Models (MDN-RNN),30,4.3692
+WeakGas,60,WTM [z a] + aux head,1,0.1248
+WeakGas,60,WTM [z a] + aux head,2,0.3208
+WeakGas,60,WTM [z a] + aux head,3,0.5935
+WeakGas,60,WTM [z a] + aux head,4,0.9262
+WeakGas,60,WTM [z a] + aux head,5,1.2378
+WeakGas,60,WTM [z a] + aux head,6,1.1464
+WeakGas,60,WTM [z a] + aux head,7,1.1872
+WeakGas,60,WTM [z a] + aux head,8,1.1850
+WeakGas,60,WTM [z a] + aux head,9,1.1729
+WeakGas,60,WTM [z a] + aux head,10,1.3376
+WeakGas,60,WTM [z a] + aux head,11,1.5086
+WeakGas,60,WTM [z a] + aux head,12,1.4157
+WeakGas,60,WTM [z a] + aux head,13,1.5857
+WeakGas,60,WTM [z a] + aux head,14,2.1293
+WeakGas,60,WTM [z a] + aux head,15,2.4442
+WeakGas,60,WTM [z a] + aux head,16,2.5182
+WeakGas,60,WTM [z a] + aux head,17,2.4421
+WeakGas,60,WTM [z a] + aux head,18,2.9106
+WeakGas,60,WTM [z a] + aux head,19,3.6993
+WeakGas,60,WTM [z a] + aux head,20,6.0530
+WeakGas,60,WTM [z a] + aux head,21,8.9707
+WeakGas,60,WTM [z a] + aux head,22,11.0128
+WeakGas,60,WTM [z a] + aux head,23,13.4101
+WeakGas,60,WTM [z a] + aux head,24,14.7407
+WeakGas,60,WTM [z a] + aux head,25,15.1313
+WeakGas,60,WTM [z a] + aux head,26,16.4048
+WeakGas,60,WTM [z a] + aux head,27,17.6951
+WeakGas,60,WTM [z a] + aux head,28,16.7098
+WeakGas,60,WTM [z a] + aux head,29,15.5334
+WeakGas,60,WTM [z a] + aux head,30,13.4922
+WeakGas,130,World Models (MDN-RNN),1,3.3169
+WeakGas,130,World Models (MDN-RNN),2,3.0774
+WeakGas,130,World Models (MDN-RNN),3,2.9183
+WeakGas,130,World Models (MDN-RNN),4,2.2599
+WeakGas,130,World Models (MDN-RNN),5,1.9232
+WeakGas,130,World Models (MDN-RNN),6,1.8402
+WeakGas,130,World Models (MDN-RNN),7,1.8064
+WeakGas,130,World Models (MDN-RNN),8,1.9017
+WeakGas,130,World Models (MDN-RNN),9,2.1904
+WeakGas,130,World Models (MDN-RNN),10,2.2264
+WeakGas,130,World Models (MDN-RNN),11,2.1403
+WeakGas,130,World Models (MDN-RNN),12,1.9401
+WeakGas,130,World Models (MDN-RNN),13,1.9741
+WeakGas,130,World Models (MDN-RNN),14,2.3339
+WeakGas,130,World Models (MDN-RNN),15,2.9975
+WeakGas,130,World Models (MDN-RNN),16,3.3663
+WeakGas,130,World Models (MDN-RNN),17,3.5508
+WeakGas,130,World Models (MDN-RNN),18,3.3910
+WeakGas,130,World Models (MDN-RNN),19,3.0722
+WeakGas,130,World Models (MDN-RNN),20,2.8471
+WeakGas,130,World Models (MDN-RNN),21,2.2798
+WeakGas,130,World Models (MDN-RNN),22,2.1048
+WeakGas,130,World Models (MDN-RNN),23,2.2185
+WeakGas,130,World Models (MDN-RNN),24,2.6681
+WeakGas,130,World Models (MDN-RNN),25,2.9681
+WeakGas,130,World Models (MDN-RNN),26,3.1135
+WeakGas,130,World Models (MDN-RNN),27,2.9769
+WeakGas,130,World Models (MDN-RNN),28,3.1313
+WeakGas,130,World Models (MDN-RNN),29,3.2449
+WeakGas,130,World Models (MDN-RNN),30,3.5381
+WeakGas,130,WTM [z a] + aux head,1,0.4070
+WeakGas,130,WTM [z a] + aux head,2,0.5393
+WeakGas,130,WTM [z a] + aux head,3,0.5184
+WeakGas,130,WTM [z a] + aux head,4,0.3581
+WeakGas,130,WTM [z a] + aux head,5,0.3475
+WeakGas,130,WTM [z a] + aux head,6,0.3418
+WeakGas,130,WTM [z a] + aux head,7,0.4025
+WeakGas,130,WTM [z a] + aux head,8,0.4881
+WeakGas,130,WTM [z a] + aux head,9,0.6447
+WeakGas,130,WTM [z a] + aux head,10,0.6321
+WeakGas,130,WTM [z a] + aux head,11,0.6390
+WeakGas,130,WTM [z a] + aux head,12,0.7396
+WeakGas,130,WTM [z a] + aux head,13,0.8853
+WeakGas,130,WTM [z a] + aux head,14,1.2712
+WeakGas,130,WTM [z a] + aux head,15,1.3517
+WeakGas,130,WTM [z a] + aux head,16,1.3040
+WeakGas,130,WTM [z a] + aux head,17,1.4646
+WeakGas,130,WTM [z a] + aux head,18,1.3583
+WeakGas,130,WTM [z a] + aux head,19,1.4418
+WeakGas,130,WTM [z a] + aux head,20,1.5846
+WeakGas,130,WTM [z a] + aux head,21,1.4044
+WeakGas,130,WTM [z a] + aux head,22,1.4044
+WeakGas,130,WTM [z a] + aux head,23,1.5047
+WeakGas,130,WTM [z a] + aux head,24,1.5601
+WeakGas,130,WTM [z a] + aux head,25,1.8180
+WeakGas,130,WTM [z a] + aux head,26,1.8001
+WeakGas,130,WTM [z a] + aux head,27,1.6375
+WeakGas,130,WTM [z a] + aux head,28,1.6605
+WeakGas,130,WTM [z a] + aux head,29,2.0497
+WeakGas,130,WTM [z a] + aux head,30,2.5152

@@ -80,7 +80,7 @@ def read_result_file(path, run_name, change):
 #   rows of the plain change are copied under that name so the figure still shows both algorithms.
 # Inputs:
 #   experiment_dir: string, the folder runs/<experiment>.   experiment_config: dictionary.
-#   runs: list of dictionaries {"algo": "wm" or "wtm", "run": run folder name, "label": legend text}.
+#   runs: list of dictionaries {"algo": "world_models" or "world_theory_model", "run": run folder name, "label": legend text}.
 # Returns:
 #   table: a pandas DataFrame with the columns of the CSV files plus "run" (empty if no file exists yet).
 def load_results(experiment_dir, experiment_config, runs):
@@ -98,7 +98,7 @@ def load_results(experiment_dir, experiment_config, runs):
                 if table is not None:
                     tables.append(table)
                 # WTM only: the re-link-first results, if that folder exists.
-                if run["algo"] == "wtm":
+                if run["algo"] != "world_models":
                     relink_path = os.path.join(phase2_dir, change + "_relink_first", "adapt_results.csv")
                     if os.path.exists(relink_path):
                         tables.append(read_result_file(relink_path, run["run"], change + "_relink_first"))
@@ -110,9 +110,13 @@ def load_results(experiment_dir, experiment_config, runs):
     # Glue the tables together.
     table = pd.concat(tables, ignore_index=True)
     # Copy the World Models rows of each plain change under the re-link-first name.
+    wm_run = ""
+    for run in runs:
+        if run["algo"] == "world_models":
+            wm_run = run["run"]
     copies = []
     for change in relink_changes:
-        wm_rows = table[(table["algo"] == "wm") & (table["change"] == change)].copy()
+        wm_rows = table[(table["run"] == wm_run) & (table["change"] == change)].copy()
         wm_rows["change"] = change + "_relink_first"
         copies.append(wm_rows)
     if len(copies) > 0:
@@ -289,10 +293,10 @@ def main():
     parser = argparse.ArgumentParser(description="Draw the Phase 2 figures.")
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     # The World Models run folder (under runs/<experiment>/) that holds its Phase 2 results.
-    parser.add_argument("--wm-run", default="wm")
+    parser.add_argument("--wm-run", default="world_models")
     # The WTM run folders, comma separated, each as "folder=legend text" (the legend text is optional).
     # Several WTM versions are drawn against the one World Models run, in this order.
-    parser.add_argument("--wtm-runs", default="wtm=World Theory Model")
+    parser.add_argument("--wtm-runs", default="world_theory_model=WTM,world_theory_model_aux=WTM aux")
     # The output folder name under runs/<experiment>/ (default "figures").
     parser.add_argument("--figures-dir", default="figures")
     args = parser.parse_args()
@@ -313,9 +317,9 @@ def main():
         # Pick the next WTM colour and marker (fixed order, never cycled: at most 5 WTM versions).
         if index >= len(WTM_STYLES):
             raise RuntimeError("at most " + str(len(WTM_STYLES)) + " WTM runs can be drawn")
-        runs.append({"algo": "wtm", "run": pieces[0], "label": label,
+        runs.append({"algo": "world_theory_model", "run": pieces[0], "label": label,
                      "color": WTM_STYLES[index]["color"], "marker": WTM_STYLES[index]["marker"]})
-    runs.append({"algo": "wm", "run": args.wm_run, "label": "World Models",
+    runs.append({"algo": "world_models", "run": args.wm_run, "label": "World Models",
                  "color": WM_STYLE["color"], "marker": WM_STYLE["marker"]})
     # Read every result file.
     table = load_results(experiment_dir, experiment_config, runs)

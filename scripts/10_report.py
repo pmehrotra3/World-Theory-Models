@@ -3,7 +3,7 @@
 #   The template holds the text and the architecture drawings; this script fills in everything that comes from
 #   the runs: the result tables (read from the evaluation files, the CMA-ES logs, the Phase 2 CSVs and the
 #   prediction-example CSVs) and the pictures (PNG files embedded as data URIs, so the report is ONE file).
-#   Placeholders in the template:  {{NORMAL_WORLD}}  {{SWEEP}}  {{PHASE2}}  {{SUMMARY}}  {{EXAMPLES}}  {{DATE}}
+#   Placeholders in the template:  {{NORMAL_WORLD}}  {{ABLATIONS}}  {{SWEEP}}  {{PHASE2}}  {{SUMMARY}}  {{EXAMPLES}}  {{DATE}}
 #   {{IMG:relative/path.png}}  (relative to the project root).
 # Which official file it ports:
 #   None.
@@ -168,7 +168,7 @@ def table_normal_world(experiment_dir, runs):
     for run in runs:
         # The final evaluation and the second seed's.
         final = read_eval(os.path.join(experiment_dir, run["run"], "0", "eval_CarRacingWM-v0.txt"))
-        second = read_eval(os.path.join(experiment_dir, run["run"] + "_s1", "0", "eval_CarRacingWM-v0.txt"))
+        second = read_eval(os.path.join(experiment_dir, run["run"] + "_controller_seed1", "0", "eval_CarRacingWM-v0.txt"))
         # Skip runs without a controller yet.
         if final is None:
             continue
@@ -352,31 +352,36 @@ def main():
     parser.add_argument("--output", default="reports/final_report.html")
     parser.add_argument("--figures-dir", default="figures")
     # The World Models run and the WTM runs ("folder=label", comma separated; missing runs are skipped).
-    parser.add_argument("--wm-run", default="wm_cmaes")
-    parser.add_argument("--wtm-runs", default="wtm_cmaes=WTM [z E],wtm_actmem=WTM [z a],wtm_aux=WTM [z a] + aux head,"
-                                              "wtm_aux2=WTM [z a] + strong aux head")
+    parser.add_argument("--wm-run", default="world_models")
+    parser.add_argument("--wtm-runs", default="world_theory_model=WTM,world_theory_model_aux=WTM aux")
+    # The ablation runs ("folder=label", comma separated), shown in a table of their own.
+    parser.add_argument("--ablations", default="ablation_normal_action_input=WTM with memory input [z a],"
+                                               "ablation_aux_weight1=WTM aux with weight 1")
     args = parser.parse_args()
     # Folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
     figures_dir = os.path.join(experiment_dir, args.figures_dir)
-    # The runs: World Models first, then the WTM versions. The memory log name drops the "_cmaes" suffix
-    # (wm_cmaes and wtm_cmaes reuse the memories trained as "wm" and "wtm").
-    runs = [{"run": args.wm_run, "label": "World Models", "memory_log": "04_train_memory_wm_seed0.log"}]
+    # The runs: World Models first, then the WTM versions.
+    runs = [{"run": args.wm_run, "label": "World Models", "memory_log": "04_train_memory_" + args.wm_run + "_seed0.log"}]
     for entry in args.wtm_runs.split(","):
         pieces = entry.strip().split("=", 1)
         label = pieces[0]
         if len(pieces) == 2:
             label = pieces[1]
         memory_name = pieces[0]
-        if memory_name.endswith("_cmaes"):
-            memory_name = memory_name[:-len("_cmaes")]
         runs.append({"run": pieces[0], "label": label, "memory_log": "04_train_memory_" + memory_name + "_seed0.log"})
     # Read the template.
     with open(os.path.join(PROJECT_ROOT, args.template)) as template_file:
         html = template_file.read()
     # The tables.
     html = html.replace("{{NORMAL_WORLD}}", table_normal_world(experiment_dir, runs))
+    # The ablations get their own table, so they are never mixed with the three algorithms.
+    ablations = []
+    for entry in args.ablations.split(","):
+        pieces = entry.strip().split("=", 1)
+        ablations.append({"run": pieces[0], "label": pieces[1], "memory_log": "04_train_memory_" + pieces[0] + "_seed0.log"})
+    html = html.replace("{{ABLATIONS}}", table_normal_world(experiment_dir, ablations))
     html = html.replace("{{SWEEP}}", table_sweep(experiment_dir, runs))
     html = html.replace("{{PHASE2}}", table_phase2(figures_dir, runs))
     html = html.replace("{{SUMMARY}}", table_summary(figures_dir))

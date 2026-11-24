@@ -11,7 +11,7 @@
 #   fine_tune_stage, repair), adapted to latent sequences with an LSTM memory. Lines copied from it are
 #   marked "neotm.py line N".
 # Which scripts use it:
-#   scripts/07_adapt.py --algo wtm.
+#   scripts/07_adapt.py --algo world_theory_model.
 
 # copy makes full copies of models, so a trial edit never changes the model being repaired.
 import copy

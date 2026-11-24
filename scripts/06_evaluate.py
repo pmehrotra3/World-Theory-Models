@@ -4,7 +4,7 @@
 # Which official file it ports:
 #   Port of the evaluation in WorldModelsExperiments/carracing/model.py lines 274-287 ("norender" mode).
 # Which scripts use it:
-#   Run it directly:  python scripts/06_evaluate.py --algo wm --seed 0
+#   Run it directly:  python scripts/06_evaluate.py --algo world_models --seed 0
 #   scripts/10_report.py reads its result file runs/<experiment>/<algo>/<seed>/eval_<env id>.txt.
 
 # argparse reads the command-line arguments.
@@ -28,7 +28,7 @@ import numpy as np
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Evaluate an agent on real episodes (official model.py norender).")
-    parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
     parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
@@ -47,12 +47,15 @@ def main():
     parser.add_argument("--policy-file", default=None)
     args = parser.parse_args()
     # Each algorithm folder is self-contained, so take the functions from the chosen algorithm's folder.
-    if args.algo == "wm":
+    if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config
         from algorithms.world_models.real_env import evaluate_policy
-    else:
+    elif args.algo == "world_theory_model":
         from algorithms.world_theory_model.data import log_message, load_config
         from algorithms.world_theory_model.real_env import evaluate_policy
+    else:
+        from algorithms.world_theory_model_aux.data import log_message, load_config
+        from algorithms.world_theory_model_aux.real_env import evaluate_policy
     # Read the experiment config and fill in the settings.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     env_id = experiment_config["phase1"]["eval_env_id"]
