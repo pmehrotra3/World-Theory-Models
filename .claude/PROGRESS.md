@@ -275,6 +275,37 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 14:58 CST - tick: FIX A AND B BOTH WORK (cheetah, normal world, fair error 1 / 10 / 30 steps): WM
+  0.683/0.845/1.037, WM+A 0.533/0.786/0.994, WTM 0.344/1.361/2.238, WTM+B direct 0.391/0.604/0.799, aux
+  0.320/1.086/2.029, aux+A 0.326/0.683/0.882, aux+B 0.390/0.618/0.930 (WTM+A finishing). So the 10-step weakness WAS the
+  accumulating change: B fixes it without any rollout loss, and then the WTM beats WM at 1, 10 AND 30 steps. B changes the
+  paper's Eq. 10. Retrain r2500 done: EVAL 20 = 46 vs original 58 (r500 51): the repaired memory did not help retraining.
+  Finger WM 278 (normal), massive worlds 0-1. variants_controllers.sh stopped; variants2.sh (2 controllers at once, 18
+  workers, pinned) does controllers, evaluations and the massive adaptation of the direct WTM. CPU pinned to 0-99.
+- 2026-11-24 14:34 CST - tick: no errors. REACHER REDO DONE (memories trained). Retrain r2500 EVAL 2-16 =
+  13/14/17/19/19/25/28/35 (original 36/33/39/42/42/43/48/52): not ahead. Cheetah aux adaptation: DisableHalf, WeakAll,
+  SwapSides done; FlipAll, HeavyGravity, relink-first running. Finger WM gen 81, mean 204. WM rollout controller gen 75,
+  mean 262. Variants: aux rollout 3900, rollout 3500, direct 3700, aux direct 3600. CPU 96, disk 15 GB.
+- 2026-11-24 14:16 CST - tick: no errors. CPU touched 104 twice, so ALL our processes were pinned to cores 0-99 with taskset
+  (children inherit; new chains started by hand must be pinned too: taskset -c 0-99). Retrain r500 done: EVAL 20 = 51 vs
+  original 58; r2500 (correct links) gen 6 = 17. Finger WM gen 58, mean 135. Reacher WTM memory finishing. Variants 3100-3600.
+- 2026-11-24 13:54 CST - tick: no errors. Cheetah WTM massive adaptation COMPLETE; aux at n=20-100. Retrain r500 EVAL 2-18 =
+  18/20/24/26/32/35/38/44/49 vs original .../58 at 20: catching up but not ahead. Finger WM controller gen 38, EVAL 25 =
+  122. WM rollout controller gen 58, mean 247. Variants 2800-3200 of 4000; reacher WTMs 3500+. CPU 101, disk 15 GB.
+- 2026-11-24 13:34 CST - tick: no errors. All hopper done. Finger WM controller gen 18, mean 53. Cheetah WTM massive
+  adaptation done except FlipAll (n=2500: 6.7); aux started (n=20). Retrain SwapSides WTM r500 (partly correct links):
+  EVAL 2-10 = 18/20/24/26/32 vs original 36/33/39/42/42: the repaired memory is NOT ahead so far. WM rollout controller
+  gen 50, mean 220. Variants 2400-2800 of 4000. CPU 94, disk 15 GB.
+- 2026-11-24 13:14 CST - tick: no errors. HOPPER AUX 122 (WM 157, WTM 391). Retrain test SwapSides WTM ORIGINAL memory done:
+  EVAL 2-20 = 36/33/39/42/42/43/48/52/51/58; r500 (round 500 memory has only a partly correct swap [3,6,5,0,4,2]) gen 2 = 18.
+  Cheetah WTM FlipAll n=500 (10-step 9.6), HeavyGravity n=2500 (7.9). WM rollout controller gen 42, mean 204. Variants
+  2100-2400 of 4000. Reacher WTMs 2800/2700. CPU 55, disk 15 GB. Finger controllers start next.
+- 2026-11-24 12:54 CST - tick: no errors. Cheetah WTM SwapSides re-link-first: n=100 10-step 1.43 (start 8.61, official
+  test). Retrain test SwapSides, WTM, ORIGINAL memory: EVAL 2-12 = 36/33/39/42/42/43. Hopper aux gen 81, mean 83. WM
+  rollout controller gen 33. Variants 1700-2000 of 4000. Reacher WTMs 2400/2300. CPU 43, disk 15 GB.
+- 2026-11-24 12:34 CST - tick: no errors. Cheetah WTM: DisableHalf, WeakAll, SwapSides done; FlipAll, HeavyGravity, relink
+  running. Retrain test (SwapSides, WTM, original memory) gen 5, EVAL 4 = 33. Hopper aux gen 58, mean 49. WM rollout
+  controller gen 25, mean 171. Variants (of 4000): 1300-1600. Reacher WTMs 2000/1900. CPU 92, disk 15 GB.
 - 2026-11-24 12:20 CST - user: retrain the controller and see. Added --memory-file/--tag to 05. retrain_test.sh (log
   retrain_test.log): cheetah SwapSides + DisableHalf, WTM and WM, memories original / r500 / r2500, 20 generations, 16
   workers, EVAL every 2 gens. Compares retraining on an unrepaired vs a repaired memory, same budget. WTM aux not included.
