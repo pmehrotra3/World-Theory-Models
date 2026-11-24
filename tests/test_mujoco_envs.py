@@ -135,7 +135,7 @@ def test_altered_worlds_reach_the_physics():
             assert world["name"] == change_name
             # Switching a fresh episode at step 0 must equal the altered environment itself. (Not for friction and
             # damping: they already act while the robot settles on the ground at the start of an episode.)
-            if "friction_scale" not in changes[change_name] and "damping_scale" not in changes[change_name]:
+            if "motor_strength" in changes[change_name] or "swap" in changes[change_name]:
                 module = importlib.import_module("envs." + row[0] + ".changed")
                 switched, frame, world = drive(row[1] + "-v0", 0, 60, change=(0, change_name, module))
                 assert np.array_equal(switched, state), (row[0], change_name)
@@ -151,11 +151,11 @@ def test_swap_equals_crossed_commands():
         base = importlib.import_module("envs." + row[0] + ".base")
         for change_name in module.CHANGES:
             if "swap" in module.CHANGES[change_name]:
-                first = module.CHANGES[change_name]["swap"][0]
-                second = module.CHANGES[change_name]["swap"][1]
+                swap = module.CHANGES[change_name]["swap"]
                 order = list(range(base.NUM_MOTORS))
-                order[first] = second
-                order[second] = first
+                for pair_start in range(0, len(swap), 2):
+                    order[swap[pair_start]] = swap[pair_start + 1]
+                    order[swap[pair_start + 1]] = swap[pair_start]
                 swapped, frame, world = drive(row[1] + "-" + change_name + "-v0", 0, 30)
                 crossed, frame, world = drive(row[1] + "-v0", 0, 30, action_order=order)
                 assert np.array_equal(swapped, crossed), row[0]

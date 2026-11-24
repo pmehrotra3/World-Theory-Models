@@ -21,6 +21,18 @@ CHANGES = {
     "Flip0": {"motor_strength": {0: -1.0}},
     # The joints are damped 5 times as much (the reacher touches nothing, so friction cannot change it). Repair: background setting.
     "HighDamping": {"damping_scale": 5.0},
+    # MASSIVE. Every motor is reversed. Repair: new rules.
+    "FlipAll": {"motor_strength": {0: -1.0, 1: -1.0}},
+    # MASSIVE. The commands of the two halves of the body are crossed, motor by motor. Repair: re-link every motor.
+    "SwapSides": {"swap": [0, 1]},
+    # MASSIVE. The first half of the motors does nothing. Repair: unlink them.
+    "DisableHalf": {"motor_strength": {0: 0.0}},
+    # MASSIVE. Every motor has a fifth of its strength. Repair: settings.
+    "WeakAll": {"motor_strength": {0: 0.2, 1: 0.2}},
+    # MASSIVE. Every motor has three times its strength. Repair: settings.
+    "StrongAll": {"motor_strength": {0: 3.0, 1: 3.0}},
+    # MASSIVE. The joints are damped 20 times as much. Repair: background setting.
+    "HugeDamping": {"damping_scale": 20.0},
 }
 
 

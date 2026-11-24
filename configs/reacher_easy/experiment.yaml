@@ -14,7 +14,7 @@ environment:
   # Entry of the true state that the linear probe predicts (the speed of the shoulder).
   probe_state_index: 2
   # Altered worlds in which every agent is evaluated without adaptation.
-  evaluation_changes: [Disable0, Weak1, Swap01, Flip0, HighDamping]
+  evaluation_changes: [DisableHalf, WeakAll, SwapSides, FlipAll, HugeDamping]
 # Random seeds to run.
 seeds: [0]
 
@@ -118,8 +118,9 @@ ppo:
 
 # Phase 2: the world changes.
 phase2:
-  # The changes. The env id is ReacherEasyWM-<change>-v0.
-  changes: [Disable0, Weak1, Swap01, Flip0, HighDamping]
+  # The changes: one MASSIVE change per kind of repair (it alters at least 60 percent of the motion that the same
+  # actions cause over 5 steps). The env id is ReacherEasyWM-<change>-v0.
+  changes: [DisableHalf, WeakAll, SwapSides, FlipAll, HugeDamping]
   # The change happens inside a real episode: the agent first acts this many steps in the normal world,
   # then the world is switched in place.
   warmup_steps: 60

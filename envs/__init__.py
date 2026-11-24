@@ -54,11 +54,11 @@ for env_id_and_entry_point in ENV_ENTRY_POINTS:
 # tests/test_mujoco_envs.py checks that the change names match each folder's changed.py.
 # Each row: folder, ID prefix, names of the altered worlds.
 MUJOCO_ENVIRONMENTS = [
-    ["cheetah_run", "CheetahRunWM", ["Disable0", "Disable1", "Disable2", "Disable3", "Disable4", "Disable5", "Weak3", "Swap03", "Flip0", "LowFriction"]],
-    ["walker_walk", "WalkerWalkWM", ["Disable0", "Weak3", "Swap03", "Flip0", "LowFriction"]],
-    ["hopper_stand", "HopperStandWM", ["Disable0", "Weak2", "Swap02", "Flip0", "LowFriction"]],
-    ["finger_spin", "FingerSpinWM", ["Disable0", "Weak1", "Swap01", "Flip0", "LowFriction"]],
-    ["reacher_easy", "ReacherEasyWM", ["Disable0", "Weak1", "Swap01", "Flip0", "HighDamping"]],
+    ["cheetah_run", "CheetahRunWM", ["Disable0", "Disable1", "Disable2", "Disable3", "Disable4", "Disable5", "Weak3", "Swap03", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
+    ["walker_walk", "WalkerWalkWM", ["Disable0", "Weak3", "Swap03", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
+    ["hopper_stand", "HopperStandWM", ["Disable0", "Weak2", "Swap02", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
+    ["finger_spin", "FingerSpinWM", ["Disable0", "Weak1", "Swap01", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HugeDamping"]],
+    ["reacher_easy", "ReacherEasyWM", ["Disable0", "Weak1", "Swap01", "Flip0", "HighDamping", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HugeDamping"]],
 ]
 
 # A plain list of every MuJoCo environment ID.

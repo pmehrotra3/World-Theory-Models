@@ -1,0 +1,4 @@
+[2026-11-24 07:03:28] encoding on device cuda:1
+[2026-11-24 07:03:30] encoded 100/100 episodes
+[2026-11-24 07:03:30] saved /home/pmehrotra3/world_theory_models/runs/cheetah_run/shared/0/series_normal.npz: mu shape (100, 500, 32), held-out episodes 20, mu mean -0.0009, mu std 0.4149, mean sigma 0.7871
+[2026-11-24 07:03:30] DONE

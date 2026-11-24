@@ -1,0 +1,4 @@
+[2026-11-24 07:19:04] collecting 20 episodes in FingerSpinWM-LowFriction-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/episodes_heldout_LowFriction
+[2026-11-24 07:19:14] collected 10/20 episodes, 5000 new frames, last return 15.0, 0.2 min
+[2026-11-24 07:19:15] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.2 min
+[2026-11-24 07:19:16] DONE

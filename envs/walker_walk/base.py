@@ -57,12 +57,13 @@ class WalkerWalkEnv(gymnasium.Env):
     #   full_episode: bool, accepted so every environment is made the same way (this task never ends early).
     #   render_mode: string, only "rgb_array".   world_name: string that names this world.
     #   motor_strength: None or a dictionary {motor: factor}; 0 disables a motor, -1 reverses it.
-    #   swap: None or a list of two motors whose commands are crossed.
+    #   swap: None or a list of motors whose commands are crossed in pairs: the first two, then the next two, ...
     #   damping_scale: float that multiplies the joint damping.   friction_scale: float that multiplies the friction.
+    #   gravity_scale: float that multiplies gravity.
     # Returns:
     #   Nothing (it builds the object).
     def __init__(self, full_episode=False, render_mode="rgb_array", world_name="standard", motor_strength=None,
-                 swap=None, damping_scale=1.0, friction_scale=1.0):
+                 swap=None, damping_scale=1.0, friction_scale=1.0, gravity_scale=1.0):
         # Remember the settings that only describe the environment.
         self.full_episode = full_episode
         self.render_mode = render_mode
@@ -74,14 +75,16 @@ class WalkerWalkEnv(gymnasium.Env):
         self.standard_gear = np.array(model.actuator_gear)
         self.standard_damping = np.array(model.dof_damping)
         self.standard_friction = np.array(model.geom_friction)
+        self.standard_gravity = np.array(model.opt.gravity)
         # The standard world: full strength, the joints' own damping, the surfaces' own friction, normal wiring.
         self.motor_strength = np.ones(NUM_MOTORS)
         self.damping_scale = np.ones(NUM_MOTORS)
         self.friction_scale = 1.0
+        self.gravity_scale = 1.0
         self.use_min_damping = False
         self.motor_order = np.arange(NUM_MOTORS)
         # Apply the given settings.
-        self.set_world(world_name, motor_strength, swap, damping_scale, friction_scale)
+        self.set_world(world_name, motor_strength, swap, damping_scale, friction_scale, gravity_scale)
         # The observation and action spaces.
         self.observation_space = gymnasium.spaces.Box(low=0, high=255, shape=(SCREEN_SIZE, SCREEN_SIZE, 3), dtype=np.uint8)
         self.action_space = gymnasium.spaces.Box(low=-1.0, high=1.0, shape=(NUM_MOTORS,), dtype=np.float32)
@@ -92,21 +95,27 @@ class WalkerWalkEnv(gymnasium.Env):
     #   Sets the world. Settings that are not given stay as they are. Takes effect at once, also in an episode.
     # Inputs: see __init__ (damping_scale is one number for all joints; None leaves it as it is).
     # Returns: nothing.
-    def set_world(self, world_name, motor_strength=None, swap=None, damping_scale=None, friction_scale=None):
+    def set_world(self, world_name, motor_strength=None, swap=None, damping_scale=None, friction_scale=None,
+                  gravity_scale=None):
         self.world_name = world_name
         # Disable, weaken or reverse motors.
         if motor_strength is not None:
             for motor in motor_strength:
                 self.motor_strength[motor] = motor_strength[motor]
-        # neotm.py, make_env — cross the commands of two motors.
+        # neotm.py, make_env — cross the commands of motors, two at a time.
         if swap is not None:
             self.motor_order = np.arange(NUM_MOTORS)
-            self.motor_order[swap[0]] = swap[1]
-            self.motor_order[swap[1]] = swap[0]
+            for pair_start in range(0, len(swap), 2):
+                first = swap[pair_start]
+                second = swap[pair_start + 1]
+                self.motor_order[first] = second
+                self.motor_order[second] = first
         if damping_scale is not None:
             self.damping_scale = np.ones(NUM_MOTORS) * damping_scale
         if friction_scale is not None:
             self.friction_scale = friction_scale
+        if gravity_scale is not None:
+            self.gravity_scale = gravity_scale
         self.write_physics()
         # dm_control computes the quantities that depend on the position (motor leverage, contacts) at the END of each
         # step, for the next one. Compute them again now, so the change already counts for the very next step.
@@ -129,6 +138,8 @@ class WalkerWalkEnv(gymnasium.Env):
         model.dof_damping[joints] = joint_damping * self.damping_scale
         # neotm.py, randomise_physics — one friction scale for every shape (column 0 is the sliding friction).
         model.geom_friction[:, 0] = self.standard_friction[:, 0] * self.friction_scale
+        # Gravity.
+        model.opt.gravity[:] = self.standard_gravity * self.gravity_scale
 
     # What it does:
     #   Describes the current world as a dictionary and as a vector.

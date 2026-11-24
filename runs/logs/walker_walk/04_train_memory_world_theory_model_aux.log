@@ -1,0 +1,22 @@
+[2026-11-24 07:26:20] wtm reward mode persistent
+[2026-11-24 07:26:21] training world_theory_model_aux memory on cuda:0: 950 training episodes, 50 held-out episodes
+[2026-11-24 07:31:02] step 100/4000 loss 5.7347 state 0.9889 reward 0.0013, 4.7 min
+[2026-11-24 07:34:56] step 200/4000 loss 5.5719 state 0.9215 reward 0.0012, 8.6 min
+[2026-11-24 07:38:36] step 300/4000 loss 5.2741 state 0.7691 reward 0.0014, 12.2 min
+[2026-11-24 07:42:16] step 400/4000 loss 5.2789 state 0.7941 reward 0.0011, 15.9 min
+[2026-11-24 07:45:52] step 500/4000 loss 5.092 state 0.655 reward 0.0008, 19.5 min
+[2026-11-24 07:45:53] held-out at step 500: loss 4.9811 state 0.5453 reward 0.0005
+[2026-11-24 07:49:23] step 600/4000 loss 5.1709 state 0.705 reward 0.0007, 23.0 min
+[2026-11-24 07:53:13] step 700/4000 loss 5.2469 state 0.7442 reward 0.0007, 26.8 min
+[2026-11-24 07:56:50] step 800/4000 loss 5.0306 state 0.5976 reward 0.0005, 30.5 min
+[2026-11-24 08:00:25] step 900/4000 loss 5.0764 state 0.6445 reward 0.0007, 34.0 min
+[2026-11-24 08:04:15] step 1000/4000 loss 5.0623 state 0.5907 reward 0.0007, 37.9 min
+[2026-11-24 08:04:15] held-out at step 1000: loss 4.9214 state 0.5158 reward 0.0004
+[2026-11-24 08:07:52] step 1100/4000 loss 4.9287 state 0.531 reward 0.0006, 41.5 min
+[2026-11-24 08:11:23] step 1200/4000 loss 4.9474 state 0.5666 reward 0.0006, 45.0 min
+[2026-11-24 08:14:53] step 1300/4000 loss 5.1737 state 0.6805 reward 0.0008, 48.5 min
+[2026-11-24 08:18:07] step 1400/4000 loss 5.0706 state 0.6009 reward 0.0006, 51.7 min
+[2026-11-24 08:21:07] step 1500/4000 loss 4.9795 state 0.5314 reward 0.0007, 54.7 min
+[2026-11-24 08:21:08] held-out at step 1500: loss 4.8939 state 0.5093 reward 0.0004
+[2026-11-24 08:24:30] step 1600/4000 loss 4.9427 state 0.5318 reward 0.0006, 58.1 min
+[2026-11-24 08:28:56] step 1700/4000 loss 4.923 state 0.5415 reward 0.0005, 62.6 min

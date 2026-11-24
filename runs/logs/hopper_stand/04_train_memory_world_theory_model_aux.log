@@ -1,0 +1,10 @@
+[2026-11-24 07:59:20] wtm reward mode persistent
+[2026-11-24 07:59:21] training world_theory_model_aux memory on cuda:0: 950 training episodes, 50 held-out episodes
+[2026-11-24 08:04:00] step 100/4000 loss 5.8074 state 1.0252 reward 0.0039, 4.6 min
+[2026-11-24 08:08:32] step 200/4000 loss 5.5343 state 0.8943 reward 0.0025, 9.1 min
+[2026-11-24 08:13:00] step 300/4000 loss 5.5945 state 1.02 reward 0.002, 13.6 min
+[2026-11-24 08:17:18] step 400/4000 loss 5.3235 state 0.8135 reward 0.0023, 17.9 min
+[2026-11-24 08:21:26] step 500/4000 loss 5.2245 state 0.7396 reward 0.0033, 22.0 min
+[2026-11-24 08:21:26] held-out at step 500: loss 5.2276 state 0.7212 reward 0.0016
+[2026-11-24 08:25:57] step 600/4000 loss 5.1237 state 0.6653 reward 0.002, 26.6 min
+[2026-11-24 08:30:44] step 700/4000 loss 5.2432 state 0.7037 reward 0.0023, 31.3 min

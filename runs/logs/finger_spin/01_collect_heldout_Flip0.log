@@ -1,0 +1,4 @@
+[2026-11-24 07:18:44] collecting 20 episodes in FingerSpinWM-Flip0-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/episodes_heldout_Flip0
+[2026-11-24 07:18:58] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.2 min
+[2026-11-24 07:18:59] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.3 min
+[2026-11-24 07:19:00] DONE

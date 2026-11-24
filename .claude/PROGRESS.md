@@ -1,17 +1,18 @@
 # PROGRESS
 
-## RUNNING JOBS (faistos, started 2026-11-24 00:45-00:50 CST) - READ FIRST
-- Four chains in .claude/jobs, logs in runs/logs/*_chain.log, per-task logs in runs/logs/<env>/:
-  data_chain (PID 3720855) collect -> VAE -> encode, 5 tasks, 90 workers;
-  memory_chain (3738166) 15 memory trainings on the GPUs, max 6 at once, 3 tries each;
-  controller_chain (3738167) CMA-ES 60 workers, 100 generations, 100-episode evals (normal + altered), then retraining
-  (10 generations) in Disable0 and Swap*;  adapt_chain (3738168) 07_adapt, 4 at once x 8 workers, then 08_figures.
-- Each chain waits for the previous one through "<env> data done", the memory logs' DONE, "<env> <algo> controller done".
-  End markers: "ALL DONE (data|memory|controllers|adaptation)". A chain can be restarted: finished steps are skipped
-  (except 06 and 07, which are simply redone).
-- The tiny end-to-end test passed for all three models; its files were deleted (01:53 CST).
-- Data note: the official random policy moves the cheetah less than uniform actions (0.42 vs 1.39 pixel change per step,
-  2-7% still frames). Kept, to stay with the paper's procedure.
+## RUNNING JOBS (faistos, 2026-11-24 11:10 CST) - READ FIRST
+- USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
+  if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
+  DisableHalf (unlink), WeakAll (settings), SwapSides (re-link), FlipAll (new rules), HeavyGravity or HugeDamping
+  (background). Old mild worlds (Weak3, LowFriction, Disable*, Swap0x, Flip0) stay registered; cheetah and walker have
+  finished old results in runs/*/phase2 (kept), no new adaptation is done there.
+- Chains (.claude/jobs, logs runs/logs/<name>.log): heldout2 (PID 1198820) collects the new held-out sets;
+  controller2 (1208404): evaluations + remaining controllers (60 workers), retraining last; adapt2 (1208479): 07 in the
+  massive worlds (3 jobs x 8 workers) + 08 + 11 per env; redo_reacher (1130500). Old chains were stopped: controller,
+  adapt, matched, reverse_stream, fill_gap are over. Hopper's normal-WTM controller (PID 1026132) was already running.
+  End markers: "ALL DONE (heldout2)", "ALL CONTROLLERS DONE", "ALL DONE (controller2)", "ALL DONE (adapt2)",
+  "redo finished" (reacher). Core limit 100.
+- Each task's old phase2/<old change> folders of walker and cheetah must be kept.
 
 ## MUJOCO TASKS (2026-11-24) - user said "yes sure this works, build everything"; CPU LIMIT NOW 100 CORES
 - One self-contained folder per environment (user instruction): envs/{carracing,cheetah_run,walker_walk,hopper_stand,
@@ -274,6 +275,86 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 11:10 CST - user: changed worlds must be massive, adapt only there. Added FlipAll, SwapSides, DisableHalf,
+  WeakAll, StrongAll, HeavyGravity, HugeDamping to all MuJoCo tasks (gravity_scale and multi-pair swap are new in
+  base.py); measured all changes; configs now use only the massive ones; mild-world chains stopped.
+- 2026-11-24 10:50 CST - BUG FOUND: reacher's randomized worlds were 5-20x over-damped (MIN_DAMPING 0.1 from neotm.py vs
+  the reacher's own 0.01), so the normal world was outside the training data. All reacher results so far are INVALID.
+  Fixed envs/reacher_easy/base.py (MIN_DAMPING 0.0); old runs and logs moved to .claude/archive/*reacher_easy_bad_damping;
+  reverse_stream stopped (PIDs 313086, 662803 and its workers); redo_reacher.sh (log redo_reacher.log) redoes data, VAE,
+  encoding and memories. Hopper is mildly affected (damping 1-4x, its own value is at the edge); cheetah, walker, finger
+  not. Hopper was NOT redone (flagged to the user).
+  WHY WTM LAGS (measured): (a) not consistent: WTM wins cheetah, loses walker; (b) fair normal-world error: WTM is
+  ~half of WM at 1 step in cheetah/walker but worse at 10 steps in cheetah/walker/hopper(plain): its error compounds;
+  (c) velocity info in [z,h] (ridge probe) is about equal for all three, so the controller's input is not the
+  difference on cheetah (0.92/0.87/0.91) or walker (0.47/0.46/0.43); (d) WTM training error 0.16 uses the learned
+  per-episode theta; with theta=0 it is 0.39 on both train and held-out, i.e. the gap is the missing world setting,
+  not memorization, on cheetah and finger; hopper and reacher show real overfitting (held-out >> train at theta=0);
+  (e) one seed each.
+- 2026-11-24 09:15 CST - tick: no errors. WALKER AUX 480 +- 62 (WM 524, WTM 337); altered so far Disable0 81, Weak3 281,
+  Swap03 337. Reacher WM controller DONE (EVAL 100 = 217), reacher WTM gen 1. Walker WTM adaptation: Flip0 and
+  LowFriction left. Disk 16 GB (was 19), load 125.
+- 2026-11-24 08:54 CST - tick: no errors. Walker aux controller gen 77, EVAL 25/50/75 = 216/333/422 (WM 269/405/500, WTM
+  223/301/318): aux is well above the plain WTM on walker. Walker WTM adaptation: Weak3, Swap03 (both orders) DONE.
+  Reacher WM controller gen 78, EVAL 139/235/212. Disk 19 GB, load 87.
+- 2026-11-24 08:35 CST - tick: no errors. Walker aux controller gen 48, mean 234; walker WTM adaptation at n=100 (4 jobs,
+  ~1 h each). Reacher WM controller gen 60, mean 155. Remaining stages now project to end ~9 PM Tue - 1 AM Wed.
+  Disk 19 GB, load 81.
+- 2026-11-24 08:14 CST - tick: no errors. WALKER WTM 337 +- 57 (WM 524 +- 50). Altered, WTM (WM): Disable0 79 (150),
+  Weak3 233 (332), Swap03 154 (483), Flip0 71 (42), LowFriction 257 (457): WM clearly ahead on walker. Walker aux
+  controller gen 20, mean 143. Walker WTM adaptation running (n=20-50). Reacher WM controller gen 41, mean 109.
+  Disk 19 GB, load 94.
+- 2026-11-24 07:57 CST - tick: no errors. CHEETAH ADAPTATION + MATCHED RETEST DONE (runs/cheetah_run/matched/*.csv).
+  Matched 10-step error: unadapted WM is LOWER than both WTMs in all 5 worlds (e.g. Weak3 2.6 vs 5.1/4.5). WTM repair
+  helps from 500 transitions: Swap03 11.6 -> 5.7 (WM needs 10,000 for 6.0; at 500 WM 8.8), Flip0 13.8 -> 7.5 (WM 9.9 at
+  500, 6.0 at 10,000), Disable0 7.7 -> 4.4 (WM already 4.4). Below 100 transitions repair often hurts; so does WM
+  fine-tuning. All beat "nothing changes" (17-19) except a few bad rounds.
+  Walker WTM controller gen 99, EVAL 25/50/75 = 223/301/318 (WM 269/405/500). Walker WM adaptation DONE (4 of 5).
+  Reacher WM controller (reverse stream) gen 19, mean 108, best 554. Disk 19 GB, load 80.
+- 2026-11-24 07:36 CST - tick: no errors. Cheetah adaptation: only aux Flip0 left. Walker WTM controller gen 72, EVAL
+  25/50 = 223/301 (WM 269/405): BEHIND WM on walker. GPUs 0 and 1 are nearly free. Started reverse_stream.sh (reacher's
+  3 controllers, 24 workers, RENDER_DEVICES=3); it must finish before controller_chain reaches reacher. Disk 19 GB.
+- 2026-11-24 07:14 CST - tick: no errors. ALL 15 MEMORIES DONE. Walker WM evals done; walker WTM controller gen 31,
+  mean 181. Cheetah aux adaptation: Weak3, Disable0 done, rest running. Disk 19 GB, load 64.
+- 2026-11-24 06:55 CST - tick: no errors. CHEETAH: controllers, evaluations and retraining all DONE; WTM adaptation
+  DONE; aux adaptation running. All memories DONE except reacher aux (finishing). Controller chain moves to walker
+  (its WM controller is skipped as done). GPUs are freeing. Disk 19 GB, load 63.
+  Reacher memories overfit (held-out state error rises, reward error ~0.7): watch its controllers.
+- 2026-11-24 06:35 CST - tick: no errors. CHEETAH AUX 354 +- 54 (normal); altered: Disable0 115, 1 190, 2 173, 3 231,
+  4 169, 5 333, Weak3 325, Swap03 18, Flip0 8, LowFriction 244. (WM 277, WTM 374 normal.) Retraining running: WM
+  Disable0 and Swap03 done. Aux adaptation n=50. Finger memories 3900/3800, reacher 3800/3500 of 4000 (reacher aux
+  held-out reward error 0.72 vs training 0.01: check). Disk 19 GB.
+- 2026-11-24 06:14 CST - tick: no errors. Cheetah aux controller DONE: EVAL 25/50/75/100 = 254/308/342/347 (WM
+  225/255/277/271, WTM 197/326/364/373), evals running. WTM adaptation: Disable0, Weak3, Swap03 (both orders) DONE;
+  correct edits at n>=500: Disable0 unlink dim0, Weak3 setting dim3, Swap03 relink 0<->3. Flip0/LowFriction at n=50.
+  Finger 3300/3300, reacher 3200/3000 of 4000. Disk 20 GB.
+- 2026-11-24 05:54 CST - tick: no errors. Cheetah aux controller gen 70, mean 300. Cheetah WTM adaptation at the
+  2,500-transition round: errors now BELOW the unrepaired model (10-step: Disable0 1.83->1.13, Swap03 3.16->1.42).
+  Finger 2700/2800, reacher 2700/2400 of 4000. Load 64, disk 20 GB.
+- 2026-11-24 05:34 CST - tick: no errors. Cheetah aux controller gen 37, mean 215. Cheetah WTM adaptation: 4 jobs at the
+  n=100 round (slow: ~10 min for that round on the busy GPUs). Finger 2200/2300, reacher 2200/1800 of 4000. Load 56.
+  New estimate: controllers end ~midnight Tue, last adaptation ~3-7 AM Wed.
+- 2026-11-24 05:14 CST - tick: no errors. CHEETAH WTM 374.4 +- 84.8 (100 ep) vs WM 276.9 +- 46.4. Altered, no adaptation,
+  WTM (WM): Disable0 86 (56), 1 297 (188), 2 154 (206), 3 284 (171), 4 199 (154), 5 344 (257), Weak3 356 (252),
+  Swap03 12 (12), Flip0 22 (7), LowFriction 317 (204). WTM adaptation running (4 jobs); aux controller gen 3.
+  Hopper: all memories done, WM controller DONE. Finger 1700/1700, reacher 1600/1300 of 4000. Disk 20 GB, load 103.
+- 2026-11-24 04:53 CST - tick: no errors. Cheetah WTM controller gen 86, EVAL 25/50/75 = 197/326/364 (WM 225/255/277).
+  Hopper WM controller gen 81, EVAL 4/97/119. Hopper WTM memory DONE, aux 3900; finger 1200/1200, reacher 1200/800.
+  Disk 20 GB, load 85. Next: cheetah WTM 100-episode evals ~05:10, aux controller.
+- 2026-11-24 04:33 CST - tick: no errors. Cheetah WTM controller gen 62, mean 272. Hopper WM controller gen 60, mean 83
+  (best 186). Memories (of 4000): hopper 3800/3500, finger 800/800, reacher 700/400. Disk 20 GB, load 91.
+- 2026-11-24 04:14 CST - tick: no errors. All 3 cheetah and all 3 walker memories DONE; all remaining memories are
+  running (hopper 3400/3100, finger 300, reacher 300/0 of 4000). Cheetah WTM controller gen 37, mean 210. Hopper WM
+  controller gen 41, mean 38, best 120 (slowly improving). Disk 20 GB, load 91.
+- 2026-11-24 03:54 CST - tick: no errors. Cheetah WTM memory DONE (03:43), its controller gen 12/100, mean 111 (WM had
+  about 110-120 there). Walker aux memory DONE, walker WTM finishing. Cheetah aux 3700, hopper ~3000/2700. Finger WM
+  memory DONE, finger WTM training. Hopper WM controller gen 23, mean 6 (hardly learning, best 32). Disk 20 GB, load 87.
+- 2026-11-24 03:35 CST - tick: no errors. Walker WM controller DONE (gap job). Memories (of 4000): cheetah 3700/3200,
+  walker 3500/3500, hopper 2500/2200. Cores idle until ~03:50, so started hopper's WM controller by hand (34 workers;
+  controller_chain will skip it when its log ends in DONE). Disk 20 GB. Next: cheetah WTM memory and controller.
+- 2026-11-24 03:13 CST - tick: no errors. Walker WM controller (gap job) gen 78/100, mean 425 (so walker IS learnable
+  despite the lying-down data). Memories (of 4000): cheetah 3100/2700, walker 2900/2900, hopper 1900/1700. Load 63,
+  disk 20 GB. Next: cheetah WTM memory ~03:50, then its controller.
 - 2026-11-24 02:57 CST - tick: no errors. All 5 cheetah WM adaptations done. Walker WM controller gen 46, mean 268.
   Memories (of 4000): cheetah 2500/2200, walker 2300/2300, hopper 1400/1200. Disk 20 GB.
   FAIRNESS FIX: 07_adapt adapts on uniform actions but tests on the gentler official policy. New
