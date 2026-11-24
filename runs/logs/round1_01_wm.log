@@ -1,0 +1,4 @@
+[2026-11-21 09:12:30] collecting 20 episodes in CarRacingWM-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/pilot/wm/0/episodes_round1
+[2026-11-21 09:12:40] collected 10/20 episodes, 10000 new frames, last return 254.4, 0.2 min
+[2026-11-21 09:12:41] collected 20/20 episodes, 20000 new frames, last return 69.0, 0.2 min
+[2026-11-21 09:12:41] DONE

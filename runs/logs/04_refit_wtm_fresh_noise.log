@@ -1,0 +1,10 @@
+[2026-11-21 08:09:35] training wtm memory on cuda:0: 950 training episodes, 50 held-out episodes
+[2026-11-21 08:09:35] reward mode fresh
+[2026-11-21 08:09:45] reward refit pass 1/4 last minibatch reward loss 0.174
+[2026-11-21 08:09:55] reward refit pass 2/4 last minibatch reward loss 0.1697
+[2026-11-21 08:10:04] reward refit pass 3/4 last minibatch reward loss 0.174
+[2026-11-21 08:10:14] reward refit pass 4/4 last minibatch reward loss 0.1616
+[2026-11-21 08:10:18] SPEED PROBE: R^2 from [z, h] = 0.7559, R^2 from z alone = 0.3632
+[2026-11-21 08:18:19] WTM after training: normal-world held-out state error 0.54769 with zero settings -> 0.54769 with the fitted settings (epsilon_0); reward error 0.1954 (epsilon_0 reward); theta = [[-0.10300000011920929, -0.15199999511241913], [0.024000000208616257, -0.03999999910593033], [0.05000000074505806, -0.13699999451637268], [0.0, 0.0], [0.0, 0.0], [0.19099999964237213, -0.11800000071525574]]
+[2026-11-21 08:18:19] saved /home/pmehrotra3/world_theory_models/runs/pilot/wtm_fresh_noise/0/memory.pt
+[2026-11-21 08:18:19] DONE

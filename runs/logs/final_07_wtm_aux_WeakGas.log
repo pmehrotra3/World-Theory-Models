@@ -1,0 +1,57 @@
+[2026-11-23 12:37:00] the world changed to WeakGas after 60 warm-up steps
+[2026-11-23 12:37:35] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 903.6
+[2026-11-23 12:37:37] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 890.7
+[2026-11-23 12:37:40] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 892.0
+[2026-11-23 12:37:42] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 876.9
+[2026-11-23 12:37:47] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 871.7
+[2026-11-23 12:37:47] ROUND n=0 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 47.1 s
+[2026-11-23 12:37:58] ROUND n=1 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 10.5 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:38:08 2026)
+[2026-11-23 12:38:09] dream CMA-ES generation 1/20: mean imagined return 7.42, best 7.47
+[2026-11-23 12:38:12] dream CMA-ES generation 5/20: mean imagined return 7.4, best 7.44
+[2026-11-23 12:38:16] dream CMA-ES generation 10/20: mean imagined return 7.59, best 7.63
+[2026-11-23 12:38:20] dream CMA-ES generation 15/20: mean imagined return 7.43, best 7.48
+[2026-11-23 12:38:25] dream CMA-ES generation 20/20: mean imagined return 7.71, best 7.76
+[2026-11-23 12:38:59] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 916.1
+[2026-11-23 12:39:00] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 890.1
+[2026-11-23 12:39:03] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 885.3
+[2026-11-23 12:39:06] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 879.6
+[2026-11-23 12:39:10] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 876.1
+[2026-11-23 12:39:11] ROUND n=5 wtm WeakGas: held-out 1-step error 0.0984, rollout error 1.3265, native error 1.85212, reward error 0.19111, real return 876.1 +- 76.7, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 72.7 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:39:45 2026)
+[2026-11-23 12:39:46] dream CMA-ES generation 1/20: mean imagined return 4.33, best 4.37
+[2026-11-23 12:39:49] dream CMA-ES generation 5/20: mean imagined return 4.98, best 5.11
+[2026-11-23 12:39:54] dream CMA-ES generation 10/20: mean imagined return 4.89, best 4.95
+[2026-11-23 12:39:58] dream CMA-ES generation 15/20: mean imagined return 5.06, best 5.09
+[2026-11-23 12:40:02] dream CMA-ES generation 20/20: mean imagined return 5.08, best 5.15
+[2026-11-23 12:40:38] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 367.8
+[2026-11-23 12:40:40] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 466.9
+[2026-11-23 12:40:41] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 539.0
+[2026-11-23 12:40:43] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 574.5
+[2026-11-23 12:40:48] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 553.6
+[2026-11-23 12:40:48] ROUND n=20 wtm WeakGas: held-out 1-step error 0.1287, rollout error 1.8987, native error 8.31665, reward error 0.19111, real return 553.6 +- 245.7, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 97.2 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:42:08 2026)
+[2026-11-23 12:42:09] dream CMA-ES generation 1/20: mean imagined return 2.38, best 2.41
+[2026-11-23 12:42:12] dream CMA-ES generation 5/20: mean imagined return 2.23, best 2.29
+[2026-11-23 12:42:17] dream CMA-ES generation 10/20: mean imagined return 2.21, best 2.24
+[2026-11-23 12:42:21] dream CMA-ES generation 15/20: mean imagined return 2.26, best 2.27
+[2026-11-23 12:42:25] dream CMA-ES generation 20/20: mean imagined return 2.45, best 2.49
+[2026-11-23 12:42:59] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 831.1
+[2026-11-23 12:43:01] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 861.5
+[2026-11-23 12:43:03] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 825.9
+[2026-11-23 12:43:04] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 819.1
+[2026-11-23 12:43:09] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 818.1
+[2026-11-23 12:43:09] ROUND n=50 wtm WeakGas: held-out 1-step error 0.1303, rollout error 1.8863, native error 8.42715, reward error 0.19111, real return 818.1 +- 171.2, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 141.3 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:45:49 2026)
+[2026-11-23 12:45:50] dream CMA-ES generation 1/20: mean imagined return 0.73, best 0.74
+[2026-11-23 12:45:53] dream CMA-ES generation 5/20: mean imagined return 1.0, best 1.03
+[2026-11-23 12:45:57] dream CMA-ES generation 10/20: mean imagined return 0.91, best 0.92
+[2026-11-23 12:46:01] dream CMA-ES generation 15/20: mean imagined return 0.85, best 0.87
+[2026-11-23 12:46:05] dream CMA-ES generation 20/20: mean imagined return 1.02, best 1.04
+[2026-11-23 12:46:38] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 856.5
+[2026-11-23 12:46:40] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 813.4
+[2026-11-23 12:46:44] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 793.7
+[2026-11-23 12:46:46] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 779.5
+[2026-11-23 12:46:51] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 785.0
+[2026-11-23 12:46:51] ROUND n=100 wtm WeakGas: held-out 1-step error 0.1246, rollout error 1.7283, native error 5.30709, reward error 0.19111, real return 785.0 +- 164.7, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 221.2 s
+[2026-11-23 12:46:51] DONE

@@ -1,0 +1,20 @@
+[2026-11-21 09:12:47] adding 20 episodes from runs/pilot/wtm_fresh_noise/0/series_round1.npz
+[2026-11-21 09:12:47] wtm reward mode fresh
+[2026-11-21 09:12:47] initialised the weights from runs/pilot/wtm_fresh_noise/0/memory_round0.pt
+[2026-11-21 09:12:47] training wtm memory on cuda:0: 970 training episodes, 50 held-out episodes
+[2026-11-21 09:18:43] step 100/1000 loss 0.4953 state 0.2662 reward 0.2291, 5.9 min
+[2026-11-21 09:23:27] step 200/1000 loss 0.5238 state 0.3065 reward 0.2173, 10.6 min
+[2026-11-21 09:27:59] step 300/1000 loss 0.4928 state 0.2681 reward 0.2247, 15.2 min
+[2026-11-21 09:32:33] step 400/1000 loss 0.5349 state 0.2913 reward 0.2435, 19.8 min
+[2026-11-21 09:37:07] step 500/1000 loss 0.5235 state 0.3002 reward 0.2233, 24.3 min
+[2026-11-21 09:37:08] held-out at step 500: loss 0.8522 state 0.6763 reward 0.1759
+[2026-11-21 09:41:43] step 600/1000 loss 0.5038 state 0.2786 reward 0.2252, 28.9 min
+[2026-11-21 09:46:17] step 700/1000 loss 0.5457 state 0.3292 reward 0.2164, 33.5 min
+[2026-11-21 09:50:50] step 800/1000 loss 0.5307 state 0.2848 reward 0.2459, 38.0 min
+[2026-11-21 09:55:23] step 900/1000 loss 0.5525 state 0.2778 reward 0.2747, 42.6 min
+[2026-11-21 09:59:58] step 1000/1000 loss 0.585 state 0.2997 reward 0.2854, 47.2 min
+[2026-11-21 09:59:59] held-out at step 1000: loss 0.8501 state 0.6741 reward 0.176
+[2026-11-21 10:00:03] SPEED PROBE: R^2 from [z, h] = 0.7605, R^2 from z alone = 0.3615
+[2026-11-21 10:06:49] WTM after training: normal-world held-out state error 0.53664 with zero settings -> 0.54158 with the fitted settings (epsilon_0); reward error 0.18479 (epsilon_0 reward); theta = [[-0.10700000077486038, -0.16599999368190765], [0.04600000008940697, -0.014000000432133675], [0.06199999898672104, -0.1420000046491623], [0.0, 0.0], [0.0, 0.0], [0.16200000047683716, -0.12200000137090683]]
+[2026-11-21 10:06:49] saved /home/pmehrotra3/world_theory_models/runs/pilot/wtm_fresh_noise/0/memory.pt
+[2026-11-21 10:06:49] DONE

@@ -1,0 +1,158 @@
+[2026-11-21 08:05:39] the world changed to SwapPedals after 60 warm-up steps
+[2026-11-21 08:06:01] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-21 08:06:01] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:06:01] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:06:02] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:06:09] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:06:09] ROUND n=0 wtm SwapPedals: held-out 1-step error 12190.668, rollout error 12191.4014, native error 0.07702, reward error 0.13882, real return -93.0 +- 0.6, edits [], 30.0 s
+[2026-11-21 08:06:10] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -1.1041 value loss 369.481 entropy 3.413 kl 0.00822
+[2026-11-21 08:06:10] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.9981 value loss 300.7332 entropy 3.413 kl 0.00574
+[2026-11-21 08:06:10] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.8781 value loss 235.888 entropy 3.412 kl 0.00409
+[2026-11-21 08:06:10] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.8381 value loss 176.852 entropy 3.415 kl 0.01291
+[2026-11-21 08:06:11] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.6847 value loss 111.0997 entropy 3.42 kl 0.00888
+[2026-11-21 08:06:11] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.5278 value loss 75.389 entropy 3.423 kl 0.01226
+[2026-11-21 08:06:11] ppo iteration 7/24 imagined steps 143360 mean dream reward/step -0.3578 value loss 64.5881 entropy 3.424 kl 0.00974
+[2026-11-21 08:06:11] ppo iteration 8/24 imagined steps 163840 mean dream reward/step -0.1964 value loss 48.5174 entropy 3.419 kl 0.0183
+[2026-11-21 08:06:11] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.069 value loss 40.8946 entropy 3.411 kl 0.0175
+[2026-11-21 08:06:11] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.3302 value loss 40.1334 entropy 3.403 kl 0.02076
+[2026-11-21 08:06:12] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.5819 value loss 39.0426 entropy 3.396 kl 0.00957
+[2026-11-21 08:06:12] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.7568 value loss 46.5357 entropy 3.382 kl 0.01124
+[2026-11-21 08:06:12] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.9136 value loss 54.8959 entropy 3.374 kl 0.00951
+[2026-11-21 08:06:12] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.9782 value loss 63.4738 entropy 3.367 kl 0.00676
+[2026-11-21 08:06:12] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 1.045 value loss 73.0458 entropy 3.357 kl 0.0124
+[2026-11-21 08:06:12] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 1.0641 value loss 79.0589 entropy 3.339 kl 0.009
+[2026-11-21 08:06:13] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 1.1151 value loss 89.0379 entropy 3.316 kl 0.00917
+[2026-11-21 08:06:13] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 1.1088 value loss 91.3846 entropy 3.281 kl 0.00777
+[2026-11-21 08:06:13] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 1.1575 value loss 88.3893 entropy 3.254 kl 0.00604
+[2026-11-21 08:06:13] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 1.1717 value loss 88.6671 entropy 3.227 kl 0.01251
+[2026-11-21 08:06:13] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 1.1544 value loss 85.5788 entropy 3.199 kl 0.00644
+[2026-11-21 08:06:13] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 1.181 value loss 87.2867 entropy 3.175 kl 0.00317
+[2026-11-21 08:06:14] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 1.2177 value loss 84.9088 entropy 3.149 kl 0.0039
+[2026-11-21 08:06:14] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 1.1985 value loss 74.8199 entropy 3.143 kl 0.00966
+[2026-11-21 08:06:35] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.7
+[2026-11-21 08:06:36] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:06:36] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-21 08:06:37] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:06:43] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:06:43] ROUND n=1 wtm SwapPedals: held-out 1-step error 12551.5322, rollout error 19026.8301, native error 402.99072, reward error 0.2002, real return -93.0 +- 0.6, edits [relink:dim0->rule1;relink:dim1->rule0], 34.5 s
+[2026-11-21 08:06:44] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -0.0288 value loss 9.9173 entropy 3.418 kl 0.00584
+[2026-11-21 08:06:44] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.0261 value loss 7.4632 entropy 3.421 kl 0.00317
+[2026-11-21 08:06:44] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.0268 value loss 4.6491 entropy 3.421 kl 0.00278
+[2026-11-21 08:06:44] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.0242 value loss 2.8888 entropy 3.427 kl 0.0033
+[2026-11-21 08:06:44] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.0229 value loss 2.3697 entropy 3.435 kl 0.00493
+[2026-11-21 08:06:45] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.0207 value loss 1.5151 entropy 3.438 kl 0.00403
+[2026-11-21 08:06:45] ppo iteration 7/24 imagined steps 143360 mean dream reward/step -0.018 value loss 1.0338 entropy 3.434 kl 0.0047
+[2026-11-21 08:06:45] ppo iteration 8/24 imagined steps 163840 mean dream reward/step -0.0177 value loss 0.6431 entropy 3.439 kl 0.00367
+[2026-11-21 08:06:45] ppo iteration 9/24 imagined steps 184320 mean dream reward/step -0.0122 value loss 0.483 entropy 3.444 kl 0.00531
+[2026-11-21 08:06:45] ppo iteration 10/24 imagined steps 204800 mean dream reward/step -0.0116 value loss 0.4167 entropy 3.443 kl 0.00383
+[2026-11-21 08:06:45] ppo iteration 11/24 imagined steps 225280 mean dream reward/step -0.0101 value loss 0.3025 entropy 3.443 kl 0.00434
+[2026-11-21 08:06:46] ppo iteration 12/24 imagined steps 245760 mean dream reward/step -0.0022 value loss 0.3283 entropy 3.442 kl 0.00569
+[2026-11-21 08:06:46] ppo iteration 13/24 imagined steps 266240 mean dream reward/step -0.0033 value loss 0.2059 entropy 3.437 kl 0.00829
+[2026-11-21 08:06:46] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.0075 value loss 0.3 entropy 3.434 kl 0.00757
+[2026-11-21 08:06:46] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.012 value loss 0.2832 entropy 3.429 kl 0.00611
+[2026-11-21 08:06:46] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.0144 value loss 0.1251 entropy 3.421 kl 0.0091
+[2026-11-21 08:06:46] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.022 value loss 0.118 entropy 3.411 kl 0.00586
+[2026-11-21 08:06:47] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.0268 value loss 0.1213 entropy 3.398 kl 0.00969
+[2026-11-21 08:06:47] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.0361 value loss 0.2074 entropy 3.381 kl 0.0093
+[2026-11-21 08:06:47] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.0425 value loss 0.093 entropy 3.368 kl 0.00815
+[2026-11-21 08:06:47] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.0518 value loss 0.1507 entropy 3.355 kl 0.00913
+[2026-11-21 08:06:47] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.0529 value loss 0.0979 entropy 3.34 kl 0.00729
+[2026-11-21 08:06:47] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.061 value loss 0.1392 entropy 3.323 kl 0.0093
+[2026-11-21 08:06:48] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.0718 value loss 0.1907 entropy 3.305 kl 0.00919
+[2026-11-21 08:07:09] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.1
+[2026-11-21 08:07:09] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.1
+[2026-11-21 08:07:09] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:07:10] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:07:17] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:07:17] ROUND n=5 wtm SwapPedals: held-out 1-step error 12190.8281, rollout error 12190.9443, native error 10.26487, reward error 0.04684, real return -93.0 +- 0.6, edits [relink:dim1->rule2;relink:dim0->rule2], 33.8 s
+[2026-11-21 08:07:18] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -0.0322 value loss 11.3545 entropy 3.414 kl 0.00719
+[2026-11-21 08:07:18] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.029 value loss 9.247 entropy 3.42 kl 0.00605
+[2026-11-21 08:07:18] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.0257 value loss 6.9355 entropy 3.427 kl 0.00633
+[2026-11-21 08:07:18] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.02 value loss 5.3398 entropy 3.43 kl 0.005
+[2026-11-21 08:07:19] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.0199 value loss 4.1483 entropy 3.44 kl 0.01121
+[2026-11-21 08:07:19] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.0122 value loss 3.0839 entropy 3.443 kl 0.00552
+[2026-11-21 08:07:19] ppo iteration 7/24 imagined steps 143360 mean dream reward/step -0.0053 value loss 2.4151 entropy 3.447 kl 0.00769
+[2026-11-21 08:07:19] ppo iteration 8/24 imagined steps 163840 mean dream reward/step -0.0078 value loss 1.7142 entropy 3.451 kl 0.00766
+[2026-11-21 08:07:19] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.0098 value loss 1.0999 entropy 3.448 kl 0.01051
+[2026-11-21 08:07:19] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.0173 value loss 0.7699 entropy 3.436 kl 0.01025
+[2026-11-21 08:07:20] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.0378 value loss 0.6253 entropy 3.424 kl 0.01095
+[2026-11-21 08:07:20] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.0577 value loss 0.6133 entropy 3.411 kl 0.01341
+[2026-11-21 08:07:20] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.0634 value loss 0.6321 entropy 3.398 kl 0.01869
+[2026-11-21 08:07:20] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.0988 value loss 0.9763 entropy 3.387 kl 0.0149
+[2026-11-21 08:07:20] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.1186 value loss 1.0013 entropy 3.373 kl 0.01138
+[2026-11-21 08:07:20] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.1161 value loss 0.9592 entropy 3.361 kl 0.0108
+[2026-11-21 08:07:20] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.1255 value loss 1.2339 entropy 3.344 kl 0.01184
+[2026-11-21 08:07:21] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.1277 value loss 1.0724 entropy 3.327 kl 0.01024
+[2026-11-21 08:07:21] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.1636 value loss 1.6622 entropy 3.316 kl 0.01299
+[2026-11-21 08:07:21] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.1688 value loss 1.2993 entropy 3.306 kl 0.01023
+[2026-11-21 08:07:21] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.1808 value loss 1.8159 entropy 3.298 kl 0.01153
+[2026-11-21 08:07:21] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.1948 value loss 2.0668 entropy 3.286 kl 0.00899
+[2026-11-21 08:07:21] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.2032 value loss 1.8659 entropy 3.273 kl 0.00939
+[2026-11-21 08:07:22] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.2126 value loss 2.1384 entropy 3.267 kl 0.00963
+[2026-11-21 08:07:44] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-21 08:07:44] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-21 08:07:44] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:07:45] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:07:51] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:07:52] ROUND n=20 wtm SwapPedals: held-out 1-step error 12190.7012, rollout error 12191.0684, native error 0.09101, reward error 0.04375, real return -93.0 +- 0.6, edits [relink:dim1->rule2], 34.2 s
+[2026-11-21 08:07:53] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -0.0551 value loss 4.2629 entropy 3.415 kl 0.00443
+[2026-11-21 08:07:53] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.0558 value loss 3.8195 entropy 3.419 kl 0.0036
+[2026-11-21 08:07:54] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.0551 value loss 3.0909 entropy 3.414 kl 0.00229
+[2026-11-21 08:07:54] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.0551 value loss 2.3808 entropy 3.408 kl 0.00462
+[2026-11-21 08:07:54] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.0548 value loss 2.0686 entropy 3.4 kl 0.00373
+[2026-11-21 08:07:54] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.0543 value loss 1.5945 entropy 3.397 kl 0.00239
+[2026-11-21 08:07:54] ppo iteration 7/24 imagined steps 143360 mean dream reward/step -0.0551 value loss 1.4777 entropy 3.403 kl 0.00224
+[2026-11-21 08:07:54] ppo iteration 8/24 imagined steps 163840 mean dream reward/step -0.0549 value loss 1.2593 entropy 3.402 kl 0.00331
+[2026-11-21 08:07:54] ppo iteration 9/24 imagined steps 184320 mean dream reward/step -0.0542 value loss 1.0957 entropy 3.4 kl 0.00326
+[2026-11-21 08:07:55] ppo iteration 10/24 imagined steps 204800 mean dream reward/step -0.055 value loss 0.8437 entropy 3.39 kl 0.00307
+[2026-11-21 08:07:55] ppo iteration 11/24 imagined steps 225280 mean dream reward/step -0.0541 value loss 0.645 entropy 3.383 kl 0.00515
+[2026-11-21 08:07:55] ppo iteration 12/24 imagined steps 245760 mean dream reward/step -0.0544 value loss 0.5605 entropy 3.374 kl 0.00204
+[2026-11-21 08:07:55] ppo iteration 13/24 imagined steps 266240 mean dream reward/step -0.0536 value loss 0.4832 entropy 3.361 kl 0.00329
+[2026-11-21 08:07:55] ppo iteration 14/24 imagined steps 286720 mean dream reward/step -0.0545 value loss 0.399 entropy 3.351 kl 0.00562
+[2026-11-21 08:07:55] ppo iteration 15/24 imagined steps 307200 mean dream reward/step -0.0548 value loss 0.2992 entropy 3.337 kl 0.00676
+[2026-11-21 08:07:56] ppo iteration 16/24 imagined steps 327680 mean dream reward/step -0.0548 value loss 0.2537 entropy 3.33 kl 0.00508
+[2026-11-21 08:07:56] ppo iteration 17/24 imagined steps 348160 mean dream reward/step -0.0558 value loss 0.2102 entropy 3.323 kl 0.00217
+[2026-11-21 08:07:56] ppo iteration 18/24 imagined steps 368640 mean dream reward/step -0.0545 value loss 0.1707 entropy 3.318 kl 0.00788
+[2026-11-21 08:07:56] ppo iteration 19/24 imagined steps 389120 mean dream reward/step -0.0553 value loss 0.1367 entropy 3.31 kl 0.00519
+[2026-11-21 08:07:56] ppo iteration 20/24 imagined steps 409600 mean dream reward/step -0.0552 value loss 0.1186 entropy 3.302 kl 0.00835
+[2026-11-21 08:07:56] ppo iteration 21/24 imagined steps 430080 mean dream reward/step -0.0549 value loss 0.1052 entropy 3.295 kl 0.00278
+[2026-11-21 08:07:56] ppo iteration 22/24 imagined steps 450560 mean dream reward/step -0.0558 value loss 0.1179 entropy 3.29 kl 0.00441
+[2026-11-21 08:07:57] ppo iteration 23/24 imagined steps 471040 mean dream reward/step -0.0546 value loss 0.1369 entropy 3.285 kl 0.00463
+[2026-11-21 08:07:57] ppo iteration 24/24 imagined steps 491520 mean dream reward/step -0.0556 value loss 0.1031 entropy 3.279 kl 0.00499
+[2026-11-21 08:08:18] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:08:19] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:08:19] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:08:20] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:08:26] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:08:26] ROUND n=50 wtm SwapPedals: held-out 1-step error 12190.8281, rollout error 12190.9443, native error 10.26487, reward error 0.04684, real return -93.0 +- 0.6, edits [relink:dim0->rule2;relink:dim1->rule2], 34.7 s
+[2026-11-21 08:08:29] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -0.0319 value loss 3.9774 entropy 3.418 kl 0.00218
+[2026-11-21 08:08:29] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.034 value loss 3.4318 entropy 3.422 kl 0.0081
+[2026-11-21 08:08:29] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.0309 value loss 2.8399 entropy 3.428 kl 0.00299
+[2026-11-21 08:08:29] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.0316 value loss 2.6988 entropy 3.432 kl 0.00439
+[2026-11-21 08:08:30] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.029 value loss 2.2877 entropy 3.437 kl 0.00527
+[2026-11-21 08:08:30] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.0265 value loss 2.3725 entropy 3.439 kl 0.0038
+[2026-11-21 08:08:30] ppo iteration 7/24 imagined steps 143360 mean dream reward/step -0.0269 value loss 2.031 entropy 3.437 kl 0.00313
+[2026-11-21 08:08:30] ppo iteration 8/24 imagined steps 163840 mean dream reward/step -0.0216 value loss 1.8703 entropy 3.433 kl 0.00346
+[2026-11-21 08:08:30] ppo iteration 9/24 imagined steps 184320 mean dream reward/step -0.0173 value loss 1.6912 entropy 3.427 kl 0.00726
+[2026-11-21 08:08:30] ppo iteration 10/24 imagined steps 204800 mean dream reward/step -0.0175 value loss 1.635 entropy 3.421 kl 0.00701
+[2026-11-21 08:08:30] ppo iteration 11/24 imagined steps 225280 mean dream reward/step -0.0095 value loss 1.5369 entropy 3.416 kl 0.00527
+[2026-11-21 08:08:31] ppo iteration 12/24 imagined steps 245760 mean dream reward/step -0.0087 value loss 1.562 entropy 3.408 kl 0.00335
+[2026-11-21 08:08:31] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.0052 value loss 1.6577 entropy 3.404 kl 0.00509
+[2026-11-21 08:08:31] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.0062 value loss 1.6171 entropy 3.399 kl 0.00577
+[2026-11-21 08:08:31] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.0107 value loss 1.5664 entropy 3.39 kl 0.00449
+[2026-11-21 08:08:31] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.0278 value loss 1.9515 entropy 3.378 kl 0.00624
+[2026-11-21 08:08:31] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.0266 value loss 1.8154 entropy 3.365 kl 0.00268
+[2026-11-21 08:08:32] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.0354 value loss 2.2675 entropy 3.355 kl 0.00611
+[2026-11-21 08:08:32] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.055 value loss 2.5889 entropy 3.345 kl 0.00749
+[2026-11-21 08:08:32] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.0533 value loss 2.6333 entropy 3.336 kl 0.00716
+[2026-11-21 08:08:32] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.06 value loss 2.214 entropy 3.327 kl 0.01038
+[2026-11-21 08:08:32] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.0742 value loss 2.7013 entropy 3.322 kl 0.0129
+[2026-11-21 08:08:32] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.0976 value loss 3.3745 entropy 3.318 kl 0.01753
+[2026-11-21 08:08:33] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.0912 value loss 3.0036 entropy 3.318 kl 0.00792
+[2026-11-21 08:08:54] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-21 08:08:55] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:08:55] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:08:55] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-21 08:09:02] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-21 08:09:02] ROUND n=100 wtm SwapPedals: held-out 1-step error 12190.627, rollout error 12190.6016, native error 0.27241, reward error 0.11835, real return -93.0 +- 0.6, edits [relink:dim0->rule2], 35.8 s
+[2026-11-21 08:09:02] DONE

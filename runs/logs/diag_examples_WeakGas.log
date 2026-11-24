@@ -1,0 +1,11 @@
+[2026-11-23 19:30:13] device cuda:2
+[2026-11-23 19:30:13] loaded World Models (MDN-RNN) from /home/pmehrotra3/world_theory_models/runs/pilot/wm_cmaes/0/memory.pt
+[2026-11-23 19:30:14] loaded WTM [z a] + aux head from /home/pmehrotra3/world_theory_models/runs/pilot/wtm_aux/0/memory.pt
+[2026-11-23 19:30:14] world WeakGas, episode 0 of 20
+[2026-11-23 19:30:16] start 60 World Models (MDN-RNN): error per step 2.49 2.49 2.44 2.18 2.33 2.42 2.50 2.04 2.07 2.44
+[2026-11-23 19:30:16] start 60 WTM [z a] + aux head: error per step 0.12 0.32 0.59 0.93 1.24 1.15 1.19 1.18 1.17 1.34
+[2026-11-23 19:30:16] start 130 World Models (MDN-RNN): error per step 3.32 3.08 2.92 2.26 1.92 1.84 1.81 1.90 2.19 2.23
+[2026-11-23 19:30:16] start 130 WTM [z a] + aux head: error per step 0.41 0.54 0.52 0.36 0.35 0.34 0.40 0.49 0.64 0.63
+[2026-11-23 19:30:17] wrote /home/pmehrotra3/world_theory_models/runs/pilot/figures/examples_WeakGas.png
+[2026-11-23 19:30:17] wrote /home/pmehrotra3/world_theory_models/runs/pilot/figures/examples_WeakGas.csv
+[2026-11-23 19:30:17] DONE

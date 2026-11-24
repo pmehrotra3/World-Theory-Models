@@ -1,0 +1,635 @@
+# PROGRESS
+
+## WHERE THINGS RUN (read this first)
+- ALL code and config changes are made on the laptop FIRST, in `~/Desktop/World Theory Models` (the project root),
+  then synced to the server. Never edit code on the server (user instruction, 2026-11-20).
+- NOTHING is run on the laptop: no experiments, no tests, no data collection (user instruction, 2026-11-20).
+- Everything runs on **faistos**: `ssh faistos` (user pmehrotra3). Project copy: `~/world_theory_models`.
+  Python: `.venv/bin/python` (3.12). Its clock is UTC (laptop CST + 6 h).
+- Limits on faistos (shared machine, 128 logical cores, 4 x RTX 6000 Ada): use at most **80 CPU cores** in total.
+  Use the GPUs for whatever is better on a GPU (VAE, encoding, memory-model training, PPO in the dream).
+  The GPUs are shared and busy: before a GPU job, pick the GPU with the most free memory (`nvidia-smi`).
+  Only about 30 GB of disk is free: keep an eye on `df -h ~`.
+- obsidian is no longer used. Its project folder was deleted on the user's request (2026-11-20).
+- Sync code laptop -> faistos before starting a job (ALWAYS exclude `runs`, or remote logs get overwritten):
+  `rsync -az --exclude 'runs' --exclude '__pycache__' --exclude '.venv' --exclude '.DS_Store' ./ faistos:world_theory_models/`
+- Start jobs detached, so ssh returns at once:
+  `ssh faistos 'cd ~/world_theory_models && nohup .venv/bin/python scripts/X.py ARGS > runs/logs/NAME.log 2>&1 < /dev/null & echo $!'`
+- Check jobs: `ssh faistos 'ps -p PID; tail -30 ~/world_theory_models/runs/logs/NAME.log'`.
+  (Do not use `pkill -f` / `pgrep -f <script name>` inside an ssh command or a chain script: the pattern also matches
+  the ssh / sh -c command line itself. pkill killed ssh once; a `while pgrep -f` wait loop deadlocked three chains
+  on 2026-11-21. Use `kill PID` and `while kill -0 PID` waits.)
+- Run tests on faistos: `ssh faistos 'cd ~/world_theory_models && .venv/bin/python -m pytest tests/ -q'`.
+- EVERY wake-up, bring results back to the laptop (user instruction): logs, CSVs, PNGs, figures, checkpoints,
+  everything except the raw episode frames:
+  `rsync -az --exclude 'pilot/shared/*/episodes' faistos:world_theory_models/runs/ ./runs/`
+
+## CURRENT STAGE
+GATE 3 (paper's controller, CMA-ES in the real env, 100 episodes, same seeds) - COMPLETE FOR FOUR AGENTS:
+    WM 889.9 +- 59.7 | WTM [z,E] 869.4 +- 64.8 | WTM [z,a] 843.7 +- 106.8 | WTM [z,a]+aux head 873.4 +- 74.5
+  (mean-solution checkpoints at gens 25/50/75/100/125/150: WM 801/?/?/864/850/853; aux 711/828/838/861/857/860)
+  The auxiliary head (W19) lifted the [z, a] WTM by 30 points to within 16 of World Models: inside one-run noise.
+  Error bars (second CMA-ES seed for WM and wtm_aux) are queued (errorbar_chain) and decide whether any gap is real.
+GATE 4 (corrected pass, W21 held-out acceptance + W22 fixed controller) DONE 14:12 CST for World Models and three
+  WTM versions ([z,E] wtm_cmaes, [z,a] wtm_actmem, [z,a]+aux wtm_aux): CSVs, figures with every version on one
+  plot, summary_table.csv ("first n within tolerance of best"), and the HTML report reports/final_report.html.
+  Error bars done (two CMA-ES seeds: WM 884, WTM aux 877 on average). See the 14:20 LOG entry for findings.
+PILOT COMPLETE 18:10 CST: wtm_aux2 controller 882.2 +- 65.2 (best WTM, 8 below WM), its Phase 2 done, figures
+  with 4 WTM versions, report rebuilt (reports/final_report.html, 3.7 MB), 20 tests pass. NOTHING RUNNING.
+  Possible follow-ups (user's call): LowGrip as a change that keeps the car moving; second seeds for wtm_aux2 and
+  the Phase 2 episode; controller adaptation that works (real-env CMA-ES from the parked controller).
+USER'S FINAL EXPECTATION (13:20 CST): complete WM and WTM implementations on CarRacing (VAE, MDN-RNN / WTM memory,
+  controller), trained and run on normal CarRacing and on changed versions; report (1) controller reward,
+  (2) next-state prediction error, (3) how much experience each needs to learn the change. "Compare World Models
+  with the different versions of WTM" (not only wtm_aux).
+DELIVERABLES: Gate 3 table above; sweep table (8 changed envs); Phase 2 CSVs + figures for all versions
+  (runs/pilot/figures, ~15:45 CST for 3 WTM versions); DEVIATIONS.md (#1-#25, W1-W22); PROGRESS.md.
+  First Phase 2 pass (dream controller adaptation, buffer-only acceptance) kept in runs/pilot/<run>/0/phase2_v1_dream_adapt.
+OPEN (user decisions): LowGrip as a second change (WeakGas is too mild to need repair); extending World Models'
+  rounds past 100 transitions if it never learns the change inside one episode.
+## RUNNING JOBS (faistos, 2026-11-23 18:15 CST): NONE. phase2_all_chain finished "ALL DONE (phase2 all)" 18:10 CST.
+## (history of the last chain)
+- phase2_all_chain.sh (PID 723952, log runs/logs/phase2_all_chain.log): waits for the wtm_aux_s1 seed (PID 3297495,
+  gen 145/150) -> 100-episode evals of wm_cmaes_s1 and wtm_aux_s1 (error bars) -> renames the first Phase 2 pass
+  to phase2_v1_dream_adapt -> corrected Phase 2 (W21 + W22) for wm_cmaes, wtm_cmaes, wtm_actmem, wtm_aux (2 jobs
+  at a time, 40 eval workers each) -> 08_figures with all 3 WTM versions (~15:45 CST) -> wtm_aux2 CMA-ES + eval
+  (80 workers, ~3.5 h) -> wtm_aux2 Phase 2 -> figures with 4 WTM versions ("ALL DONE (phase2 all)", ~19:30 CST).
+  Logs: phase2_07_<run>_<change>[_relink_first].log, phase2_08_figures_all.log, cmaes_05/06_wtm_aux2.log.
+- Error bars DONE 13:33 CST: wm_cmaes_s1 878.2 +- 67.6, wtm_aux_s1 879.6 +- 90.7 (100 episodes each).
+- phase2_all_chain RESTARTED 13:40 CST (new PID 849846, same log) after the evaluation-reuse fix in 07_adapt.py
+  (see LOG); it skips the finished seed evals and redoes Phase 2 from wm_cmaes. Expected: figures with 3 WTM
+  versions ~15:15 CST, then wtm_aux2 CMA-ES (~3.5 h) + its Phase 2 + 4-version figures ~19:30 CST.
+  After each figures step: rerun `scripts/09_report.py` on faistos and copy reports/final_report.html back.
+- 04_train_memory wtm_aux2: FINISHED 11:12 CST (DONE). Held-out at step 4000: state 0.590, reward 0.1744
+  (wtm_aux: 0.604 / 0.175; wtm_actmem: 0.645 / 0.1755); speed probe R^2 0.713 (aux 0.724, actmem 0.732);
+  epsilon_0 state 0.505, reward 0.184. Checkpoint 5.5 MB copied to the laptop. 20 tests pass.
+- aux_chain: FINISHED 06:51 CST (CMA-ES, eval, Phase 2 for wtm_aux, figures with --wtm-run wtm_aux).
+
+## PHASE 2 RESULTS FOR wtm_aux (CSVs in runs/pilot/wtm_aux/0/phase2/*/adapt_results.csv; figures redrawn)
+- SwapPedals, settings first: return -92 at every n. Settings refits accepted at n>=5; the changed-world held-out
+  native error went 0.04 -> 0.086 (n=5) -> 159.9 (n=20) -> 5.0 -> 1.2: the refits fit the buffer and wreck the model.
+- SwapPedals, re-link first: n=5 found the swap (dim1->rule2, dim2->rule1) then added dim1->rule0 -> links [0,0,1];
+  n>=20: dim1->rule0, dim2->rule0 -> links [0,0,0] (both pedals on the steering rule). Held-out native error 0.2-8.3.
+  Return -92 throughout (the dream CMA-ES never produced a driving controller from the parked one).
+- WeakGas: n=0: 871.7 (WM 880); n=5: 876; n=20: 554; n=50: 818; n=100: 785. Held-out native error 0.13 -> 1.9-8.4
+  after settings refits. The model does not need repair here and repair makes it worse.
+- CONCLUSION: the acceptance rule (buffer error only) over-fits 5-20 transitions. Implemented W21 (held-out check,
+  config repair.holdout_check, default on) and phase2.adapt_controller (default true; false keeps the Phase 1
+  controller). Both are in the code, synced, tests pass (see LOG). A corrected Phase 2 rerun (~1 h, needs the 80
+  cores now used by the error-bar seeds) waits for the user's go.
+## REWARD MODEL FIX (2026-11-20 15:20 CST) - read before touching rewards
+A test run of PPO in the WM dream showed +2.2 predicted reward per step (real is about 0). Diagnosis on real data:
+- The MDN-RNN reward head was trained on the real next latent MEAN, but the WM dream gives it an MDN SAMPLE.
+  Real-data reward error: 0.26 with means, 17.6 with sampled latents. Fix: train it on the sampled next z
+  (`reward_head_next_latent: sampled` in configs/world_models.yaml). DEVIATIONS.md #18.
+- Off-field steps were masked out of the reward loss, so the head was undefined there (+0.56 per step) and 29% of
+  dream starts were off-field. Fix: off-field reward target is -0.1 (data.py OFF_FIELD_REWARD, both copies), and
+  collect_start_states drops off-field starts (dream_env.py, both copies). DEVIATIONS.md #16.
+- Reward head quality even on means is modest: error 0.259 vs variance 0.372 (about 30% explained); tile bonuses are
+  on only 2.9% of steps. Watch this at Gate 3.
+- The runs trained before the fix are kept (not deleted) on faistos in runs/old_reward_mask_version/.
+- After the WM retrain: re-run `05_train_controller.py --algo wm` and check "mean dream reward/step" is near the real
+  mean (about 0 for random driving, and it should RISE during PPO), then `06_evaluate.py --algo wm`.
+  That run is a code test and an early look at the Gate 3 risk; the official Gate 3 needs both algorithms.
+
+## EARLY RESULT (not the Gate 3 result; Gate 3 needs both algorithms)
+WM retrained with the reward fix: held-out state loss 0.948, reward loss 0.1745, speed probe 0.731 (z alone 0.362).
+WM PPO in the dream (2M imagined steps, 95 s): mean dream reward/step rose from 0.00 to about 0.03-0.05.
+WM real evaluation, 100 episodes, CarRacingWM-v0: **563.3 +- 244.9** (runs/pilot/wm/0/eval_CarRacingWM-v0.txt).
+
+## CODE WRITTEN SO FAR (20 tests pass on faistos)
+Both algorithm folders: data.py, dream_env.py (MemoryModel, collect_start_states, DreamEnv), ppo.py, real_env.py,
+vision/vae.py. WM: memory/mdn_rnn.py, controller/linear.py. WTM: memory/wtm.py, memory/repair.py (ported from
+neotm.py; + pair swaps, see DEVIATIONS W8), controller/policy.py. Scripts 01-06 (05: ppo only, cmaes raises).
+Tests: envs, vae shapes, port, wtm zero action, wtm relink, wtm repair.
+Also written: world_models/memory/adapt.py, scripts/07_adapt.py, envs change switch (apply_change_to_env).
+STILL TO WRITE: scripts/08_figures.py, world_models/controller/cmaes.py.
+
+## FINISHED JOBS
+- 01_collect seed 0 on faistos: DONE 20:31 UTC. 1000 episodes, 707 MB, runs/pilot/shared/0/episodes.
+- 02_train_vae seed 0: DONE 21:00 UTC, 10.8 min on GPU. Held-out loss per epoch 27.26 -> 21.64 (recon 10.39 -> 5.26,
+  KL 16.9 -> 16.4, floor is 16). runs/pilot/shared/0/vae.pt; vae_reconstructions.png looks right (road, car,
+  grass, black off-map frames; grass patches blurred as expected).
+- 03_encode seed 0: DONE 21:00 UTC with the FINAL vae.pt (a first run at 20:59 used a mid-training checkpoint by
+  my mistake and was overwritten). series.npz: mu (1000, 1000, 32), 50 held-out episodes, mean sigma 0.76.
+- (superseded, kept in runs/old_reward_mask_version/) 04_train_memory --algo wm seed 0: DONE 21:10 UTC, 9.5 min. Held-out state loss 0.979 -> 0.948 (falling smoothly
+  every 500 steps, no sign of overfitting), reward loss 0.251 -> 0.246. runs/pilot/wm/0/memory.pt.
+  SPEED PROBE: R^2 from [z, h] = 0.731, from z alone = 0.362.
+- 01_collect --normal-world + 03_encode --normal-world: DONE 21:07 UTC. 100 episodes in CarRacingWM-v0,
+  series_normal.npz (20 held-out). Used by the WTM's finish_training.
+- pytest on faistos: 17 passed (envs, VAE shapes, port, WTM zero action, WTM re-link).
+- PyTorch on faistos is 2.14.1+cu126 (GPU works).
+
+## GATE RESULTS
+- Gate 1 (official weights in PyTorch, 100 episodes, CarRacingWM-v0, seeds 1000-1099): **772.8 +- 72.2**
+  (min 576.5, max 910.5; paper 906 +- 21 on CarRacing-v0). Threshold 800 -> below it, but the user said "go with 1" (2026-11-20): **PASS, ACCEPTED BY USER**. Continue to Gate 2.
+  What passed: all official weights load with matching shapes; VAE reconstructions look right
+  (runs/gate1/vae_reconstruction.png, pixel MSE < 0.01); MDN-RNN one-step loss on real next z is 0.99 (the level the
+  official training reaches) vs 1.28 for a "nothing changes" baseline; decoded predictions are plausible
+  (runs/gate1/rnn_one_step_prediction.png).
+  Diagnostic (50 episodes each, seeds 2000-2049):
+    official preprocessing   772.3 +- 81.4 | 87.2% of tiles visited | 6/50 laps finished | mean speed 44.4
+    our plain preprocessing  737.5 +- 86.6 | 83.7% of tiles         | 2/50              | mean speed 42.2
+    official, mu instead of sampled z  703.8 +- 89.9 | 80.4%        | 1/50              | mean speed 40.1
+  Best guess: the port is right, and the agent is simply slower in CarRacing-v3. It does not crash; it runs out of
+  the 1000 steps after about 87% of the track, where the paper's agent finished the lap in about 900 steps.
+  The score moves with small pixel changes (official vs plain preprocessing: 35 points), so the likely cause is the
+  different renderer (v3 draws with pygame and anti-aliased down-scaling; v0 drew 96x96 directly with OpenGL), which
+  shifts the frames away from what the official VAE and controller were trained on. Not ruled out: a physics
+  difference between v0 and v3, or a small remaining difference in my emulation of scipy's imresize.
+  Note: Part 7 of the task says "v3 differs, so report the number rather than forcing it"; loop.md says 800.
+- Gate 2 (our VAE + memory): **PASS, ACCEPTED BY USER** 2026-11-21 ~01:50 CST (probes below 0.8, see checks). Checks:
+  * VAE reconstructions sane: PASS (runs/pilot/shared/0/vae_reconstructions.png; held-out loss 27.3 -> 21.6).
+  * Held-out losses stable: PASS. WM state loss 0.979 -> 0.948 (falls at every check). WTM held-out state error
+    0.806 -> 0.676 (falls until the reboot, flat at ~0.67 after the resume). Reward losses 0.175 (WM), 0.177 (WTM).
+  * Linear probe [z, h] -> car speed, R^2 on held-out episodes: WM **0.731**, WTM **0.757**; z alone 0.36 for both.
+    BELOW the 0.8 line in loop.md -> the gate waits for the user. The memory doubles the speed information.
+  * WTM after training (normal world, 80 fit / 20 held-out episodes): epsilon_0 = 0.548, epsilon_0 reward = 0.201.
+    The fitted settings theta are small (|theta| < 0.2) and change the normal-world error by < 1% (0.550 -> 0.548):
+    the settings carry almost nothing for the standard car. Expected if the standard car sits in the middle of the
+    training range, but it means the "settings" repair edit has little to work with. Tell the user.
+  * WTM reward network refitted (DEVIATIONS W11): reward loss 0.165 on training rows; on the smoke copy the dream
+    reward dropped from +0.73 to about -0.02 per step. Not yet checked on the FINAL model (needs 05 = past the gate).
+- Gate 3 with the ORIGINAL controller (CMA-ES in the real env, DEVIATIONS #24-25), 100 episodes each: WM 889.9 +- 59.7,
+  WTM [z, E] 869.4 +- 64.8, WTM [z, a] 843.7 +- 106.8, WTM [z, a] + auxiliary head 873.4 +- 74.5 (2026-11-23).
+- Gate 3 (PPO in the dream, 2M imagined steps each, then 100 real episodes in CarRacingWM-v0, same seeds):
+  **WM 563.3 +- 244.9, WTM 273.9 +- 173.3** (2026-11-21 01:55 CST). Recorded; per loop.md the gate continues.
+  The task expected them to be similar; they are not. One seed, one PPO run each, and PPO noise alone is about
+  +-200 (see the WeakGas rounds), so the gap is suggestive, not established. WTM dream reward/step started at 0.01
+  and rose to 0.06 (WM: 0.00 -> 0.03-0.05), so the WTM reward fix holds on the final model.
+- Gate 4, CORRECTED PASS (W21 held-out acceptance, W22 fixed controller; WM vs four WTM versions; 2026-11-23 18:10 CST):
+  **DONE**. CSVs runs/pilot/<run>/0/phase2/{SwapPedals,SwapPedals_relink_first,WeakGas}/adapt_results.csv; figures
+  with every version on one plot + all_results.csv + summary_table.csv in runs/pilot/figures; report
+  reports/final_report.html. Normal-world returns (100 episodes): WM 889.9 (2nd seed 878.2) | WTM [z,E] 869.4 |
+  [z,a] 843.7 | [z,a]+aux 873.4 (2nd seed 879.6) | [z,a]+strong aux 882.2. Phase 2 10-step error at n=0/100,
+  SwapPedals: WM 2.86/2.86 (37.5 at n=20 after fine-tune); [z,E] 0.75/0.47 (re-link first: 0.031 at n=20-50);
+  [z,a] 0.064/0.029; aux 0.049/0.049; aux2 0.038/0.117. WeakGas: WM 3.5/15.1; [z,E] 1.26/1.30; [z,a] 1.06/1.40;
+  aux 0.96/0.96; aux2 0.99/0.99. Returns: SwapPedals -92/-93 for all (fixed controller); WeakGas WM 879-882,
+  [z,E] 833 -> 846-865, [z,a] 833 flat, aux 872 flat, aux2 883 flat.
+- Gate 4, FIRST VERSION (WM wm_cmaes vs WTM wtm_actmem [z, a], paper's controller, fixes W16-W18, 50 eval episodes
+  per round; 2026-11-22 21:06 CST): CSVs runs/pilot/<run>/0/phase2/<change>/adapt_results.csv, figures
+  runs/pilot/figures/*.png (+ all_results.csv). Findings:
+  * Prediction (Figure 1): WTM far better at every n (10-step error 0.03-0.07 vs WM 2.9; WeakGas 1.1-1.4 vs 3.5).
+    WM fine-tuning makes its model 6-13x WORSE whenever accepted (n=20, 100 SwapPedals; n=20, 50 WeakGas).
+  * Return (Figure 2): SwapPedals stays parked (-92) for both at every n. WeakGas: adaptation HURTS both: WM 880 ->
+    445/384 when fine-tuned; WTM 833 -> 574/619/404/579 after settings refits. Rounds with an unchanged model keep
+    the high return, so the damage comes from the CONTROLLER adaptation in the dream (20 CMA-ES generations,
+    sigma 0.02) and, for WM, also from the fine-tuned model. Dream-based controller adaptation is harmful here.
+  * Repair edits: settings-first order never re-links. Re-link-first at n=5 found the swap (dim1->rule2, dim2->rule1)
+    but then ADDED a wrong re-link (dim1->rule0) and a settings refit; links ended [0,0,1]; held-out error rose
+    (0.042 -> 0.085). Repair over-fits the 5-transition buffer: the acceptance test on buffer error is too loose, or
+    a held-out check per edit is needed. At n=100 only settings were kept.
+  * Status: the figures exist (Gate 4 technically met), but the Phase 2 story is not yet the one the paper needs.
+    Pending: wtm_aux results; then the user decides on repair/adaptation fixes (held-out acceptance test, stronger or
+    no dream controller adaptation, LowGrip as a second change).
+
+## BLOCKERS
+(none open)
+- RESOLVED 2026-11-21 13:30 CST: ssh to faistos was unreachable 03:43-13:30 CST while the machine stayed up (uptime
+  19 h, no reboot) and answered ping: a block/filter of port 22 from this laptop's network, not a crash. Jobs ran on.
+  Lesson: a long ssh outage does not mean the jobs died; keep trying once per wake-up.
+
+## DONE SO FAR (files)
+- configs/ (3 yaml), requirements.txt, README.md, DEVIATIONS.md, references/paper_method_notes.md
+- envs/: preprocess.py, base.py, randomized.py, changed.py, __init__.py (10 registered IDs)
+- algorithms/world_models: data.py, dream_env.py (MemoryModel base class only), vision/vae.py, memory/mdn_rnn.py,
+  controller/linear.py
+- algorithms/world_theory_model: data.py, dream_env.py (base class only), vision/vae.py (own copy),
+  memory/wtm.py (model, loss, dream step, fit_theta, finish_training)
+- scripts/01_collect.py, 02_train_vae.py, 03_encode.py, 04_train_memory.py
+- tests/: test_envs, test_vae_shapes, test_port, test_wtm_zero_action, test_wtm_relink
+
+## STILL TO WRITE
+DreamEnv + ppo.py (both folders), world_theory_model/memory/repair.py, world_theory_model/controller/policy.py,
+world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
+
+## NOTES FOR LATER STAGES
+- Official random policy: set_model_params divides the random VAE/RNN weights by 10000 (vae.py line 150, rnn.py
+  line 226), so only the controller is really random. 01_collect.py copies this.
+- With full_episode=True about 1/3 of random episodes drive off the playfield and then get reward -100 on EVERY
+  step. The episode files store the real "terminated" flag; the reward heads must mask steps after the first one.
+- car_dynamics limits the front wheel angle to +-0.4, so steering commands above 0.4 saturate. WeakSteer (x0.5)
+  and steering gains above 0.4 therefore only matter for small commands. Tell the user before using WeakSteer.
+- gymnasium is 1.4.0 on faistos (1.2.3 on the laptop). CarRacing-v3 in both.
+- 217 episodes collected on the laptop before the "run on obsidian" instruction are in runs/pilot/shared/0/episodes
+  on the laptop. They are unused; never delete them without asking.
+
+## LOG (newest first)
+- 2026-11-23 ~20:30 CST — three loop ticks arrived together; ssh to faistos timed out (port 22 block again, as on
+  11-21/11-22). Nothing of ours was running there (confirmed 18:33), all deliverables are already on the laptop,
+  so nothing is lost. Pilot complete; waiting for the user.
+- 2026-11-23 18:33 CST — tick: nothing of ours runs on faistos (0 python jobs), disk 25 GB. Pilot complete; all
+  deliverables on the laptop (reports/final_report.html, runs/pilot/figures, CSVs, PROGRESS.md, DEVIATIONS.md).
+  Waiting for the user on follow-ups (LowGrip, second seeds, controller adaptation). Loop can be cancelled.
+- 2026-11-23 18:15 CST — PILOT COMPLETE. phase2_all_chain ALL DONE 18:10 CST: wtm_aux2 CMA-ES (best checkpoint
+  864.0 at gen 75; 100-episode eval 882.2 +- 65.2, the best WTM, 8 below WM 889.9); its Phase 2: SwapPedals
+  settings refits only (10-step error 0.038 -> 0.12-0.13, native 0.04 -> 0.25-0.71: the held-out check lets
+  small damage through); re-link-first finds dim1->rule2 only at n=100 after wrong unlinks at n=50; WeakGas
+  settings refits worsen the error (0.99 -> 1.6-2.0) with the return flat at 883. Figures with 4 WTM versions,
+  summary_table.csv, report rebuilt (3.7 MB) and copied back with CSVs/logs/controllers; 20 tests pass.
+  Nothing running. Gate results: see GATE RESULTS. Waiting for user on follow-ups.
+- 2026-11-23 17:53 CST — tick: wtm_aux2 CMA-ES gen 147/150 (pop mean 854, best 920); final checkpoint eval and
+  DONE ~18:00 CST, then the 100-episode eval, Phase 2 (3 jobs) and 4-version figures (~18:40 CST). Load 132,
+  disk 25 GB. Nothing else running. Next: rebuild the report after the figures.
+- 2026-11-23 17:33 CST — tick: wtm_aux2 CMA-ES gen 133/150, gen-125 checkpoint 860.2 (best so far 864.0 at gen 75;
+  wtm_aux 857, WM 850 at gen 125); pop mean 853, best 912; 85 s/gen -> ~17:58 CST, then eval + Phase 2 + figures
+  (~18:35 CST). Load 196, disk 25 GB. Nothing else running.
+- 2026-11-23 17:13 CST — tick: wtm_aux2 CMA-ES gen 120/150 (pop mean 857, best 914; 89 s/gen -> ~17:40 CST incl.
+  the gen-125/150 checkpoint evals), then 100-episode eval, Phase 2 (3 jobs, ~15 min), 4-version figures
+  (~18:15 CST). Load 186, disk 25 GB. Nothing else running. Next: rebuild the report after the figures.
+- 2026-11-23 16:53 CST — tick: wtm_aux2 CMA-ES gen 106/150, gen-100 checkpoint 845.9 (best so far 864.0 at gen 75;
+  wtm_aux 861, WM 864 at gen 100); pop mean 843, best 914; 88 s/gen -> ~17:30 CST. Load 199 (other users),
+  disk 25 GB. Nothing else running.
+- 2026-11-23 16:33 CST — tick: wtm_aux2 CMA-ES gen 93/150 (pop mean 850, best 916; 87 s/gen -> ~17:30 CST).
+  Load 185 (other users), disk 25 GB. Nothing else running. Next: gen-100 checkpoint at the next tick.
+- 2026-11-23 16:13 CST — tick: wtm_aux2 CMA-ES gen 79/150, gen-75 checkpoint 864.0 (wtm_aux 838, WM 870 at gen 75);
+  pop mean 841, best 915; 89 s/gen -> ~17:35 CST. Load 144, disk 25 GB. Nothing else running.
+- 2026-11-23 15:53 CST — tick: wtm_aux2 CMA-ES gen 66/150 (pop mean 842, best 917; 87 s/gen -> ~17:35 CST).
+  Load 146, disk 25 GB. Nothing else running. Next: gen-75 checkpoint at the next tick.
+- 2026-11-23 15:33 CST — tick: wtm_aux2 CMA-ES gen 53/150, gen-50 checkpoint 824.3 (wtm_aux 827.7, WM 827.0 at
+  gen 50); pop mean 747, best 899; 89 s/gen -> ~17:35 CST. Load 128, disk 25 GB. Nothing else running.
+- 2026-11-23 15:13 CST — tick: wtm_aux2 CMA-ES gen 39/150 (pop mean 665, best 896; 91 s/gen -> ~17:40 CST).
+  Load 156 (other users), disk 25 GB. Nothing else running. Next: gen-50 checkpoint at the next tick.
+- 2026-11-23 14:53 CST — tick: wtm_aux2 CMA-ES gen 26/150, gen-25 checkpoint 777.5 (wtm_aux 711, WM 801 at the
+  same point); pop mean 551, best 855; ~90 s/gen -> ~17:40 CST. Load 135, disk 25 GB. Nothing else running.
+- 2026-11-23 14:33 CST — tick: wtm_aux2 CMA-ES at gen 13/150 (pop mean 272, best 592; ~90 s/gen with 80 workers
+  -> ~17:40 CST incl. checkpoint evals), then its 100-episode eval, Phase 2 (3 jobs) and 4-version figures
+  (~18:30 CST). Load 139 (other users), disk 25 GB. Nothing else running. Next: monitor; rebuild the report after
+  the 4-version figures.
+- 2026-11-23 14:20 CST — GATE 4 (corrected pass, W21+W22) DONE for WM + 3 WTM versions: CSVs in
+  runs/pilot/<run>/0/phase2/*, figures (all versions on one plot, incl. SwapPedals_relink_first) + all_results.csv +
+  summary_table.csv in runs/pilot/figures; report rebuilt (reports/final_report.html, 3.5 MB) and copied back.
+  Findings: WTM [z,E] re-link-first finds gas->brake rule at n=20 (10-step error 0.75 -> 0.031, links [-1,2,2]);
+  [z,a] settings refits 0.064 -> 0.029 at n=20; [z,a]+aux: held-out check rejected every edit except one wrong
+  relink (dim1->rule0) at n=20/50 -> error flat at 0.049 (its pre-change error in the SwapPedals set is already
+  tiny: the random driver mostly brakes there). WeakGas returns (fixed controller): WM 879-882, aux 872 flat,
+  [z,E] 833 -> 865/846/849 after settings refits, [z,a] 833 flat. WM fine-tune still 4-6x worse at n=20/100.
+  Chain now: wtm_aux2 CMA-ES (80 workers, started 14:12, ~17:45 CST) -> its Phase 2 -> 4-version figures.
+  Next: rebuild the report with the corrected text; monitor aux2.
+- 2026-11-23 14:00 CST — tick: chain 16 min in; wm_cmaes and wtm_cmaes Phase 2 DONE, wtm_actmem running (n=50).
+  Evaluation fix works: WM WeakGas return now re-measured when the model changed (882 at n=20, 879 at n=100,
+  despite a 4-6x worse fine-tuned model: the fixed controller is robust to h). WTM [z,E] corrected results:
+  SwapPedals re-link-first at n=20 finds gas->brake rule and unlinks steer -> 10-step error 0.75 -> 0.031;
+  settings-first keeps only small refits (0.47-1.36); WeakGas settings refits raise the fixed controller's return
+  833 -> 865/846/849 (held-out check keeps the model sane, native error 0.15-0.19). Returns under SwapPedals
+  stay parked (fixed controller), as expected. Load 60, disk 26 GB. Next: wtm_aux, figures ~14:45 CST, report.
+- 2026-11-23 13:45 CST — tick: phase2_all_chain (PID 849846) 1 min in, the two wm_cmaes Phase 2 jobs running
+  (rounds n=0,1 done, WeakGas return 879.7). The wtm_cmaes logs are leftovers of the killed jobs and will be
+  overwritten. Load 91, disk 26 GB. Next: wtm_cmaes/actmem/aux Phase 2, figures ~15:15 CST, rebuild the report.
+- 2026-11-23 13:40 CST — ERROR BARS DONE: second CMA-ES seeds, 100 episodes: WM 878.2 +- 67.6 (first 889.9),
+  WTM [z,a]+aux 879.6 +- 90.7 (first 873.4) -> two-seed means 884 vs 877: parity. REPORT: scripts/09_report.py +
+  reports/report_template.html build reports/final_report.html (one file, images embedded; built on faistos,
+  copied back, 3.3 MB). New diag_prediction_examples.py made runs/pilot/figures/examples_{normal,SwapPedals,
+  WeakGas}.png/.csv (open-loop 10-step frames, both models). BUG FOUND in the corrected Phase 2: 07_adapt reused
+  the previous evaluation whenever the controller was not fine-tuned, even if the memory changed -> with
+  adapt_controller false Figure 2 would be flat by construction. Fixed (reuse only if model AND controller
+  unchanged), synced; chain stopped and RESTARTED (phase2_all_chain, seeds/evals skipped). WM Phase 2 is redone.
+  (Lesson again: `grep "07_adap[t].py"` still matched the ssh bash -c and the kill dropped the ssh session; use
+  the PIDs from the chain log / ps -C python instead.)
+- 2026-11-23 13:30 CST — User: compare World Models with EVERY WTM version; final expectation restated (see CURRENT
+  STAGE). Code (laptop first, synced, compiled on faistos): 08_figures.py draws several WTM runs (`--wtm-runs
+  folder=label,...`), adds re-link-first figures and summary_table.csv (first n within 20%/10% of best);
+  experiment_pilot.yaml phase2.adapt_controller false (DEVIATIONS W22); new scripts/jobs/phase2_all_chain.sh.
+  Stopped errorbar_chain.sh (shell only), started phase2_all_chain (PID 723952) waiting for the wtm_aux_s1 seed
+  (gen 145/150). wm_cmaes_s1 CMA-ES DONE (853.8). Downloaded the World Models paper to references/papers/.
+  Next: watch phase2_all_chain.log; figures with 3 WTM versions ~15:45 CST.
+- 2026-11-23 12:53 CST — error-bar seeds at gens 141/132: wtm_aux s1 gen-125 checkpoint 859.6 (first run 857);
+  WM s1 pop mean 844, best 907; wtm_aux s1 pop mean 842, best 920 -> WM ~13:20, wtm_aux ~13:45 CST, then evals,
+  then wtm_aux2's CMA-ES. Load 160 (other users). Disk 26 GB. Still waiting for the user's choice (1 or 2) on
+  the Phase 2 rerun.
+- 2026-11-23 12:33 CST — error-bar seeds at gens 133/124 (WM s1 pop mean 845, best 909; wtm_aux s1 pop mean 846,
+  best 915; wtm_aux s1 gen-125 eval due next) -> WM ~13:20, wtm_aux ~13:45 CST, then evals, then wtm_aux2's
+  CMA-ES. Machine load 182 (other users; our 80 workers still ~155 s/gen). Disk 26 GB. Still waiting for the
+  user's choice (1 or 2) on the Phase 2 rerun.
+- 2026-11-23 12:13 CST — error-bar seeds at gens 125/117: WM s1 gen-125 checkpoint 850.5 (first run 850); wtm_aux
+  s1 pop mean 825, best 916 -> WM ~13:20, wtm_aux ~13:45 CST (machine load rose to 136, gens now ~200 s), then
+  evals, then wtm_aux2's CMA-ES. Nothing else running. Disk 26 GB. Still waiting for the user's choice (1 or 2)
+  on the Phase 2 rerun.
+- 2026-11-23 11:53 CST — error-bar seeds at gens 118/110 (WM s1 pop mean 843, best 904; wtm_aux s1 pop mean 827,
+  best 910) -> WM ~13:15, wtm_aux ~13:40 CST, then evals, then wtm_aux2's CMA-ES. Nothing else running.
+  Disk 26 GB, load 118. Still waiting for the user's choice on the Phase 2 rerun.
+- 2026-11-23 11:33 CST — error-bar seeds at gens 110/102: gen-100 checkpoints WM s1 853.8, wtm_aux s1 843.2
+  (first runs 864 / 861); pop means 822 / 790, bests 916 / 910 -> ~13:50 CST, then evals, then wtm_aux2's CMA-ES.
+  Nothing else running. Disk 26 GB, load 108. Still waiting for the user's choice on the Phase 2 rerun.
+- 2026-11-23 11:15 CST — wtm_aux2 retrain DONE (11:12 CST): held-out state 0.590 / reward 0.1744 (slightly better
+  than wtm_aux 0.604), speed probe 0.713, epsilon_0 state 0.505; checkpoint and logs synced to the laptop; 20 tests
+  pass on faistos. Error-bar seeds at gens 103/95: WM s1 gen-100 checkpoint 853.8 (first run 864); wtm_aux s1 pop
+  mean 780, best 903 -> ~13:50 CST, then evals, then wtm_aux2's CMA-ES (~17:30 CST). Disk 26 GB. Still waiting
+  for the user's choice on the Phase 2 rerun.
+- 2026-11-23 10:53 CST — error-bar seeds at gens 95/88 (WM s1 pop mean 828, best 916; wtm_aux s1 pop mean 773,
+  best 911) -> ~13:50 CST. aux2 retrain step 3900/4000, loss 4.31 (step-3500 checkpoint saved); finish_training
+  next, then the chain starts its CMA-ES (80 workers). Disk 26 GB, load 111. Still waiting for the user's choice
+  on the Phase 2 rerun.
+- 2026-11-23 10:33 CST — error-bar seeds at gens 87/81: gen-75 checkpoints WM s1 849.3, wtm_aux s1 821.1 (first
+  runs: 864 / 838); pop means 827 / 802, bests 905 / 909 -> ~13:50 CST. aux2 retrain step 3700/4000 (~11:15 CST).
+  Logs synced to the laptop. Disk 26 GB, load 117 on 128 cores (ours 80). Still waiting for the user's choice on
+  the Phase 2 rerun.
+- 2026-11-23 10:13 CST — error-bar seeds at gens 79/74: WM s1 gen-75 checkpoint 849.3 on 64 episodes (first WM
+  run: 864 at gen 75); pop mean 823, best 909; wtm_aux s1 pop mean 753, best 904 (gen-75 eval pending)
+  -> ~13:50 CST. aux2 retrain step 3600/4000 (~11:15 CST incl. finish_training). Disk 26 GB. Still waiting for
+  the user's choice on the Phase 2 rerun.
+- 2026-11-23 09:53 CST — error-bar seeds at gens 72/66 (WM s1 mean 778, best 898; wtm_aux s1 mean 704, best 873)
+  -> ~13:50 CST. aux2 retrain step 3400/4000 (~11:15 CST incl. finish_training). Disk 26 GB. Still waiting for
+  the user's choice on the Phase 2 rerun.
+- 2026-11-23 09:33 CST — error-bar seeds at gens 64/59 (WM s1 mean 800, best 907; wtm_aux s1 mean 665, best 913)
+  -> ~13:50 CST. aux2 retrain step 3200/4000 (~11:00 CST). Disk 26 GB. Still waiting for the user's choice on
+  the Phase 2 rerun.
+- 2026-11-23 09:13 CST — error-bar seeds' gen-50 checkpoints: WM s1 840.9, wtm_aux s1 802.9 (first wtm_aux run:
+  827.7 at gen 50); gens 56/52 (bests 901/860) -> ~13:45 CST. aux2 retrain step 3000/4000, held-out state 0.598
+  (~11:00 CST). Disk 26 GB. Still waiting for the user's choice on the Phase 2 rerun.
+- 2026-11-23 08:53 CST — error-bar seeds at gens 49/45 (WM s1 mean 752, best 877; wtm_aux s1 mean 568, best 870),
+  ~160 s/gen -> ~13:40 CST. aux2 retrain step 2800/4000 (~11:05 CST). Disk 26 GB. Still waiting for the user's
+  choice on the Phase 2 rerun.
+- 2026-11-23 08:33 CST — error-bar seeds at gens 41/38 (WM s1 mean 728, best 885; wtm_aux s1 mean 540, best 858)
+  -> ~13:15 CST. aux2 retrain step 2600/4000 (~10:50 CST). Disk 26 GB. Still waiting for the user's choice on the
+  Phase 2 rerun.
+- 2026-11-23 08:13 CST — error-bar seeds' gen-25 checkpoints: WM s1 787.6 (first WM run: 801), wtm_aux s1 734.0
+  (first wtm_aux run: 711); now gens 33/30 (bests 907/831) -> ~13:15 CST. aux2 retrain step 2500/4000, held-out
+  state 0.608 (~10:50 CST). Disk 26 GB. Still waiting for the user's choice on the Phase 2 rerun.
+- 2026-11-23 07:53 CST — error-bar seeds: WM s1 gen 24 (mean 461, best 855), wtm_aux s1 gen 23 (mean 393, best
+  736), ~150 s/gen -> ~13:15 CST. aux2 retrain step 2300/4000 (~10:50 CST). Disk 26 GB. Still waiting for the
+  user's choice on the Phase 2 rerun.
+- 2026-11-23 07:33 CST — error-bar seeds: WM s1 gen 16 (mean 357, best 770), wtm_aux s1 gen 15 (mean 310, best
+  733), ~150 s/gen -> ~13:15 CST. aux2 retrain step 2100/4000 (~10:50 CST). Disk 26 GB. Still waiting for the
+  user's choice on the Phase 2 rerun.
+- 2026-11-23 07:13 CST — error-bar seeds at gen 8/150 each (136-157 s/gen with 40 workers each -> ~13:00 CST).
+  aux2 retrain step 1900/4000 (~10:45 CST). Disk 26 GB. Waiting for the user's choice on the Phase 2 rerun.
+- 2026-11-23 07:05 CST — aux_chain ALL DONE: wtm_aux Phase 2 + figures. Repair over-fits the buffer (details in
+  PHASE 2 RESULTS FOR wtm_aux). Implemented W21 held-out acceptance + adapt_controller switch; synced. Error-bar
+  seeds running since 06:52. Asked the user: rerun Phase 2 with W21 now (pausing the seeds) or after the deadline.
+- 2026-11-23 06:40 CST — wtm_aux CMA-ES DONE: 873.4 +- 74.5 (WM 889.9). aux_chain now runs Phase 2 for wtm_aux.
+  Results synced. Next: Phase 2 + figures ~08:00; then error bars.
+- 2026-11-23 06:33 CST — wtm_aux CMA-ES gen 147/150 (pop mean 826, best 914); final eval ~06:45. aux2 retrain step
+  1400/4000. Disk 26 GB. Waiting for the eval in this tick.
+- 2026-11-23 06:13 CST — wtm_aux CMA-ES: gen-125 EVAL 857.3 (best 861.4 at gen 100; WM had 850 at 125); gen 132/150,
+  pop mean 843, best 913 -> DONE ~06:40, 100-episode eval ~06:45, Phase 2 + figures ~08:00. aux2 retrain step
+  1200/4000 (~10:55 CST). Disk 26 GB. No action.
+- 2026-11-23 05:53 CST — wtm_aux CMA-ES gen 117/150 (pop mean 803, best 912) -> DONE ~06:25, then eval, Phase 2,
+  figures (~08:00). aux2 retrain step 1000/4000, held-out state 0.707. Disk 26 GB. No action.
+- 2026-11-23 05:33 CST — wtm_aux CMA-ES: gen-100 EVAL 861.4 (WM had 864 at gen 100; [z,E] 828; [z,a] 813). Gen
+  102/150, pop mean 816, best 920 -> DONE ~06:30. aux2 retrain step 800/4000 (~10:50 CST). Disk 26 GB. No action.
+- 2026-11-23 05:13 CST — wtm_aux CMA-ES: gen-75 EVAL 838.0 (711 -> 828 -> 838); gen 88/150, pop mean 807, best 918
+  -> DONE ~06:35. aux2 retrain step 600/4000 (~11:05 CST). errorbar_chain waiting. Disk 26 GB. No action.
+- 2026-11-23 04:53 CST — wtm_aux CMA-ES gen 74/150 (pop mean 741, best 903; gen-50 EVAL 827.7) -> DONE ~06:40.
+  aux2 retrain step 400/4000 (~11:00 CST). errorbar_chain waiting. Disk 26 GB. No action.
+- 2026-11-23 04:33 CST — wtm_aux CMA-ES: gen-50 EVAL 827.7 (gen-25 was 711); gen 60/150, pop mean 673, best 879.
+  aux2 retrain at step 200/4000 (10 min per 100 steps -> ~10:50 CST). Disk 26 GB. No action.
+- 2026-11-23 04:12 CST (tick) — wtm_aux CMA-ES gen 46/150 (pop mean 657, best 873); aux2 retrain 3 min in;
+  errorbar_chain waiting. Disk 27 GB free (was 35; Phase 2 round folders) - fine for now, watch it. No action.
+- 2026-11-23 04:15 CST — User: do both (error bars + stronger head). Started wtm_aux2 retrain (W20), queued
+  errorbar_chain (2nd CMA-ES seeds after the aux chain, then aux2's CMA-ES). Ran the state probe: all memories
+  carry about the same readable state. Fixed a checkpoint-key compatibility bug for wtm_aux.
+- 2026-11-23 04:03 CST — wtm_aux CMA-ES at gen 39/150: gen-25 EVAL 711.2 (WM 801, [z,E] 751, [z,a] 625 at gen 25);
+  pop mean 497, best 852. Reward-network error 0.186 (same as the other WTMs, ~0.18). No action.
+- 2026-11-23 03:15 CST — wtm_aux retrain DONE (held-out 0.487, probe 0.724). aux_chain started its CMA-ES at 03:07
+  (gen 5/150, 85 s/gen). ETA: CMA-ES ~06:40, eval, Phase 2 + figures ~08:15 CST. No action.
+- 2026-11-23 02:36 CST — wtm_aux retrain at step 3500/4000; held-out state 0.597 (best of the three WTM models at
+  this step). ~10 min per 100 steps now. ETA retrain ~03:40, CMA-ES ~03:40-07:45, Phase 2 + figures ~09:15 CST.
+  aux_chain waiting. No action.
+- 2026-11-23 02:13 CST — wtm_aux retrain at step 3300/4000 (14.7 min per 100 steps). ETA retrain ~04:10, CMA-ES
+  ~04:10-08:20, Phase 2 + figures ~09:50 CST. aux_chain waiting. No action.
+- 2026-11-23 01:53 CST — wtm_aux retrain at step 3100/4000 (16.6 min per 100 steps; GPUs 100% from others). ETA
+  retrain ~04:40, CMA-ES ~04:40-08:50, Phase 2 + figures ~10:20 CST. aux_chain waiting. No action.
+- 2026-11-23 01:33 CST — wtm_aux retrain at step 3000/4000; held-out state 0.602 (still improving; [z,E] had 0.671
+  here). ETA retrain ~04:35, CMA-ES ~04:35-08:45, Phase 2 + figures ~10:15 CST. aux_chain waiting. No action.
+- 2026-11-23 01:13 CST — wtm_aux retrain at step 2900/4000 (15.7 min per 100 steps). ETA retrain ~04:20, CMA-ES
+  ~04:20-08:30, Phase 2 + figures ~10:00 CST. aux_chain waiting. No action.
+- 2026-11-23 00:53 CST — wtm_aux retrain at step 2700/4000 (17.5 min per 100 steps; GPUs 100% from others). ETA
+  unchanged (~05:00 retrain, ~09:00 CMA-ES, ~10:30 Phase 2 + figures). aux_chain waiting. No action.
+- 2026-11-23 00:33 CST — wtm_aux retrain at step 2600/4000 (17.7 min per 100 steps; all 4 GPUs at 100% from other
+  users). ETA unchanged: retrain ~05:00, CMA-ES ~09:00, Phase 2 + figures ~10:30 CST. aux_chain waiting. No action.
+- 2026-11-23 00:14 CST — ssh back on the user's prompt. wtm_aux retrain at step 2500/4000 but slowed to ~10.5 s/step
+  (other users' load); held-out state 0.608 (better than [z,E]'s 0.663 at 2500). New ETA: retrain ~05:00, CMA-ES
+  ~05:00-09:00, Phase 2 + figures ~10:30 CST. Still before the afternoon deadline, little margin.
+- 2026-11-23 00:09-00:13 CST — ssh to faistos timed out three times (intermittent block). Retrain + aux_chain run
+  unattended; retrain DONE expected ~01:15 CST, then the wtm_aux CMA-ES starts by itself.
+- 2026-11-22 22:37 CST — wtm_aux retrain at step 1900/4000 (~4.5 s/step now; other users' load 15) -> DONE ~01:15 CST,
+  CMA-ES ~01:15-05:00, Phase 2 + figures ~06:30. aux_chain waiting. No action.
+- 2026-11-22 22:13 CST — wtm_aux retrain at step 1500/4000: held-out state 0.646 (the [z,E] model had 0.697 at the
+  same step), machine quiet. aux_chain waiting. No action.
+- 2026-11-22 21:54 CST — ssh timed out once, then connected. wtm_aux retrain at step 1400/4000 (3.5 s/step since
+  the seeds were stopped; DONE ~00:30 CST). final_chain's leftover step-D evals were stuck with 80 idle workers;
+  cleaned up (final_chain is finished: sweep, Phase 2, figures all done). aux_chain intact.
+- 2026-11-22 21:33 CST — The error-bar CMA-ES seeds (step D) slowed the wtm_aux retrain to 10.9 min/100 steps
+  (deadline risk), so I stopped them (they were to be killed by aux_chain anyway; rerun after the deadline if
+  wanted). Retrain at step 700/4000. aux_chain will start the wtm_aux CMA-ES when the retrain prints DONE.
+- 2026-11-22 21:13 CST — final_chain: Phase 2 DONE and figures DONE (03:06 UTC); step D (error-bar seeds) running
+  until the aux chain stops it. wtm_aux retrain at step 600/4000 (~midnight). Results + figures synced to the laptop
+  (runs/pilot/figures). Details in the 21:15 report.
+- 2026-11-22 20:53 CST — Sweep DONE (table in the 20:53 report): LowGrip is the only mild-but-real change (WM 451,
+  WTM[z,a] 396, WTM[z,E] 532); FlipSteer/NoGas/SwapPedals park everyone; WeakGas/NoBrake/WeakSteer ~no effect.
+  Phase 2 SwapPedals done for both; WeakGas running. wtm_aux retrain at step 300/4000 (loss falling). See CSVs.
+- 2026-11-22 20:33 CST — Sweep in progress (10 of 24 evals). Early picture, no adaptation: WeakGas barely hurts
+  (WM 882, WTM[z,a] 835, WTM[z,E] 843 vs normal 890/844/869); NoBrake no effect; SwapPedals and NoGas park every
+  agent (-93). wtm_aux retrain 2 min in. No action.
+- 2026-11-22 20:35 CST — [z, a] CMA-ES DONE: 843.7 +- 106.8. User: make h encode like the MDN-RNN -> added an
+  auxiliary MDN head (W19); retrain wtm_aux started; aux_chain queued (CMA-ES + Phase 2 for wtm_aux, ahead of the
+  error-bar seeds). final_chain started its sweep at 20:26. Next: read both chain logs each wake-up.
+- 2026-11-22 20:12 CST — ssh back. [z, a] CMA-ES at gen 141/150: mean-solution EVALs 813.3 (gen 100), 801.6 (gen 125)
+  (WTM [z,E]: 828/809; WM: 864/850). DONE + 100-episode eval ~20:35 CST, then the final chain starts. No action.
+- 2026-11-22 20:00-20:01 CST — ssh to faistos timed out three times (the intermittent block again). The CMA-ES run
+  and the final chain do not need ssh. Wait; one attempt per wake-up.
+- 2026-11-22 17:38 CST — [z, a] CMA-ES at gen 31/150 (87 s/gen; gen-25 EVAL 624.8); final chain waiting behind
+  it. Healthy. No action.
+- 2026-11-22 17:50 CST — Applied the five Phase 2 fixes, smoke-tested 07 with the linear controller (works), and
+  launched the unattended final chain (sweep -> Phase 2 -> figures -> error-bar seeds) behind the actmem CMA-ES.
+  Next wake-ups: read final_chain.log and report each completed step.
+- 2026-11-22 17:12 CST — [z, a] WTM CMA-ES at generation 14/150 (pop mean 221, best 474), 82 s/gen, healthy.
+  First EVAL at gen 25 (~17:30). No action.
+- 2026-11-22 17:10 CST — User: use the [z, a] WTM; wants its CMA-ES performance. Run at generation 8/150, 82 s per
+  generation with 80 workers (pop mean 83, best 438 at gen 8) -> DONE ~20:20 CST. No other action.
+- 2026-11-22 16:55 CST — ssh back after 25 h. CMA-ES Gate 3: WM 889.9 +- 59.7, WTM [z,E] 869.4 +- 64.8 (100 eps).
+  WTM [z,a] retrain DONE; started its CMA-ES (80 workers, ~3.5 h). Results synced to the laptop.
+- 2026-11-22 16:32 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~25 h). No action.
+- 2026-11-22 16:12 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 24.5 h). No action.
+- 2026-11-22 15:52 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 24 h). No action.
+- 2026-11-22 15:32 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~24 h). No action.
+- 2026-11-22 15:16 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 23.5 h). No action.
+- 2026-11-22 13:13 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 21.5 h). No action.
+- 2026-11-22 12:48 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 21 h). No action.
+- 2026-11-22 12:13 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 20.5 h). No action.
+- 2026-11-22 11:55 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 20 h). No action.
+- 2026-11-22 11:38 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~20 h). No action.
+- 2026-11-22 11:12 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 19.5 h). No action.
+- 2026-11-22 10:47 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 19 h). No action.
+- 2026-11-22 10:12 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 18.5 h). No action.
+- 2026-11-22 09:57 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 18 h). No action.
+- 2026-11-22 09:38 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~18 h). No action.
+- 2026-11-22 09:13 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 17.5 h). No action.
+- 2026-11-22 08:52 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 17 h). No action.
+- 2026-11-22 08:36 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~17 h). No action.
+- 2026-11-22 08:18 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 16.5 h). No action.
+- 2026-11-22 08:00 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 16 h). No action.
+- 2026-11-22 07:27 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 15.5 h). No action.
+- 2026-11-22 07:00 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 15 h). No action.
+- 2026-11-22 06:43 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~15 h). No action.
+- 2026-11-22 06:26 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 14.5 h). No action.
+- 2026-11-22 05:49 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 14 h). No action.
+- 2026-11-22 05:25 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 13.5 h). No action.
+- 2026-11-22 04:58 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 13 h). No action.
+- 2026-11-22 04:42 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~13 h). No action.
+- 2026-11-22 04:26 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 12.5 h). No action.
+- 2026-11-22 03:54 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 12 h). No action.
+- 2026-11-22 03:38 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~12 h). No action.
+- 2026-11-22 03:22 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 11.5 h). No action.
+- 2026-11-22 02:53 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 11 h). No action.
+- 2026-11-22 02:37 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~11 h). No action.
+- 2026-11-22 02:21 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 10.5 h). No action.
+- 2026-11-22 01:59 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 10 h). No action.
+- 2026-11-22 01:35 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, ~10 h). No action.
+- 2026-11-22 01:19 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 9.5 h). No action.
+- 2026-11-22 00:52 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 9 h). No action.
+- 2026-11-22 00:35 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, nearly 9 h). No action.
+- 2026-11-22 00:19 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 8.5 h). No action.
+- 2026-11-22 00:02 CST — faistos still unreachable (ssh timeout; since 2026-11-21 ~15:50, 8 h). No action.
+- 2026-11-21 23:27 CST — faistos still unreachable (ssh timeout; since ~15:50, 7.5 h). No action.
+- 2026-11-21 22:54 CST — faistos still unreachable (ssh timeout; since ~15:50, 7 h). No action.
+- 2026-11-21 22:36 CST — faistos still unreachable (ssh timeout; since ~15:50, nearly 7 h). No action.
+- 2026-11-21 22:20 CST — faistos still unreachable (ssh timeout; since ~15:50, 6.5 h). No action.
+- 2026-11-21 22:01 CST — faistos still unreachable (ssh timeout; since ~15:50, 6 h). No action.
+- 2026-11-21 21:36 CST — faistos still unreachable (ssh timeout; since ~15:50, almost 6 h). No action.
+- 2026-11-21 21:06 and 21:20 CST — faistos still unreachable (ssh timeouts; since ~15:50, 5.5 h). No action.
+- 2026-11-21 19:51 CST — faistos still unreachable (ssh timeout; since ~15:50, 4 h). No action.
+- 2026-11-21 19:19 CST — faistos still unreachable (ssh timeout; since ~15:50, 3.5 h). No action.
+- 2026-11-21 18:35 CST — faistos still unreachable (ssh timeout; since ~15:50). No action.
+- 2026-11-21 18:27 CST — faistos still unreachable (ssh timeout; since ~15:50, 2.5 h). No action.
+- 2026-11-21 17:54 CST — faistos still unreachable (ssh timeout; since ~15:50, 2 h). No action.
+- 2026-11-21 17:33 CST — faistos still unreachable (ssh timeout; since ~15:50). No action.
+- 2026-11-21 17:15 CST — faistos still unreachable (ssh timeout; since ~15:50). No action.
+- 2026-11-21 16:58 CST — faistos still unreachable (ssh timeout; since ~15:50). No action.
+- 2026-11-21 16:38 CST — faistos still unreachable (ssh timeout; since ~15:50). No action.
+- 2026-11-21 16:21 CST — faistos still unreachable (ssh timeout; since ~15:50). Jobs run detached. No action.
+- 2026-11-21 16:02 CST — ssh to faistos timed out twice (the same intermittent block as 03:43-13:30 today). Jobs run
+  detached (CMA-ES x2, WTM actmem retrain). No action; retry next wake-up.
+- 2026-11-21 15:35 CST — CMA-ES gen 23 (WM mean 506, best 804) / gen 21 (WTM mean 425, best 721); generations now
+  ~240-250 s (3 jobs share the machine) -> 150 gens ends ~00:30 CST. WTM actmem retrain just started. No action.
+- 2026-11-21 15:35 CST — User: WTM memory must read the raw action, not E. Added memory_input config (W15), tests pass,
+  started the WTM retrain (wtm_actmem, ~4 h). CMA-ES runs continue. Next: CMA-ES EVAL at gen 25; later CMA-ES for
+  wtm_actmem.
+- 2026-11-21 15:12 CST — CMA-ES gen 17 (WM mean 379, best 799) / gen 15 (WTM mean 260, best 576). Generations
+  slowed to 180-240 s (shared machine). First EVAL at gen 25 ~15:45 CST. No action.
+- 2026-11-21 14:52 CST — CMA-ES at generation 10 (WM: pop mean 266, best 705) / 9 (WTM: mean 200, best 631),
+  ~140-150 s per generation. Both learning fast. First EVAL at generation 25 (~15:30 CST). No action.
+- 2026-11-21 14:33 CST — CMA-ES runs healthy, generation 2 in progress for both. (Earlier entries stamped 14:35-14:40
+  were written a few minutes ahead of the laptop clock.) No action.
+- 2026-11-21 14:40 CST — CMA-ES generation 1 done for both (163 s / 166 s per generation; gen-1 best 42 / 13).
+  Full 150 generations will take ~7 h (DONE ~21:40 CST). Next wake-ups: watch the EVAL lines every 25 generations.
+- 2026-11-21 14:35 CST — User: use the paper's controller (linear + CMA-ES in the real env) for both, separately.
+  Ported train.py/es.py (cmaes.py in both folders), 05 --method cmaes, 06 loads linear controllers; smoke-tested.
+  Started both CMA-ES runs (~2.7 h). Next: watch generations; read Gate 3 (CMA-ES) ~17:30 CST.
+- 2026-11-21 14:12 CST — Waiting for the user's decision (stop / allow changes beyond the paper / re-scope).
+  Nothing running on faistos. No action.
+- 2026-11-21 14:00 CST — Round 1 complete (3 PPO runs each): WM 566 sampled / 499 mean; WTM 459 / 132. WM ahead
+  both ways; requirement not met with paper-only changes. Reported to the user; waiting for direction.
+- 2026-11-21 ~13:50 CST — round1_seeds.sh running: 3 of 4 PPO trainings done, evaluations next (~10 min).
+  WTM round-1 policy.pt with sampled actions: 402.3 +- 206.2 (WM round 1: 596.1). No action.
+- 2026-11-21 13:35 CST — ssh back (machine never went down). WTM round 1 finished: 114 with mean actions (bad).
+  Started its stochastic eval and 2 extra PPO seeds per algorithm on the round-1 models (both eval modes).
+  Next: read all round-1 numbers; report Gate 3 after round 1 both ways.
+- 2026-11-21 13:22 CST — faistos still unreachable (two ssh attempts timed out; down from here since 03:43, ~10 h).
+  No action.
+- 2026-11-21 12:06 CST — faistos still unreachable (ssh timed out; down from here since 03:43). No action.
+- 2026-11-21 11:33 CST — faistos still unreachable (ssh timed out; down from here since 03:43, ~8 h). No action.
+- 2026-11-21 08:30 CST — faistos still unreachable (ssh timed out; down since 03:43, ~5 h). No action.
+- 2026-11-21 07:29 CST — faistos still unreachable (ssh timed out; down since 03:43, ~4 h). No action.
+- 2026-11-21 06:28 CST — faistos still unreachable (ssh timed out; down since 03:43). No action.
+- 2026-11-21 05:59 CST — faistos still unreachable (since 03:43). No action.
+- 2026-11-21 05:08 CST — ssh attempt to faistos pending/timing out (unreachable since 03:43). No action.
+- 2026-11-21 04:02 CST — faistos still unreachable (ssh timeout, no ping; laptop internet fine). Since 03:43.
+  WTM round-1 chain should finish ~04:30 if the machine is up. No action; one attempt per wake-up.
+- 2026-11-21 03:43 CST — ssh to faistos timed out (first attempt). WTM round-1 retrain was at step ~100/1000 at
+  03:20; it runs detached. If ssh stays down: wait, do not diagnose (see BLOCKERS history: the Nov 21 reboot).
+- 2026-11-21 03:20 CST (laptop clock) — WTM round-1 retrain at step 100/1000, healthy (5.9 min per 100 steps;
+  DONE incl. finish_training + 05/06 near 04:30 CST). WM round 1 done (683 mean / 596 sampled). No action.
+- 2026-11-21 03:50 CST — Stochastic evals of all 3 PPO seeds: WTM 560 vs WM 457 (mean actions: 352 vs 566). WM data
+  round 1 DONE: 683 (mean actions). WTM round 1 retrain at step 100/1000 (~04:30 CST). Next: WTM round-1 result,
+  evaluate it both ways, then report Gate 3 both ways and decide on Phase 2.
+- 2026-11-21 03:30 CST — Stochastic (as-trained) evaluation reverses Gate 3: WTM 587 vs WM 381 (mean actions: 386 vs
+  563). Running the same for PPO seeds s1/s2 of both. Round 1 chains still running (WTM retrain ~until 04:25).
+- 2026-11-21 03:20 CST — User: start data round 1. Both round chains running (WM fast; WTM retrain ~1 h). Found that
+  action sampling flips the ranking in the collection data; launched stochastic evaluations of both round-0 agents.
+  Added --stochastic/--memory-file/--policy-file to 06. Next: read the stochastic evals; then the round-1 results.
+- 2026-11-21 03:45 CST — Waiting for the user's go on data round 1 (asked 03:30). Nothing running. Results
+  synced to the laptop. No action.
+- 2026-11-21 03:25 CST — Temperature sweep done: WTM with resampling ~350 at any tau vs WM 566. User restricts
+  fixes to the World Models paper's own changes. Wrote the iterative-training (data round) code. Next: user's go
+  for data round 1 (both algorithms), else stop and report.
+- 2026-11-21 03:00 CST — Noise check: WM 566 vs WTM 158 (3 runs each) -> real gap. Fresh-noise WTM dream (paper's
+  resampling trick): 386. User: apply the World Models paper's changes. Added dream temperature; launched a sweep
+  tau {0.5,1,1.5,2} x 2 seeds. Next: read the sweep, pick tau, decide if parity is reached.
+- 2026-11-21 02:20 CST — All 5 controller trainings DONE but the chains had deadlocked (pgrep -f matched their own
+  shell). Replaced by runs/logs/eval_chain.sh (PID 162868): 4 noise evals, then wait for the fresh-noise refit
+  (PID 160374) -> 05 -> 06. First number: wm policy_s1 = 434.1 +- 208.3 (main run was 563.3): PPO noise is large.
+- 2026-11-21 02:40 CST — User: WTM must match WM in the normal world (Gate 3) or it is not viable. Put Phase 2 on
+  hold. Drift diag: no drift difference; only noise handling differs. Launched PPO noise seeds (2 per algo) and a
+  fresh-noise WTM dream variant. First WTM Phase 2 look: repair cannot find SwapPedals from a parked car (design
+  issue). Next: read the noise seeds + variant; pick the next fix.
+- 2026-11-21 01:55 CST — Gate 3: WTM 273.9 +- 173.3 vs WM 563.3 +- 244.9 (100 real episodes each). WTM dream
+  reward sane. Next: code the fair error measure + return-noise handling, rerun both Phase 2 sides, figures.
+- 2026-11-21 01:50 CST — User accepted Gate 2. Started wtm 05 -> 06 chain (Gate 3). Next: read Gate 3; then apply
+  the two recommendations (fair error measure, return-noise handling) BEFORE the wtm Phase 2 runs, rerun WM Phase 2
+  with the same settings, then 08_figures (Gate 4).
+- 2026-11-21 01:41 CST — No change: Gate 2 waiting for the user, nothing running on faistos. No action taken.
+- 2026-11-21 00:32 CST — No change: Gate 2 waiting for the user, nothing running on faistos. No action taken.
+- 2026-11-21 00:15 CST — WTM training DONE (held-out state 0.676, probe 0.757), reward refit DONE (epsilon_0 0.548).
+  Gate 2 = WAITING FOR USER (probes 0.73 / 0.76 < 0.8). Nothing running. Next: user decision, then 05/06 wtm.
+- 2026-11-20 23:55 CST — WTM at step 3900/4000; held-out state flat at 0.67 since the resume. Queued the reward
+  refit to run right after DONE (refit_chain.sh). Next wake-up: read the final speed probe + epsilon_0 line and the
+  refit log; decide Gate 2 (user has not answered on the 0.8 line); then 05/06 for wtm (Gate 3).
+- 2026-11-20 23:32 CST — Resumed WTM at step 3400/4000, healthy (2.7 s/step). DONE expected ~00:10 CST.
+  Nothing else to run.
+- 2026-11-20 23:12 CST — Resumed WTM at step 3000/4000: held-out state 0.671 (0.663 at 2500; small bump after the
+  Adam reset, as expected), 2.7 s/step. DONE expected ~00:10 CST. Nothing else to run.
+- 2026-11-20 22:52 CST — Resumed WTM training running (3 min in, first progress line due at step 2600, ~5 min).
+  Nothing else to run. Next: check it at the next wake-up; DONE expected ~00:25 CST, then the reward refit.
+- 2026-11-20 22:50 CST — ssh back: faistos had a scheduled reboot at 00:04 UTC that killed the WTM training at step
+  2900. Added --resume-step to 04_train_memory.py and resumed from the step-2500 checkpoint (~80 min + 10 min).
+  Next wake-up: check it is running; at ~00:25 CST it should be DONE -> run the reward refit, then Gate 2 decision.
+- 2026-11-20 22:45 CST — ssh to faistos still times out (one attempt; several queued wake-ups handled as one).
+  Unreachable since 17:30 CST. WTM training should have finished near 19:05 CST but is unverified.
+  Waiting for the user. Next wake-up: one attempt again, nothing else.
+- 2026-11-20 17:50 CST — ssh to faistos still times out (one attempt, per BLOCKERS). Nothing checked or synced.
+  Waiting for the user. Next wake-up: one attempt again, nothing else.
+- 2026-11-20 17:30 CST — Could not reach faistos over ssh (port 22 timeout; ping works). Nothing checked or
+  synced this wake-up. WTM training was healthy at 17:10 (step 2000). Next: retry ssh once; see BLOCKERS.
+- 2026-11-20 17:10 CST — WTM at step ~2000/4000, healthy. Reward refit smoke test passed (dream reward -0.02/step).
+  Nothing else to run. Next: when WTM prints DONE (~19:05 CST), run the reward refit as written above.
+- 2026-11-20 17:00 CST — WTM at step 1600/4000, held-out state 0.70. Diagnosed the WTM dream reward on a checkpoint:
+  inflated (+0.73/step). Wrote the fix (reward network trained on sampled z + real change) and a
+  --refit-reward-only path so the 3.7 h training need not restart. Next: when WTM is DONE, run the reward refit.
+- 2026-11-20 16:35 CST — WTM training at step 1300/4000, healthy (held-out state 0.81 -> 0.73). Smoke-tested the wtm
+  side of 05/06/07 on a mid-training checkpoint: code runs end to end. Found that the WM and WTM held-out state
+  errors are not comparable as defined, and a possibly inflated WTM dream reward. Next: wait for WTM (19:05 CST).
+- 2026-11-20 16:20 CST — WM Phase 2 runs DONE for SwapPedals and WeakGas (numbers in PROGRESS). Wrote
+  08_figures.py and drew WM-only test figures. Finding: PPO fine-tune noise alone moves the return by +-200.
+  WTM training at step ~1000/4000 (ends ~19:05 CST). Next: nothing to run until the WTM finishes; then Gate 2,
+  wtm controller + Gate 3, wtm Phase 2, figures (Gate 4).
+- 2026-11-20 16:15 CST — Wrote adapt.py (WM fine-tune), the in-episode world switch, 07_adapt.py, held-out sets for
+  both changes (20 tests pass). WM SwapPedals test ran end to end: pre-change policy gets -93; fine-tuning on 1
+  transition destroyed the MDN-RNN, so fine-tuning now needs >= 5 transitions. Started the 2 WM Phase 2 runs.
+  WTM training at step 900/4000. Next: write 08_figures.py; when WTM is DONE decide Gate 2 and run the wtm side.
+- 2026-11-20 15:50 CST — WM retrain DONE (probe 0.731 again). WM PPO in dream + 100 real episodes: 563.3 +- 244.9,
+  dream rewards now sane. Wrote repair.py (port of neotm.py PART 6, plus pair swaps) and test_wtm_repair (20 tests
+  pass). WTM training at step ~500/4000. Next: write adapt.py, the env change helper, 07_adapt.py, 08_figures.py.
+- 2026-11-20 15:25 CST — Wrote DreamEnv, PPO, real_env (both folders), policy.py, scripts 05 and 06 (17 tests pass).
+  A WM PPO test run exposed a broken reward model in the dream (+2.2/step). Fixed reward-head training (sampled z)
+  and off-field rewards (-0.1); archived old runs; restarted WTM (~3.7 h) and WM (~10 min) memory training.
+  Next: check WM retrain, re-run WM PPO test + real evaluation, then write repair.py, adapt.py, 07, 08.
+- 2026-11-20 15:15 CST — VAE DONE (held-out 21.64), encode DONE, MDN-RNN DONE (held-out 0.948, speed probe 0.731).
+  Removed algorithms/common: each algorithm folder now has its own copies (user decision). Wrote wtm.py (ported
+  from neotm.py), 2 WTM tests (17 tests pass), 03/04 scripts, normal-world data. WTM training started (~3.7 h).
+  Next: write DreamEnv, PPO, repair.py, policy, adapt, scripts 05-08 while the WTM trains; then decide Gate 2.
+- 2026-11-20 14:55 CST — User accepted Gate 1 (772.8) as PASS. Saved the paper's method to
+  references/paper_method_notes.md; user added .claude/neotm.py. Wrote scripts/02_train_vae.py and started it on a
+  faistos GPU (1.1 min/epoch). Next: check VAE DONE + look at vae_reconstructions.png, write 03_encode + data
+  batches + 04_train_memory (wm), then read neotm.py and write wtm.py.
+- 2026-11-20 14:50 CST — Collection DONE (1000 episodes, 707 MB). GPU PyTorch fixed. Wrote tests/test_port.py;
+  12 tests pass. Gate 1 = 772.8 +- 72.2 (< 800): WAITING FOR USER. Diagnostic says the agent is slower in v3
+  (87% of tiles in 1000 steps), most likely a rendering difference. Results copied to runs/ on the laptop.
+  Next: wait for the user's decision on Gate 1; meanwhile only write code (02_train_vae, 03_encode, data batches).
+- 2026-11-20 14:28 CST — Moved all running from obsidian to faistos on the user's request (80 cores, GPUs allowed).
+  Deleted the obsidian copy. Built the venv on faistos, 8 tests pass. Started 01_collect seed 0 there (80 workers).
+  Next: confirm collection DONE, reinstall torch cu126, write tests/test_port.py, run Gate 1, sync results back.
+- 2026-11-20 14:20 CST — Setup. Wrote envs, WM modules, collect script, 2 test files. Moved all running to obsidian
+  (venv built, 8 tests pass there). Started 01_collect seed 0 on obsidian (170/1000 after 2 min).
+  Next: check collection is DONE, write tests/test_port.py, run Gate 1 on obsidian, write README + DEVIATIONS.

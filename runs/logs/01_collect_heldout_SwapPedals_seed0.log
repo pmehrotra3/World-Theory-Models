@@ -1,0 +1,4 @@
+[2026-11-20 22:08:02] collecting 20 episodes in CarRacingWM-SwapPedals-v0 with 80 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/pilot/shared/0/episodes_heldout_SwapPedals
+[2026-11-20 22:08:12] collected 10/20 episodes, 10000 new frames, last return -79.8, 0.2 min
+[2026-11-20 22:08:12] collected 20/20 episodes, 20000 new frames, last return -80.3, 0.2 min
+[2026-11-20 22:08:13] DONE

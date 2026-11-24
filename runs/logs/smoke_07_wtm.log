@@ -1,0 +1,13 @@
+[2026-11-20 22:33:57] the world changed to SwapPedals after 60 warm-up steps
+[2026-11-20 22:34:08] evaluated 4/4 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-20 22:34:08] ROUND n=0 wtm SwapPedals: held-out state error 0.05156, reward error 0.07632, real return -92.9 +- 0.7, edits [], 11.4 s
+[2026-11-20 22:34:10] ppo iteration 1/1 imagined steps 20480 mean dream reward/step 4.0478 value loss 1076.3173 entropy 4.23 kl 0.0029
+[2026-11-20 22:34:22] evaluated 4/4 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-20 22:34:22] ROUND n=1 wtm SwapPedals: held-out state error 0.05156, reward error 0.07632, real return -92.9 +- 0.7, edits [], 13.1 s
+[2026-11-20 22:34:44] ppo iteration 1/1 imagined steps 20480 mean dream reward/step 0.8681 value loss 138.2496 entropy 4.226 kl 0.00265
+[2026-11-20 22:34:56] evaluated 4/4 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-20 22:34:56] ROUND n=5 wtm SwapPedals: held-out state error 0.09286, reward error 0.03796, real return -92.9 +- 0.7, edits [settings:dim-1->rulebackground;fine_tune:dim-1->rulelr 0.001], 34.5 s
+[2026-11-20 22:36:25] ppo iteration 1/1 imagined steps 20480 mean dream reward/step 0.7698 value loss 96.339 entropy 4.227 kl 0.00227
+[2026-11-20 22:36:36] evaluated 4/4 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-20 22:36:36] ROUND n=20 wtm SwapPedals: held-out state error 0.09726, reward error 0.03606, real return -92.9 +- 0.7, edits [settings:dim-1->rulebackground;settings:dim0->rule0;fine_tune:dim-1->rulelr 0.001], 100.1 s
+[2026-11-20 22:36:36] DONE

@@ -1,0 +1,100 @@
+[2026-11-21 07:57:01] the world changed to WeakGas after 60 warm-up steps
+[2026-11-21 07:57:27] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 249.8
+[2026-11-21 07:57:28] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 403.1
+[2026-11-21 07:57:28] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 437.2
+[2026-11-21 07:57:28] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 492.3
+[2026-11-21 07:57:35] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 479.0
+[2026-11-21 07:57:35] ROUND n=0 wtm WeakGas: held-out 1-step error 12260.2041, rollout error 12259.6826, native error 0.15646, reward error 0.2014, real return 479.0 +- 233.8, edits [], 33.9 s
+[2026-11-21 07:57:36] ppo iteration 1/24 imagined steps 20480 mean dream reward/step -1.0995 value loss 369.3516 entropy 3.413 kl 0.00817
+[2026-11-21 07:57:37] ppo iteration 2/24 imagined steps 40960 mean dream reward/step -0.9865 value loss 301.5215 entropy 3.411 kl 0.01206
+[2026-11-21 07:57:37] ppo iteration 3/24 imagined steps 61440 mean dream reward/step -0.7571 value loss 252.7712 entropy 3.415 kl 0.00324
+[2026-11-21 07:57:37] ppo iteration 4/24 imagined steps 81920 mean dream reward/step -0.691 value loss 188.7717 entropy 3.418 kl 0.01989
+[2026-11-21 07:57:37] ppo iteration 5/24 imagined steps 102400 mean dream reward/step -0.4786 value loss 116.1106 entropy 3.42 kl 0.05121
+[2026-11-21 07:57:37] ppo iteration 6/24 imagined steps 122880 mean dream reward/step -0.0883 value loss 79.6994 entropy 3.422 kl 0.00778
+[2026-11-21 07:57:37] ppo iteration 7/24 imagined steps 143360 mean dream reward/step 0.096 value loss 67.1102 entropy 3.418 kl 0.01328
+[2026-11-21 07:57:38] ppo iteration 8/24 imagined steps 163840 mean dream reward/step 0.3234 value loss 64.2573 entropy 3.413 kl 0.00817
+[2026-11-21 07:57:38] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.505 value loss 63.1969 entropy 3.405 kl 0.01196
+[2026-11-21 07:57:38] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.6976 value loss 66.3511 entropy 3.401 kl 0.0095
+[2026-11-21 07:57:38] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.8015 value loss 63.7155 entropy 3.397 kl 0.0062
+[2026-11-21 07:57:38] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.8908 value loss 69.727 entropy 3.392 kl 0.00922
+[2026-11-21 07:57:38] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.9952 value loss 77.9351 entropy 3.387 kl 0.0071
+[2026-11-21 07:57:39] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 1.0216 value loss 80.2533 entropy 3.378 kl 0.00665
+[2026-11-21 07:57:39] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 1.0695 value loss 86.9574 entropy 3.367 kl 0.01022
+[2026-11-21 07:57:39] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 1.0759 value loss 88.674 entropy 3.347 kl 0.0118
+[2026-11-21 07:57:39] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 1.1199 value loss 96.8857 entropy 3.321 kl 0.00551
+[2026-11-21 07:57:40] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 1.1127 value loss 99.6798 entropy 3.289 kl 0.00326
+[2026-11-21 07:57:40] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 1.1546 value loss 95.4775 entropy 3.263 kl 0.00515
+[2026-11-21 07:57:40] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 1.1701 value loss 94.758 entropy 3.239 kl 0.00534
+[2026-11-21 07:57:40] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 1.1506 value loss 89.6504 entropy 3.207 kl 0.00766
+[2026-11-21 07:57:40] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 1.1803 value loss 89.5248 entropy 3.187 kl 0.00207
+[2026-11-21 07:57:40] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 1.2121 value loss 86.2496 entropy 3.169 kl 0.00529
+[2026-11-21 07:57:40] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 1.1935 value loss 73.5692 entropy 3.163 kl 0.00752
+[2026-11-21 07:58:07] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far -79.6
+[2026-11-21 07:58:07] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far -49.7
+[2026-11-21 07:58:07] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far -30.2
+[2026-11-21 07:58:07] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far -30.4
+[2026-11-21 07:58:14] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far -31.7
+[2026-11-21 07:58:14] ROUND n=1 wtm WeakGas: held-out 1-step error 12780.9668, rollout error 19373.9102, native error 553.56537, reward error 0.25229, real return -31.7 +- 65.7, edits [relink:dim0->rule1;relink:dim1->rule0], 39.1 s
+[2026-11-21 07:58:40] ppo iteration 1/24 imagined steps 20480 mean dream reward/step 0.3899 value loss 20.9712 entropy 3.414 kl 0.00521
+[2026-11-21 07:58:40] ppo iteration 2/24 imagined steps 40960 mean dream reward/step 0.4279 value loss 17.3317 entropy 3.414 kl 0.00639
+[2026-11-21 07:58:40] ppo iteration 3/24 imagined steps 61440 mean dream reward/step 0.45 value loss 11.3171 entropy 3.41 kl 0.00678
+[2026-11-21 07:58:40] ppo iteration 4/24 imagined steps 81920 mean dream reward/step 0.4693 value loss 10.7207 entropy 3.403 kl 0.00656
+[2026-11-21 07:58:40] ppo iteration 5/24 imagined steps 102400 mean dream reward/step 0.5136 value loss 9.1552 entropy 3.396 kl 0.00413
+[2026-11-21 07:58:40] ppo iteration 6/24 imagined steps 122880 mean dream reward/step 0.541 value loss 6.6111 entropy 3.387 kl 0.00999
+[2026-11-21 07:58:41] ppo iteration 7/24 imagined steps 143360 mean dream reward/step 0.528 value loss 6.297 entropy 3.379 kl 0.00661
+[2026-11-21 07:58:41] ppo iteration 8/24 imagined steps 163840 mean dream reward/step 0.5582 value loss 5.8888 entropy 3.374 kl 0.0121
+[2026-11-21 07:58:41] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.5618 value loss 5.8078 entropy 3.364 kl 0.00723
+[2026-11-21 07:58:41] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.5962 value loss 5.2798 entropy 3.358 kl 0.00722
+[2026-11-21 07:58:41] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.6282 value loss 6.0526 entropy 3.353 kl 0.00644
+[2026-11-21 07:58:41] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.6181 value loss 4.3754 entropy 3.349 kl 0.00962
+[2026-11-21 07:58:41] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.6394 value loss 4.6093 entropy 3.338 kl 0.00892
+[2026-11-21 07:58:41] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.6283 value loss 4.3018 entropy 3.326 kl 0.00729
+[2026-11-21 07:58:41] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.6377 value loss 4.8235 entropy 3.318 kl 0.00592
+[2026-11-21 07:58:42] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.6769 value loss 5.2917 entropy 3.308 kl 0.0055
+[2026-11-21 07:58:42] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.6583 value loss 4.555 entropy 3.296 kl 0.01152
+[2026-11-21 07:58:42] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.6811 value loss 5.2048 entropy 3.288 kl 0.00666
+[2026-11-21 07:58:42] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.6905 value loss 4.572 entropy 3.28 kl 0.00393
+[2026-11-21 07:58:42] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.7007 value loss 4.9847 entropy 3.272 kl 0.00595
+[2026-11-21 07:58:42] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.6668 value loss 5.1225 entropy 3.261 kl 0.00511
+[2026-11-21 07:58:42] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.6672 value loss 5.0593 entropy 3.251 kl 0.00571
+[2026-11-21 07:58:42] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.6691 value loss 4.7362 entropy 3.242 kl 0.00559
+[2026-11-21 07:58:42] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.7008 value loss 4.7584 entropy 3.229 kl 0.00782
+[2026-11-21 07:59:05] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 401.9
+[2026-11-21 07:59:05] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 456.3
+[2026-11-21 07:59:06] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 460.3
+[2026-11-21 07:59:06] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 467.0
+[2026-11-21 07:59:19] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 470.3
+[2026-11-21 07:59:19] ROUND n=5 wtm WeakGas: held-out 1-step error 12260.4961, rollout error 12262.3369, native error 12.47172, reward error 0.21002, real return 470.3 +- 184.2, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim0->rule0;fine_tune:dim-1->rulelr 0.0001], 64.7 s
+[2026-11-21 08:00:15] ppo iteration 1/24 imagined steps 20480 mean dream reward/step 0.6596 value loss 8.3066 entropy 3.409 kl 0.00577
+[2026-11-21 08:00:15] ppo iteration 2/24 imagined steps 40960 mean dream reward/step 0.6695 value loss 7.5563 entropy 3.403 kl 0.00476
+[2026-11-21 08:00:15] ppo iteration 3/24 imagined steps 61440 mean dream reward/step 0.6611 value loss 8.146 entropy 3.396 kl 0.00589
+[2026-11-21 08:00:16] ppo iteration 4/24 imagined steps 81920 mean dream reward/step 0.6865 value loss 9.4101 entropy 3.387 kl 0.00633
+[2026-11-21 08:00:16] ppo iteration 5/24 imagined steps 102400 mean dream reward/step 0.6853 value loss 8.9313 entropy 3.377 kl 0.00777
+[2026-11-21 08:00:16] ppo iteration 6/24 imagined steps 122880 mean dream reward/step 0.688 value loss 9.2043 entropy 3.363 kl 0.00312
+[2026-11-21 08:00:16] ppo iteration 7/24 imagined steps 143360 mean dream reward/step 0.6975 value loss 8.4895 entropy 3.352 kl 0.00389
+[2026-11-21 08:00:16] ppo iteration 8/24 imagined steps 163840 mean dream reward/step 0.7102 value loss 8.3341 entropy 3.344 kl 0.00577
+[2026-11-21 08:00:16] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.7061 value loss 9.4831 entropy 3.335 kl 0.00344
+[2026-11-21 08:00:16] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.6921 value loss 8.8158 entropy 3.32 kl 0.00622
+[2026-11-21 08:00:17] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.6999 value loss 7.4866 entropy 3.311 kl 0.00382
+[2026-11-21 08:00:17] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.7047 value loss 7.7925 entropy 3.307 kl 0.00559
+[2026-11-21 08:00:17] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.7155 value loss 8.3744 entropy 3.298 kl 0.00509
+[2026-11-21 08:00:17] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.735 value loss 9.497 entropy 3.289 kl 0.00708
+[2026-11-21 08:00:17] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.7265 value loss 9.0496 entropy 3.281 kl 0.00368
+[2026-11-21 08:00:17] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.7323 value loss 8.1325 entropy 3.274 kl 0.00866
+[2026-11-21 08:00:17] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.7466 value loss 8.8098 entropy 3.269 kl 0.00714
+[2026-11-21 08:00:18] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.728 value loss 7.6788 entropy 3.265 kl 0.00443
+[2026-11-21 08:00:18] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.7723 value loss 9.3714 entropy 3.26 kl 0.00379
+[2026-11-21 08:00:18] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.7634 value loss 8.6952 entropy 3.253 kl 0.00477
+[2026-11-21 08:00:18] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.7637 value loss 9.9096 entropy 3.249 kl 0.01031
+[2026-11-21 08:00:18] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.7677 value loss 9.1594 entropy 3.245 kl 0.00752
+[2026-11-21 08:00:18] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.7925 value loss 10.4373 entropy 3.24 kl 0.00451
+[2026-11-21 08:00:19] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.7721 value loss 8.9184 entropy 3.232 kl 0.00422
+[2026-11-21 08:00:45] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 455.2
+[2026-11-21 08:00:45] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 480.2
+[2026-11-21 08:00:45] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 487.8
+[2026-11-21 08:00:45] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 495.7
+[2026-11-21 08:00:53] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 495.8
+[2026-11-21 08:00:53] ROUND n=20 wtm WeakGas: held-out 1-step error 12260.2949, rollout error 12261.9033, native error 0.16821, reward error 0.19664, real return 495.8 +- 214.2, edits [new_rule:dim1->rule3], 93.5 s
+[2026-11-21 08:03:35] ROUND n=50 wtm WeakGas: held-out 1-step error 12260.2041, rollout error 12259.6826, native error 0.15646, reward error 0.2014, real return 479.0 +- 233.8, edits [], 161.8 s
+[2026-11-21 08:09:18] ROUND n=100 wtm WeakGas: held-out 1-step error 12260.2041, rollout error 12259.6826, native error 0.15646, reward error 0.2014, real return 479.0 +- 233.8, edits [], 342.9 s
+[2026-11-21 08:09:18] DONE

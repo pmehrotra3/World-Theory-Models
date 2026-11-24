@@ -1,0 +1,11 @@
+[2026-11-23 19:30:04] device cuda:2
+[2026-11-23 19:30:04] loaded World Models (MDN-RNN) from /home/pmehrotra3/world_theory_models/runs/pilot/wm_cmaes/0/memory.pt
+[2026-11-23 19:30:05] loaded WTM [z a] + aux head from /home/pmehrotra3/world_theory_models/runs/pilot/wtm_aux/0/memory.pt
+[2026-11-23 19:30:05] world SwapPedals, episode 0 of 20
+[2026-11-23 19:30:07] start 60 World Models (MDN-RNN): error per step 3.28 3.23 3.27 3.32 3.36 3.42 3.48 3.55 3.64 3.71
+[2026-11-23 19:30:07] start 60 WTM [z a] + aux head: error per step 0.01 0.03 0.06 0.10 0.16 0.24 0.32 0.43 0.55 0.68
+[2026-11-23 19:30:07] start 130 World Models (MDN-RNN): error per step 3.35 3.31 3.32 3.33 3.34 3.35 3.37 3.38 3.41 3.43
+[2026-11-23 19:30:07] start 130 WTM [z a] + aux head: error per step 0.00 0.01 0.02 0.04 0.07 0.09 0.13 0.16 0.21 0.25
+[2026-11-23 19:30:08] wrote /home/pmehrotra3/world_theory_models/runs/pilot/figures/examples_SwapPedals.png
+[2026-11-23 19:30:08] wrote /home/pmehrotra3/world_theory_models/runs/pilot/figures/examples_SwapPedals.csv
+[2026-11-23 19:30:08] DONE

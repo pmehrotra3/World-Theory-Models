@@ -1,0 +1,4 @@
+[2026-11-20 22:33:42] evaluating wtm on 10 episodes of CarRacingWM-v0
+[2026-11-20 22:33:52] evaluated 10/10 episodes in CarRacingWM-v0, mean return so far 3.7
+[2026-11-20 22:33:52] EVAL RESULT wtm in CarRacingWM-v0: mean return 3.7 +- 42.2 over 10 episodes
+[2026-11-20 22:33:52] DONE

@@ -1,0 +1,30 @@
+[2026-11-21 19:31:24] collecting dream start states from series_normal.npz on cuda:0
+[2026-11-21 19:31:38] start pool: 3020 states
+[2026-11-21 19:31:38] wtm dream noise mode: vae, temperature 1.0
+[2026-11-21 19:31:40] ppo iteration 4/97 imagined steps 81920 mean dream reward/step 0.034 value loss 1.3339 entropy 4.212 kl 0.00311
+[2026-11-21 19:31:41] ppo iteration 8/97 imagined steps 163840 mean dream reward/step 0.055 value loss 1.4498 entropy 4.177 kl 0.00246
+[2026-11-21 19:31:42] ppo iteration 12/97 imagined steps 245760 mean dream reward/step 0.0737 value loss 1.6611 entropy 4.145 kl 0.00309
+[2026-11-21 19:31:42] ppo iteration 16/97 imagined steps 327680 mean dream reward/step 0.072 value loss 1.6759 entropy 4.107 kl 0.00486
+[2026-11-21 19:31:43] ppo iteration 20/97 imagined steps 409600 mean dream reward/step 0.0861 value loss 1.9667 entropy 4.075 kl 0.00308
+[2026-11-21 19:31:44] ppo iteration 24/97 imagined steps 491520 mean dream reward/step 0.0954 value loss 1.9993 entropy 4.034 kl 0.00342
+[2026-11-21 19:31:44] ppo iteration 28/97 imagined steps 573440 mean dream reward/step 0.0907 value loss 1.906 entropy 3.993 kl 0.00432
+[2026-11-21 19:31:45] ppo iteration 32/97 imagined steps 655360 mean dream reward/step 0.105 value loss 2.2676 entropy 3.964 kl 0.00426
+[2026-11-21 19:31:46] ppo iteration 36/97 imagined steps 737280 mean dream reward/step 0.0977 value loss 1.8953 entropy 3.937 kl 0.00368
+[2026-11-21 19:31:46] ppo iteration 40/97 imagined steps 819200 mean dream reward/step 0.0959 value loss 2.1587 entropy 3.916 kl 0.00356
+[2026-11-21 19:31:47] ppo iteration 44/97 imagined steps 901120 mean dream reward/step 0.1198 value loss 2.132 entropy 3.898 kl 0.00357
+[2026-11-21 19:31:48] ppo iteration 48/97 imagined steps 983040 mean dream reward/step 0.1093 value loss 2.3423 entropy 3.883 kl 0.00391
+[2026-11-21 19:31:49] ppo iteration 52/97 imagined steps 1064960 mean dream reward/step 0.1169 value loss 1.9403 entropy 3.854 kl 0.00465
+[2026-11-21 19:31:49] ppo iteration 56/97 imagined steps 1146880 mean dream reward/step 0.1151 value loss 2.0713 entropy 3.809 kl 0.00473
+[2026-11-21 19:31:50] ppo iteration 60/97 imagined steps 1228800 mean dream reward/step 0.1115 value loss 1.7931 entropy 3.785 kl 0.00421
+[2026-11-21 19:31:51] ppo iteration 64/97 imagined steps 1310720 mean dream reward/step 0.1153 value loss 1.8736 entropy 3.756 kl 0.00497
+[2026-11-21 19:31:51] ppo iteration 68/97 imagined steps 1392640 mean dream reward/step 0.1159 value loss 2.082 entropy 3.727 kl 0.00419
+[2026-11-21 19:31:52] ppo iteration 72/97 imagined steps 1474560 mean dream reward/step 0.1069 value loss 1.5969 entropy 3.697 kl 0.0053
+[2026-11-21 19:31:53] ppo iteration 76/97 imagined steps 1556480 mean dream reward/step 0.0909 value loss 1.4961 entropy 3.682 kl 0.00746
+[2026-11-21 19:31:53] ppo iteration 80/97 imagined steps 1638400 mean dream reward/step 0.1203 value loss 1.7911 entropy 3.655 kl 0.0044
+[2026-11-21 19:31:54] ppo iteration 84/97 imagined steps 1720320 mean dream reward/step 0.1138 value loss 1.6286 entropy 3.628 kl 0.00521
+[2026-11-21 19:31:55] ppo iteration 88/97 imagined steps 1802240 mean dream reward/step 0.1225 value loss 1.7546 entropy 3.607 kl 0.00589
+[2026-11-21 19:31:56] ppo iteration 92/97 imagined steps 1884160 mean dream reward/step 0.1091 value loss 1.7372 entropy 3.579 kl 0.00518
+[2026-11-21 19:31:56] ppo iteration 96/97 imagined steps 1966080 mean dream reward/step 0.1164 value loss 1.3537 entropy 3.557 kl 0.00657
+[2026-11-21 19:31:56] ppo iteration 97/97 imagined steps 1986560 mean dream reward/step 0.1314 value loss 1.511 entropy 3.549 kl 0.00568
+[2026-11-21 19:31:56] saved /home/pmehrotra3/world_theory_models/runs/pilot/wtm_fresh_noise/0/policy_s1.pt
+[2026-11-21 19:31:56] DONE

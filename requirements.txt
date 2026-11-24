@@ -1,0 +1,16 @@
+# PyTorch (CPU build is enough): neural networks and optimizers.
+torch
+# Gymnasium with Box2D: the CarRacing-v3 environment.
+gymnasium[box2d]
+# Arrays of numbers.
+numpy
+# CMA-ES optimizer (the official World Models code uses this package).
+cma
+# Reading the YAML config files.
+pyyaml
+# Reading the CSV logs for the figures.
+pandas
+# Drawing the figures.
+matplotlib
+# Resizing frames to 64x64.
+pillow

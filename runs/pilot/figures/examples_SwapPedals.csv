@@ -1,0 +1,121 @@
+world,start,model,step,error
+SwapPedals,60,World Models (MDN-RNN),1,3.2768
+SwapPedals,60,World Models (MDN-RNN),2,3.2319
+SwapPedals,60,World Models (MDN-RNN),3,3.2717
+SwapPedals,60,World Models (MDN-RNN),4,3.3164
+SwapPedals,60,World Models (MDN-RNN),5,3.3639
+SwapPedals,60,World Models (MDN-RNN),6,3.4182
+SwapPedals,60,World Models (MDN-RNN),7,3.4846
+SwapPedals,60,World Models (MDN-RNN),8,3.5502
+SwapPedals,60,World Models (MDN-RNN),9,3.6363
+SwapPedals,60,World Models (MDN-RNN),10,3.7140
+SwapPedals,60,World Models (MDN-RNN),11,3.8065
+SwapPedals,60,World Models (MDN-RNN),12,3.9040
+SwapPedals,60,World Models (MDN-RNN),13,4.0227
+SwapPedals,60,World Models (MDN-RNN),14,4.1402
+SwapPedals,60,World Models (MDN-RNN),15,4.2777
+SwapPedals,60,World Models (MDN-RNN),16,4.4237
+SwapPedals,60,World Models (MDN-RNN),17,4.5763
+SwapPedals,60,World Models (MDN-RNN),18,4.7422
+SwapPedals,60,World Models (MDN-RNN),19,4.9227
+SwapPedals,60,World Models (MDN-RNN),20,5.1230
+SwapPedals,60,World Models (MDN-RNN),21,5.3252
+SwapPedals,60,World Models (MDN-RNN),22,5.5520
+SwapPedals,60,World Models (MDN-RNN),23,5.7821
+SwapPedals,60,World Models (MDN-RNN),24,6.0252
+SwapPedals,60,World Models (MDN-RNN),25,6.2859
+SwapPedals,60,World Models (MDN-RNN),26,6.5570
+SwapPedals,60,World Models (MDN-RNN),27,6.8456
+SwapPedals,60,World Models (MDN-RNN),28,7.1503
+SwapPedals,60,World Models (MDN-RNN),29,7.4660
+SwapPedals,60,World Models (MDN-RNN),30,7.7973
+SwapPedals,60,WTM [z a] + aux head,1,0.0064
+SwapPedals,60,WTM [z a] + aux head,2,0.0255
+SwapPedals,60,WTM [z a] + aux head,3,0.0582
+SwapPedals,60,WTM [z a] + aux head,4,0.1043
+SwapPedals,60,WTM [z a] + aux head,5,0.1635
+SwapPedals,60,WTM [z a] + aux head,6,0.2367
+SwapPedals,60,WTM [z a] + aux head,7,0.3246
+SwapPedals,60,WTM [z a] + aux head,8,0.4269
+SwapPedals,60,WTM [z a] + aux head,9,0.5454
+SwapPedals,60,WTM [z a] + aux head,10,0.6776
+SwapPedals,60,WTM [z a] + aux head,11,0.8274
+SwapPedals,60,WTM [z a] + aux head,12,0.9950
+SwapPedals,60,WTM [z a] + aux head,13,1.1822
+SwapPedals,60,WTM [z a] + aux head,14,1.3843
+SwapPedals,60,WTM [z a] + aux head,15,1.6055
+SwapPedals,60,WTM [z a] + aux head,16,1.8433
+SwapPedals,60,WTM [z a] + aux head,17,2.0978
+SwapPedals,60,WTM [z a] + aux head,18,2.3718
+SwapPedals,60,WTM [z a] + aux head,19,2.6667
+SwapPedals,60,WTM [z a] + aux head,20,2.9823
+SwapPedals,60,WTM [z a] + aux head,21,3.3127
+SwapPedals,60,WTM [z a] + aux head,22,3.6649
+SwapPedals,60,WTM [z a] + aux head,23,4.0334
+SwapPedals,60,WTM [z a] + aux head,24,4.4206
+SwapPedals,60,WTM [z a] + aux head,25,4.8308
+SwapPedals,60,WTM [z a] + aux head,26,5.2617
+SwapPedals,60,WTM [z a] + aux head,27,5.7128
+SwapPedals,60,WTM [z a] + aux head,28,6.1835
+SwapPedals,60,WTM [z a] + aux head,29,6.6719
+SwapPedals,60,WTM [z a] + aux head,30,7.1795
+SwapPedals,130,World Models (MDN-RNN),1,3.3458
+SwapPedals,130,World Models (MDN-RNN),2,3.3097
+SwapPedals,130,World Models (MDN-RNN),3,3.3159
+SwapPedals,130,World Models (MDN-RNN),4,3.3267
+SwapPedals,130,World Models (MDN-RNN),5,3.3354
+SwapPedals,130,World Models (MDN-RNN),6,3.3478
+SwapPedals,130,World Models (MDN-RNN),7,3.3671
+SwapPedals,130,World Models (MDN-RNN),8,3.3842
+SwapPedals,130,World Models (MDN-RNN),9,3.4056
+SwapPedals,130,World Models (MDN-RNN),10,3.4315
+SwapPedals,130,World Models (MDN-RNN),11,3.4574
+SwapPedals,130,World Models (MDN-RNN),12,3.4836
+SwapPedals,130,World Models (MDN-RNN),13,3.5140
+SwapPedals,130,World Models (MDN-RNN),14,3.5462
+SwapPedals,130,World Models (MDN-RNN),15,3.5800
+SwapPedals,130,World Models (MDN-RNN),16,3.6167
+SwapPedals,130,World Models (MDN-RNN),17,3.6615
+SwapPedals,130,World Models (MDN-RNN),18,3.7000
+SwapPedals,130,World Models (MDN-RNN),19,3.7458
+SwapPedals,130,World Models (MDN-RNN),20,3.7914
+SwapPedals,130,World Models (MDN-RNN),21,3.8470
+SwapPedals,130,World Models (MDN-RNN),22,3.8955
+SwapPedals,130,World Models (MDN-RNN),23,3.9517
+SwapPedals,130,World Models (MDN-RNN),24,4.0135
+SwapPedals,130,World Models (MDN-RNN),25,4.0757
+SwapPedals,130,World Models (MDN-RNN),26,4.1402
+SwapPedals,130,World Models (MDN-RNN),27,4.2047
+SwapPedals,130,World Models (MDN-RNN),28,4.2778
+SwapPedals,130,World Models (MDN-RNN),29,4.3529
+SwapPedals,130,World Models (MDN-RNN),30,4.4304
+SwapPedals,130,WTM [z a] + aux head,1,0.0027
+SwapPedals,130,WTM [z a] + aux head,2,0.0108
+SwapPedals,130,WTM [z a] + aux head,3,0.0240
+SwapPedals,130,WTM [z a] + aux head,4,0.0424
+SwapPedals,130,WTM [z a] + aux head,5,0.0658
+SwapPedals,130,WTM [z a] + aux head,6,0.0940
+SwapPedals,130,WTM [z a] + aux head,7,0.1272
+SwapPedals,130,WTM [z a] + aux head,8,0.1648
+SwapPedals,130,WTM [z a] + aux head,9,0.2070
+SwapPedals,130,WTM [z a] + aux head,10,0.2537
+SwapPedals,130,WTM [z a] + aux head,11,0.3045
+SwapPedals,130,WTM [z a] + aux head,12,0.3595
+SwapPedals,130,WTM [z a] + aux head,13,0.4189
+SwapPedals,130,WTM [z a] + aux head,14,0.4825
+SwapPedals,130,WTM [z a] + aux head,15,0.5502
+SwapPedals,130,WTM [z a] + aux head,16,0.6220
+SwapPedals,130,WTM [z a] + aux head,17,0.6979
+SwapPedals,130,WTM [z a] + aux head,18,0.7772
+SwapPedals,130,WTM [z a] + aux head,19,0.8607
+SwapPedals,130,WTM [z a] + aux head,20,0.9478
+SwapPedals,130,WTM [z a] + aux head,21,1.0389
+SwapPedals,130,WTM [z a] + aux head,22,1.1330
+SwapPedals,130,WTM [z a] + aux head,23,1.2309
+SwapPedals,130,WTM [z a] + aux head,24,1.3324
+SwapPedals,130,WTM [z a] + aux head,25,1.4369
+SwapPedals,130,WTM [z a] + aux head,26,1.5445
+SwapPedals,130,WTM [z a] + aux head,27,1.6553
+SwapPedals,130,WTM [z a] + aux head,28,1.7698
+SwapPedals,130,WTM [z a] + aux head,29,1.8874
+SwapPedals,130,WTM [z a] + aux head,30,2.0077

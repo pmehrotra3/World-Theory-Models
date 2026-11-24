@@ -1,0 +1,81 @@
+seed: 0
+algo: wtm
+method: ppo
+experiment:
+  experiment_name: pilot
+  seeds:
+  - 0
+  compute:
+    max_total_cores: 80
+    num_workers: 80
+    train_threads: 16
+    device: cuda
+  collect:
+    env_id: CarRacingWM-Random-v0
+    num_episodes: 1000
+    heldout_fraction: 0.05
+  normal_world:
+    env_id: CarRacingWM-v0
+    num_episodes: 100
+    seed_offset: 500000
+    heldout_fraction: 0.2
+  memory:
+    wm_use_reward_head: true
+    log_every_steps: 100
+    eval_every_steps: 500
+    wtm_dream_noise: vae
+    wtm_reward_mode: fresh
+    wtm_dream_temperature: 1.0
+    probe_train_episodes: 200
+  phase1:
+    eval_env_id: CarRacingWM-v0
+    eval_episodes: 100
+    num_data_rounds: 0
+    episodes_per_data_round: 20
+  ppo:
+    num_dream_envs: 1024
+    horizon: 20
+    phase1_total_steps: 2000000
+    phase2_total_steps: 500000
+    learning_rate: 0.0003
+    gamma: 0.99
+    gae_lambda: 0.95
+    clip_coefficient: 0.2
+    update_epochs: 4
+    num_minibatches: 8
+    entropy_coefficient: 0.0
+    value_coefficient: 0.5
+    max_grad_norm: 0.5
+    hidden_size: 64
+    start_series: series_normal.npz
+    num_start_cuts: 40
+    episodes_per_cut: 100
+  phase2:
+    changes:
+    - SwapPedals
+    - WeakGas
+    warmup_steps: 60
+    episode_seed: 700000
+    rounds:
+    - 0
+    - 1
+    - 5
+    - 20
+    - 50
+    - 100
+    heldout_episodes: 20
+    heldout_seed_start: 900000
+    eval_episodes: 50
+    eval_workers: 40
+    skip_ppo_if_model_unchanged: true
+    heldout_rollout:
+      horizon: 10
+      start_every: 50
+      first_start: 50
+    eval_seed_start: 800000
+    wm_finetune_learning_rates:
+    - 1.0e-05
+    - 0.0001
+    - 0.001
+    wm_finetune_num_steps: 200
+    wm_finetune_min_transitions: 5

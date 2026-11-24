@@ -1,0 +1,11 @@
+# Python caches and virtual environments
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# macOS
+.DS_Store
+# Claude Code runtime lock
+.claude/scheduled_tasks.lock
+# half-written episode files
+*.tmp.npz

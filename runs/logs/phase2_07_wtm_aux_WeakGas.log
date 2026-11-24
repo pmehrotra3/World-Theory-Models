@@ -1,0 +1,18 @@
+[2026-11-23 20:03:58] the world changed to WeakGas after 60 warm-up steps
+[2026-11-23 20:04:44] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 864.7
+[2026-11-23 20:04:46] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 875.8
+[2026-11-23 20:04:47] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 879.4
+[2026-11-23 20:04:48] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 876.9
+[2026-11-23 20:04:56] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 871.7
+[2026-11-23 20:04:56] ROUND n=0 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 57.8 s
+[2026-11-23 20:05:11] ROUND n=1 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 15.3 s
+[2026-11-23 20:05:31] ROUND n=5 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 19.5 s
+[2026-11-23 20:06:36] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 911.9
+[2026-11-23 20:06:36] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 882.5
+[2026-11-23 20:06:37] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 880.6
+[2026-11-23 20:06:38] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 876.9
+[2026-11-23 20:06:45] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 871.7
+[2026-11-23 20:06:45] ROUND n=20 wtm WeakGas: held-out 1-step error 0.1341, rollout error 1.9647, native error 212.14395, reward error 0.19111, real return 871.7 +- 79.5, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 73.8 s
+[2026-11-23 20:07:33] ROUND n=50 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 48.2 s
+[2026-11-23 20:08:42] ROUND n=100 wtm WeakGas: held-out 1-step error 0.0913, rollout error 0.9617, native error 0.12766, reward error 0.19111, real return 871.7 +- 79.5, edits [], 68.1 s
+[2026-11-23 20:08:42] DONE

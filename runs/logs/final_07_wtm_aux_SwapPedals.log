@@ -1,0 +1,57 @@
+[2026-11-23 12:37:00] the world changed to SwapPedals after 60 warm-up steps
+[2026-11-23 12:37:36] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:37:38] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 12:37:41] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:37:42] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:37:47] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:37:47] ROUND n=0 wtm SwapPedals: held-out 1-step error 0.0023, rollout error 0.0486, native error 0.03954, reward error 0.03672, real return -92.6 +- 1.3, edits [], 47.0 s
+[2026-11-23 12:37:58] ROUND n=1 wtm SwapPedals: held-out 1-step error 0.0023, rollout error 0.0486, native error 0.03954, reward error 0.03672, real return -92.6 +- 1.3, edits [], 10.4 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:38:09 2026)
+[2026-11-23 12:38:09] dream CMA-ES generation 1/20: mean imagined return 6.59, best 6.64
+[2026-11-23 12:38:13] dream CMA-ES generation 5/20: mean imagined return 6.55, best 6.59
+[2026-11-23 12:38:17] dream CMA-ES generation 10/20: mean imagined return 6.73, best 6.76
+[2026-11-23 12:38:21] dream CMA-ES generation 15/20: mean imagined return 6.55, best 6.58
+[2026-11-23 12:38:25] dream CMA-ES generation 20/20: mean imagined return 6.9, best 6.95
+[2026-11-23 12:39:00] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:39:01] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.7
+[2026-11-23 12:39:05] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:39:06] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:39:11] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.7
+[2026-11-23 12:39:11] ROUND n=5 wtm SwapPedals: held-out 1-step error 0.0029, rollout error 0.0746, native error 0.08643, reward error 0.03672, real return -92.7 +- 1.3, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 73.3 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:39:44 2026)
+[2026-11-23 12:39:45] dream CMA-ES generation 1/20: mean imagined return 3.77, best 3.81
+[2026-11-23 12:39:48] dream CMA-ES generation 5/20: mean imagined return 4.42, best 4.55
+[2026-11-23 12:39:52] dream CMA-ES generation 10/20: mean imagined return 4.33, best 4.36
+[2026-11-23 12:39:56] dream CMA-ES generation 15/20: mean imagined return 4.47, best 4.51
+[2026-11-23 12:40:01] dream CMA-ES generation 20/20: mean imagined return 4.44, best 4.47
+[2026-11-23 12:40:33] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 12:40:36] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:40:39] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:40:40] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 12:40:46] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.7
+[2026-11-23 12:40:46] ROUND n=20 wtm SwapPedals: held-out 1-step error 0.0026, rollout error 0.0729, native error 159.91501, reward error 0.03672, real return -92.7 +- 1.3, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 94.9 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:42:06 2026)
+[2026-11-23 12:42:07] dream CMA-ES generation 1/20: mean imagined return 2.11, best 2.13
+[2026-11-23 12:42:10] dream CMA-ES generation 5/20: mean imagined return 1.96, best 2.01
+[2026-11-23 12:42:14] dream CMA-ES generation 10/20: mean imagined return 1.97, best 2.0
+[2026-11-23 12:42:19] dream CMA-ES generation 15/20: mean imagined return 2.0, best 2.04
+[2026-11-23 12:42:23] dream CMA-ES generation 20/20: mean imagined return 2.25, best 2.3
+[2026-11-23 12:42:55] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.7
+[2026-11-23 12:42:57] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.1
+[2026-11-23 12:43:00] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 12:43:02] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 12:43:07] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 12:43:08] ROUND n=50 wtm SwapPedals: held-out 1-step error 0.0022, rollout error 0.0569, native error 5.0106, reward error 0.03672, real return -92.4 +- 1.3, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 141.3 s
+(16_w,32)-aCMA-ES (mu_w=9.2,w_1=19%) in dimension 867 (seed=1, Mon Nov 23 12:45:50 2026)
+[2026-11-23 12:45:50] dream CMA-ES generation 1/20: mean imagined return 0.63, best 0.66
+[2026-11-23 12:45:54] dream CMA-ES generation 5/20: mean imagined return 0.95, best 1.02
+[2026-11-23 12:45:58] dream CMA-ES generation 10/20: mean imagined return 0.96, best 1.06
+[2026-11-23 12:46:01] dream CMA-ES generation 15/20: mean imagined return 1.03, best 1.11
+[2026-11-23 12:46:05] dream CMA-ES generation 20/20: mean imagined return 1.29, best 1.34
+[2026-11-23 12:46:41] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 12:46:44] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:46:45] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 12:46:46] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.7
+[2026-11-23 12:46:52] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-23 12:46:52] ROUND n=100 wtm SwapPedals: held-out 1-step error 0.002, rollout error 0.0469, native error 1.23195, reward error 0.03672, real return -92.8 +- 1.2, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 224.0 s
+[2026-11-23 12:46:52] DONE

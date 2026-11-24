@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Theory Models on CarRacing</title>
+<style>
+  :root {
+    --bg: #fcfcfb; --surface: #ffffff; --ink: #0b0b0b; --ink-2: #52514e; --muted: #8a897f;
+    --line: #e1e0d9; --axis: #c3c2b7;
+    --wm: #eb6834; --wtm: #2a78d6; --wtm2: #1f9d8a; --wtm3: #8c5ad1; --accent-bg: #f3f2ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121311; --surface: #1a1b19; --ink: #f1f0ea; --ink-2: #b6b4aa; --muted: #83817a;
+      --line: #2c2d2a; --axis: #45463f; --accent-bg: #1f201d;
+      --wm: #f28a5c; --wtm: #5f9ae6; --wtm2: #45b8a5; --wtm3: #ab85e0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121311; --surface: #1a1b19; --ink: #f1f0ea; --ink-2: #b6b4aa; --muted: #83817a;
+    --line: #2c2d2a; --axis: #45463f; --accent-bg: #1f201d;
+    --wm: #f28a5c; --wtm: #5f9ae6; --wtm2: #45b8a5; --wtm3: #ab85e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 22px; margin: 48px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  h4 { font-size: 15px; margin: 20px 0 6px; color: var(--ink-2); }
+  p, li { color: var(--ink); max-width: 72ch; }
+  .lede { font-size: 18px; color: var(--ink-2); margin: 0 0 18px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .key { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .key div { background: var(--accent-bg); border-radius: 10px; padding: 12px 14px; }
+  .key b { display: block; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+  .key span { color: var(--ink-2); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0 18px; display: block; overflow-x: auto; white-space: nowrap; }
+  caption { text-align: left; color: var(--ink-2); font-size: 13px; padding: 0 0 6px; caption-side: top; }
+  th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink-2); font-weight: 600; }
+  th[scope="row"], thead th:first-child { text-align: left; }
+  tbody tr:hover { background: var(--accent-bg); }
+  figure { margin: 18px 0; }
+  figure img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #fcfcfb; }
+  figcaption { color: var(--ink-2); font-size: 13.5px; margin-top: 6px; max-width: 80ch; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .diagram { width: 100%; height: auto; display: block; margin: 12px 0 4px; }
+  .diagram text { font: 12.5px -apple-system, "Segoe UI", Inter, Helvetica, Arial, sans-serif; fill: var(--ink); }
+  .diagram .small { font-size: 11px; fill: var(--ink-2); }
+  .diagram .box { fill: var(--surface); stroke: var(--axis); stroke-width: 1.2; }
+  .diagram .wm { stroke: var(--wm); }
+  .diagram .wtm { stroke: var(--wtm); }
+  .diagram .soft { fill: var(--accent-bg); stroke: none; }
+  .diagram .arrow { stroke: var(--ink-2); stroke-width: 1.4; fill: none; marker-end: url(#arrowhead); }
+  .diagram .dashed { stroke-dasharray: 4 3; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--accent-bg); padding: 1px 5px; border-radius: 4px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 4px 0 12px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  footer { margin-top: 60px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>World Theory Models vs. World Models on CarRacing</h1>
+<p class="lede">Same vision, same controller, different memory. Does a theory-like memory (rules, settings, links) predict as well, drive as well, and recover faster when the world changes?</p>
+<p class="muted">Generated {{DATE}} from the runs in <code>runs/pilot</code>. Every number here is read from the run files; the method notes are in <code>DEVIATIONS.md</code> and <code>references/</code>.</p>
+
+<div class="key">
+  <div><b>890 vs 882</b><span>normal-world return, World Models vs. the best WTM (100 episodes, same seeds); with two CMA-ES seeds, World Models 884 vs. WTM 877</span></div>
+  <div><b>3–60×</b><span>lower open-loop prediction error for the WTM than for the MDN-RNN, in the normal and in the changed worlds</span></div>
+  <div><b>20 transitions</b><span>let the WTM's re-link stage find the gas→brake rule under SwapPedals (error 0.75 → 0.03); the MDN-RNN gets worse when fine-tuned</span></div>
+</div>
+
+<h2>1. What was built</h2>
+<p>Both agents share the three-part layout of Ha &amp; Schmidhuber's World Models: a vision model <b>V</b> that compresses a 64×64 frame into a 32-number latent <i>z</i>, a memory model <b>M</b> that predicts the next latent (and the reward) from the past, and a tiny controller <b>C</b> that reads [<i>z</i>, <i>h</i>] and outputs steer, gas, brake. V and C are identical for both agents and trained the same way. Only M differs.</p>
+
+<h3>World Models (the baseline, a faithful PyTorch port)</h3>
+<svg class="diagram" viewBox="0 0 900 190" role="img" aria-label="World Models flow: frame to VAE to z, z and action to MDN-RNN to h and next z, z and h to controller to action">
+  <defs><marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink-2)"/></marker></defs>
+  <rect class="soft" x="10" y="20" width="880" height="150" rx="12"/>
+  <rect class="box" x="30" y="60" width="90" height="60" rx="8"/><text x="75" y="86" text-anchor="middle">frame</text><text class="small" x="75" y="104" text-anchor="middle">64×64×3</text>
+  <path class="arrow" d="M120,90 L160,90"/>
+  <rect class="box wm" x="160" y="50" width="120" height="80" rx="8"/><text x="220" y="80" text-anchor="middle">V: ConvVAE</text><text class="small" x="220" y="98" text-anchor="middle">z ∈ ℝ³², KL floor 16</text><text class="small" x="220" y="114" text-anchor="middle">1000 random episodes</text>
+  <path class="arrow" d="M280,90 L340,90"/><text class="small" x="310" y="82" text-anchor="middle">z</text>
+  <rect class="box wm" x="340" y="40" width="190" height="100" rx="8"/><text x="435" y="70" text-anchor="middle">M: MDN-RNN</text><text class="small" x="435" y="88" text-anchor="middle">LSTM 256, input [z, a]</text><text class="small" x="435" y="104" text-anchor="middle">5 Gaussians per latent dim</text><text class="small" x="435" y="120" text-anchor="middle">+ reward head</text>
+  <path class="arrow" d="M530,90 L600,90"/><text class="small" x="565" y="82" text-anchor="middle">h</text>
+  <path class="arrow dashed" d="M310,90 C310,160 600,160 600,105"/><text class="small" x="455" y="168" text-anchor="middle">z</text>
+  <rect class="box wm" x="600" y="50" width="150" height="80" rx="8"/><text x="675" y="80" text-anchor="middle">C: linear</text><text class="small" x="675" y="98" text-anchor="middle">a = tanh(W[z,h] + b)</text><text class="small" x="675" y="114" text-anchor="middle">867 weights, CMA-ES</text>
+  <path class="arrow" d="M750,90 L810,90"/>
+  <rect class="box" x="810" y="60" width="70" height="60" rx="8"/><text x="845" y="86" text-anchor="middle">action</text><text class="small" x="845" y="104" text-anchor="middle">steer gas brake</text>
+  <path class="arrow dashed" d="M845,120 C845,185 435,185 435,140"/><text class="small" x="640" y="183" text-anchor="middle">a (next step)</text>
+</svg>
+<p>Trained exactly as in the paper: VAE on 1000 random episodes of 1000 frames; MDN-RNN for 4000 steps on whole-episode batches of 100 with Adam 1e-3 and gradient clipping; controller by CMA-ES (population 64, 150 generations, 4 episodes per candidate, mean-solution checkpoints every 25 generations) in the real environment. Adaptation after a change = fine-tune the MDN-RNN on the new transitions (learning rate picked on a held-out 20%).</p>
+
+<h3>World Theory Model (the memory under test)</h3>
+<svg class="diagram" viewBox="0 0 900 330" role="img" aria-label="WTM flow: each action dimension is linked to a rule code and setting; the shared action network gives an effect; effects are summed, mixed with the background change into the next latent; an LSTM memory carries h; repair edits settings, links, rules">
+  <rect class="soft" x="10" y="10" width="880" height="310" rx="12"/>
+  <text x="26" y="34" class="small">one prediction step  (z, h, a) → ẑ′, r̂, h′</text>
+  <rect class="box" x="30" y="60" width="80" height="34" rx="6"/><text x="70" y="82" text-anchor="middle">a₁ steer</text>
+  <rect class="box" x="30" y="104" width="80" height="34" rx="6"/><text x="70" y="126" text-anchor="middle">a₂ gas</text>
+  <rect class="box" x="30" y="148" width="80" height="34" rx="6"/><text x="70" y="170" text-anchor="middle">a₃ brake</text>
+  <text class="small" x="150" y="52" text-anchor="middle">links l(i)</text>
+  <path class="arrow" d="M110,77 L200,77"/><path class="arrow" d="M110,121 L200,121"/><path class="arrow" d="M110,165 L200,165"/>
+  <rect class="box wtm" x="200" y="56" width="150" height="130" rx="8"/>
+  <text x="275" y="78" text-anchor="middle">codebook K = 5</text>
+  <text class="small" x="275" y="96" text-anchor="middle">codes c₁…c₅ ∈ ℝ¹⁶ (what a rule does)</text>
+  <text class="small" x="275" y="114" text-anchor="middle">settings θ₁…θ₅ ∈ ℝ² (how strongly)</text>
+  <text class="small" x="275" y="132" text-anchor="middle">rules 1–3 linked, 4–5 spare</text>
+  <text class="small" x="275" y="160" text-anchor="middle">θ₀ background, θᵣ reward</text>
+  <path class="arrow" d="M350,121 L400,121"/>
+  <rect class="box wtm" x="400" y="76" width="170" height="90" rx="8"/>
+  <text x="485" y="100" text-anchor="middle">shared action net u</text>
+  <text class="small" x="485" y="118" text-anchor="middle">eᵢ = u(c, θ, z, h, aᵢ) − u(c, θ, z, h, 0)</text>
+  <text class="small" x="485" y="136" text-anchor="middle">zero action ⇒ zero effect</text>
+  <text class="small" x="485" y="152" text-anchor="middle">E = Σ eᵢ ∈ ℝ⁶⁴</text>
+  <path class="arrow" d="M570,121 L630,121"/>
+  <rect class="box wtm" x="630" y="60" width="150" height="122" rx="8"/>
+  <text x="705" y="84" text-anchor="middle">mixing μ + background g</text>
+  <text class="small" x="705" y="104" text-anchor="middle">Δ = g(z,h;θ₀)</text>
+  <text class="small" x="705" y="120" text-anchor="middle">   + μ(z,h,E) − μ(z,h,0)</text>
+  <text class="small" x="705" y="142" text-anchor="middle">ẑ′ = z + Δ · scale</text>
+  <text class="small" x="705" y="162" text-anchor="middle">r̂ = ν(z, a, ẑ′, h′; θᵣ)</text>
+  <path class="arrow" d="M780,121 L840,121"/>
+  <rect class="box" x="840" y="96" width="46" height="50" rx="6"/><text x="863" y="118" text-anchor="middle">ẑ′</text><text class="small" x="863" y="136" text-anchor="middle">r̂</text>
+  <rect class="box wtm" x="200" y="220" width="370" height="54" rx="8"/>
+  <text x="385" y="242" text-anchor="middle">memory: LSTM 256 → h (read by u, μ, g, ν and by the controller)</text>
+  <text class="small" x="385" y="260" text-anchor="middle">input [z, a]  (version "[z a]")  or  [z, E]  (version "[z E]"); optional auxiliary MDN head on h (training only)</text>
+  <path class="arrow dashed" d="M385,220 L385,196 L420,196 L420,166"/>
+  <path class="arrow dashed" d="M560,220 L560,200 L700,200 L700,182"/>
+  <text class="small" x="140" y="248">z, h, a →</text>
+  <rect class="box" x="630" y="220" width="256" height="90" rx="8"/>
+  <text x="758" y="240" text-anchor="middle">repair after a change (from the pre-change model)</text>
+  <text class="small" x="642" y="258">1 refit settings θ   2 re-link a_i → other rule / none / swap</text>
+  <text class="small" x="642" y="274">3 new rule from a spare code   4 fine-tune everything</text>
+  <text class="small" x="642" y="292">keep an edit only if it removes a clear share of the buffer error</text>
+  <text class="small" x="642" y="306">(Eq. 14) and does not raise the held-out error (W21)</text>
+</svg>
+<p>The WTM follows the HalfCheetah reference implementation (<code>.claude/neotm.py</code>, class <code>NEOTM</code>) with three changes for pixels: the state is the VAE latent, the model predicts the <i>change</i> of the latent mean in units of its typical one-step change, and an LSTM memory <i>h</i> (256) feeds every network because a single frame does not contain speed. All networks are 256-wide SiLU MLPs (u: 2 layers, μ: 3, g: 2, ν: 2). Training is the same recipe as the MDN-RNN (same data, batches, steps, optimizer, clipping) plus one setting vector per training episode with an L2 penalty, so settings only hold what differs between episodes. After training everything is frozen, one θ is fitted to the normal world, and its held-out error is the noise floor ε₀.</p>
+<p>Four WTM versions were trained to find out what the memory needs: <b>[z E]</b> (the reference design: the LSTM sees only the rules' total effect, never the raw action), <b>[z a]</b> (the LSTM sees the raw action like the MDN-RNN), <b>[z a] + aux head</b> (plus a mixture-density head on <i>h</i> with the MDN-RNN's loss during training, so <i>h</i> encodes the state the way the MDN-RNN's does) and <b>[z a] + strong aux head</b> (weight 4, heads at t+1, t+5, t+10).</p>
+
+<h3>Protocol</h3>
+<ul>
+  <li><b>Normal world.</b> CarRacing-v3, 1000 random episodes for V and M; controllers by CMA-ES in the real environment; 100 evaluation episodes with the same seeds for every agent.</li>
+  <li><b>Changed worlds.</b> Eight edits of the car (weak gas, no brake, weak steering, low grip, swapped pedals, no gas, flipped steering, swap + weak steering). First: how does each trained agent drive there with no adaptation. Then, for SwapPedals and WeakGas, <b>Phase 2</b>: a real episode is driven 60 steps in the normal world, the world is switched in place, and after n ∈ {0, 1, 5, 20, 50, 100} real transitions each model adapts (WTM: repair; MDN-RNN: fine-tune), always from the pre-change model. After each round we measure (1) the prediction error on a fixed held-out set of 20 changed-world episodes, open loop over 10 steps with the real actions, from the real latent mean and a memory built from the real past, and (2) the return of the controller in 50 real changed-world episodes.</li>
+</ul>
+
+<h2>2. Normal world: driving and prediction</h2>
+<p>The table lists the return of the final controller, the second CMA-ES seed where it was run, the mean-solution checkpoints during CMA-ES (64 episodes each), and the memory model's own held-out numbers (one-step state error in the model's own units, reward error, and R² of a linear read-out of car speed from [z, h]; z alone gives 0.36).</p>
+{{GATE3}}
+<p>World Models reaches 890; the WTM versions 844–882. The auxiliary head closes the gap of the [z a] version (844 → 873 → 882 with the stronger head), and the second seeds land within 10–20 points of the first runs, so the remaining difference is of the size of seed noise. The paper reports 906 ± 21 for World Models on the older CarRacing-v0; our port with the official weights scores 773 on v3 (different renderer), so all numbers here are on the same v3 footing.</p>
+
+<h3>What the models see and predict</h3>
+<div class="two">
+  <figure><img alt="VAE reconstructions" src="{{IMG:runs/pilot/shared/0/vae_reconstructions.png}}"><figcaption>V: real frames (top) and their VAE reconstructions (bottom).</figcaption></figure>
+</div>
+<figure><img alt="Open-loop prediction examples, normal world" src="{{IMG:runs/pilot/figures/examples_normal.png}}"><figcaption>Open-loop prediction with the real actions from two start frames of a held-out episode: the real next frames, the VAE's own reconstruction of them (the best any latent prediction can look), and the decoded predictions of the MDN-RNN and the WTM for 10 steps. Both keep the road; the WTM's frames stay closer to the reconstruction for longer.</figcaption></figure>
+{{EXAMPLES}}
+<p class="muted">Error = squared distance between the predicted and the real latent mean, in units of the typical one-step change, averaged over the start frames of the example figures. This is the same fair measure used in Phase 2: both models start from the real mean, so the WTM gets no credit for merely copying its noisy input.</p>
+
+<h2>3. Changed worlds without adaptation</h2>
+<p>Return of each trained agent (100 episodes) when the car is changed and nothing is adapted. Mild changes barely matter; LowGrip is the one change the agents feel but survive; swapped pedals, no gas and flipped steering park every agent (the controller presses what used to be gas).</p>
+{{SWEEP}}
+<div class="two">
+  <figure><img alt="Prediction examples under SwapPedals" src="{{IMG:runs/pilot/figures/examples_SwapPedals.png}}"><figcaption>SwapPedals, pre-change models: the real car brakes where the models expect gas.</figcaption></figure>
+  <figure><img alt="Prediction examples under WeakGas" src="{{IMG:runs/pilot/figures/examples_WeakGas.png}}"><figcaption>WeakGas, pre-change models.</figcaption></figure>
+</div>
+
+<h2>4. Phase 2: learning the change</h2>
+<p class="muted">{{PHASE2_NOTE}}</p>
+<div class="legend"><span><i style="background:var(--wtm)"></i>WTM versions (blue, teal, purple)</span><span><i style="background:var(--wm)"></i>World Models</span></div>
+<h3>Prediction error vs. real transitions since the change</h3>
+<div class="two">
+  <figure><img alt="SwapPedals rollout error" src="{{IMG:runs/pilot/figures/SwapPedals_rollout_error.png}}"><figcaption>SwapPedals: held-out 10-step error (log scale).</figcaption></figure>
+  <figure><img alt="WeakGas rollout error" src="{{IMG:runs/pilot/figures/WeakGas_rollout_error.png}}"><figcaption>WeakGas: held-out 10-step error (log scale).</figcaption></figure>
+  <figure><img alt="SwapPedals one-step error" src="{{IMG:runs/pilot/figures/SwapPedals_state_error.png}}"><figcaption>SwapPedals: held-out one-step error.</figcaption></figure>
+  <figure><img alt="SwapPedals re-link first rollout error" src="{{IMG:runs/pilot/figures/SwapPedals_relink_first_rollout_error.png}}"><figcaption>SwapPedals with the re-link edit tried before the settings edit (WTM only; World Models repeated for reference).</figcaption></figure>
+</div>
+<h3>Return vs. real transitions since the change</h3>
+<div class="two">
+  <figure><img alt="SwapPedals return" src="{{IMG:runs/pilot/figures/SwapPedals_return.png}}"><figcaption>SwapPedals: real return of the agent after each adaptation round.</figcaption></figure>
+  <figure><img alt="WeakGas return" src="{{IMG:runs/pilot/figures/WeakGas_return.png}}"><figcaption>WeakGas: real return after each round.</figcaption></figure>
+</div>
+<h3>The numbers behind the curves</h3>
+{{PHASE2}}
+<h3>How much experience does each model need?</h3>
+<p>For every run and change: the first n at which the held-out 10-step error is within 20% of its best value over the rounds, and the first n at which the return is within 10% of its best. One CarRacing episode is 1000 transitions, so every n here is a small fraction of one episode.</p>
+{{SUMMARY}}
+
+<h2>5. Reading the results</h2>
+<ul>
+  <li><b>Driving in the normal world is a tie within noise.</b> With two CMA-ES seeds each, World Models averages 884 and the WTM with the aux head 877; single runs differ by more than that. The theory-structured memory costs nothing measurable once its LSTM is trained to carry state like the MDN-RNN's.</li>
+  <li><b>Open-loop prediction is a clear WTM win, everywhere.</b> The MDN-RNN's mean prediction sits at 2.5–3.5 error units in every world; the WTM's is 0.05–1.3. Fine-tuning the MDN-RNN on 20–100 transitions makes it 4–13× worse; the WTM's edits are small and local (one setting, one link) and, with the held-out check, never damage the model.</li>
+  <li><b>Repair finds the right edit from little data when the right edit type is tried first.</b> The reference [z E] version, re-link first, maps gas to the brake rule after 20 swapped-pedal transitions and cuts its error 24×; settings-first only trims. The [z a] versions start with a much lower error in the SwapPedals held-out set (the random driver mostly brakes there, so little happens) and have less to repair; their accepted edits are settings refits.</li>
+  <li><b>Return after a change is limited by the controller, not the memory.</b> A fixed linear controller that presses the old gas pedal stays parked under SwapPedals no matter how good the model is; under WeakGas the repaired [z E] memory lifts the fixed controller from 833 to 846–865, and World Models holds 879–882 even with a damaged model. Turning a better model into a better controller needs policy adaptation; this pilot's dream CMA-ES lowered the return for both agents (first pass, W22), so it is off here.</li>
+  <li><b>Caveat.</b> One seed per model, one Phase 2 episode per change, 50 evaluation episodes per point. The SwapPedals held-out set is dominated by a near-stationary car; a change that keeps the car moving (LowGrip) would test prediction harder.</li>
+</ul>
+
+<h2>6. Where things are</h2>
+<ul>
+  <li>Code: <code>algorithms/world_models</code> and <code>algorithms/world_theory_model</code> (separate copies, every line commented), <code>scripts/01…09</code>, 20 tests.</li>
+  <li>Runs: <code>runs/pilot/&lt;run&gt;/0/</code> with <code>memory.pt</code>, <code>policy.pt</code>, <code>eval_*.txt</code>, <code>phase2/&lt;change&gt;/adapt_results.csv</code> and the per-round models; figures in <code>runs/pilot/figures</code>.</li>
+  <li>Every departure from the paper or the task is numbered in <code>DEVIATIONS.md</code> (#1–#25 for the port, W1–W22 for the WTM).</li>
+</ul>
+
+<footer>World Theory Models project · CarRacing-v3 · built on faistos (80 CPU cores, shared RTX 6000 Ada GPUs).</footer>
+</main>
+</body>
+</html>

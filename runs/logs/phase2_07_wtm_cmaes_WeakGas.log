@@ -1,0 +1,28 @@
+[2026-11-23 19:38:51] the world changed to WeakGas after 60 warm-up steps
+[2026-11-23 19:39:36] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 904.0
+[2026-11-23 19:39:38] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 898.0
+[2026-11-23 19:39:38] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 861.9
+[2026-11-23 19:39:39] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 837.7
+[2026-11-23 19:39:47] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 832.8
+[2026-11-23 19:39:48] ROUND n=0 wtm WeakGas: held-out 1-step error 0.1137, rollout error 1.2644, native error 0.15646, reward error 0.2014, real return 832.8 +- 102.1, edits [], 56.5 s
+[2026-11-23 19:40:03] ROUND n=1 wtm WeakGas: held-out 1-step error 0.1137, rollout error 1.2644, native error 0.15646, reward error 0.2014, real return 832.8 +- 102.1, edits [], 15.4 s
+[2026-11-23 19:40:36] ROUND n=5 wtm WeakGas: held-out 1-step error 0.1137, rollout error 1.2644, native error 0.15646, reward error 0.2014, real return 832.8 +- 102.1, edits [], 32.5 s
+[2026-11-23 19:41:47] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 916.1
+[2026-11-23 19:41:48] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 888.5
+[2026-11-23 19:41:49] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 881.2
+[2026-11-23 19:41:50] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 865.8
+[2026-11-23 19:41:56] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 864.6
+[2026-11-23 19:41:57] ROUND n=20 wtm WeakGas: held-out 1-step error 0.127, rollout error 1.6907, native error 0.19248, reward error 0.19506, real return 864.6 +- 84.8, edits [settings:dim2->rule2;settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim0->rule0], 80.7 s
+[2026-11-23 19:43:57] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 915.6
+[2026-11-23 19:43:58] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 887.0
+[2026-11-23 19:43:59] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 873.4
+[2026-11-23 19:43:59] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 849.6
+[2026-11-23 19:44:07] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 845.7
+[2026-11-23 19:44:07] ROUND n=50 wtm WeakGas: held-out 1-step error 0.1238, rollout error 1.6297, native error 0.18962, reward error 0.19503, real return 845.7 +- 95.8, edits [settings:dim2->rule2;settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim0->rule0], 130.5 s
+[2026-11-23 19:47:21] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 877.6
+[2026-11-23 19:47:22] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 854.2
+[2026-11-23 19:47:22] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 861.5
+[2026-11-23 19:47:23] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 851.5
+[2026-11-23 19:47:31] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 849.1
+[2026-11-23 19:47:31] ROUND n=100 wtm WeakGas: held-out 1-step error 0.1101, rollout error 1.296, native error 0.15098, reward error 0.19522, real return 849.1 +- 78.6, edits [settings:dim2->rule2;settings:dim-1->rulebackground], 203.3 s
+[2026-11-23 19:47:31] DONE

@@ -1,0 +1,46 @@
+[2026-11-21 07:55:40] the world changed to WeakGas after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-21 07:56:02] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 707.3
+[2026-11-21 07:56:03] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 587.5
+[2026-11-21 07:56:07] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 596.6
+[2026-11-21 07:56:07] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 578.3
+[2026-11-21 07:56:12] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 580.0
+[2026-11-21 07:56:12] ROUND n=0 wm WeakGas: held-out 1-step error 3.4384, rollout error 3.5797, native error 3.42075, reward error 0.19148, real return 580.0 +- 223.6, edits [], 31.5 s
+[2026-11-21 07:56:12] ROUND n=1 wm WeakGas: held-out 1-step error 3.4384, rollout error 3.5797, native error 3.42075, reward error 0.19148, real return 580.0 +- 223.6, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-21 07:56:15] ROUND n=5 wm WeakGas: held-out 1-step error 3.4384, rollout error 3.5797, native error 3.42075, reward error 0.19148, real return 580.0 +- 223.6, edits [no_fine_tune], 2.8 s
+[2026-11-21 07:56:18] ROUND n=20 wm WeakGas: held-out 1-step error 3.4384, rollout error 3.5797, native error 3.42075, reward error 0.19148, real return 580.0 +- 223.6, edits [no_fine_tune], 2.6 s
+[2026-11-21 07:56:21] ROUND n=50 wm WeakGas: held-out 1-step error 3.4384, rollout error 3.5797, native error 3.42075, reward error 0.19148, real return 580.0 +- 223.6, edits [no_fine_tune], 2.7 s
+[2026-11-21 07:56:25] ppo iteration 1/24 imagined steps 20480 mean dream reward/step 0.3075 value loss 1.2034 entropy 3.214 kl 0.00464
+[2026-11-21 07:56:25] ppo iteration 2/24 imagined steps 40960 mean dream reward/step 0.3186 value loss 1.1587 entropy 3.207 kl 0.00604
+[2026-11-21 07:56:26] ppo iteration 3/24 imagined steps 61440 mean dream reward/step 0.3071 value loss 1.0652 entropy 3.21 kl 0.00605
+[2026-11-21 07:56:26] ppo iteration 4/24 imagined steps 81920 mean dream reward/step 0.3196 value loss 1.0134 entropy 3.206 kl 0.00459
+[2026-11-21 07:56:26] ppo iteration 5/24 imagined steps 102400 mean dream reward/step 0.3143 value loss 0.9943 entropy 3.2 kl 0.00552
+[2026-11-21 07:56:26] ppo iteration 6/24 imagined steps 122880 mean dream reward/step 0.3248 value loss 0.9073 entropy 3.193 kl 0.0062
+[2026-11-21 07:56:26] ppo iteration 7/24 imagined steps 143360 mean dream reward/step 0.3168 value loss 0.8617 entropy 3.185 kl 0.00321
+[2026-11-21 07:56:27] ppo iteration 8/24 imagined steps 163840 mean dream reward/step 0.3157 value loss 0.8039 entropy 3.177 kl 0.00465
+[2026-11-21 07:56:27] ppo iteration 9/24 imagined steps 184320 mean dream reward/step 0.315 value loss 0.7871 entropy 3.169 kl 0.01057
+[2026-11-21 07:56:27] ppo iteration 10/24 imagined steps 204800 mean dream reward/step 0.3146 value loss 0.742 entropy 3.167 kl 0.00334
+[2026-11-21 07:56:27] ppo iteration 11/24 imagined steps 225280 mean dream reward/step 0.3203 value loss 0.7527 entropy 3.156 kl 0.00433
+[2026-11-21 07:56:27] ppo iteration 12/24 imagined steps 245760 mean dream reward/step 0.3122 value loss 0.6954 entropy 3.147 kl 0.00483
+[2026-11-21 07:56:27] ppo iteration 13/24 imagined steps 266240 mean dream reward/step 0.3152 value loss 0.7153 entropy 3.14 kl 0.00428
+[2026-11-21 07:56:27] ppo iteration 14/24 imagined steps 286720 mean dream reward/step 0.3082 value loss 0.6547 entropy 3.138 kl 0.00502
+[2026-11-21 07:56:27] ppo iteration 15/24 imagined steps 307200 mean dream reward/step 0.3147 value loss 0.6767 entropy 3.133 kl 0.00485
+[2026-11-21 07:56:28] ppo iteration 16/24 imagined steps 327680 mean dream reward/step 0.3167 value loss 0.6862 entropy 3.126 kl 0.00526
+[2026-11-21 07:56:28] ppo iteration 17/24 imagined steps 348160 mean dream reward/step 0.3231 value loss 0.7075 entropy 3.12 kl 0.00412
+[2026-11-21 07:56:28] ppo iteration 18/24 imagined steps 368640 mean dream reward/step 0.3296 value loss 0.7063 entropy 3.116 kl 0.00375
+[2026-11-21 07:56:28] ppo iteration 19/24 imagined steps 389120 mean dream reward/step 0.315 value loss 0.6618 entropy 3.11 kl 0.00292
+[2026-11-21 07:56:28] ppo iteration 20/24 imagined steps 409600 mean dream reward/step 0.3245 value loss 0.7381 entropy 3.102 kl 0.00399
+[2026-11-21 07:56:28] ppo iteration 21/24 imagined steps 430080 mean dream reward/step 0.3199 value loss 0.7141 entropy 3.092 kl 0.00616
+[2026-11-21 07:56:28] ppo iteration 22/24 imagined steps 450560 mean dream reward/step 0.3158 value loss 0.7534 entropy 3.084 kl 0.00504
+[2026-11-21 07:56:28] ppo iteration 23/24 imagined steps 471040 mean dream reward/step 0.3272 value loss 0.7745 entropy 3.079 kl 0.0034
+[2026-11-21 07:56:29] ppo iteration 24/24 imagined steps 491520 mean dream reward/step 0.3128 value loss 0.7367 entropy 3.075 kl 0.00346
+[2026-11-21 07:56:48] evaluated 10/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 534.9
+[2026-11-21 07:56:49] evaluated 20/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 578.1
+[2026-11-21 07:56:51] evaluated 30/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 540.9
+[2026-11-21 07:56:52] evaluated 40/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 516.9
+[2026-11-21 07:56:57] evaluated 50/50 episodes in CarRacingWM-WeakGas-v0, mean return so far 502.6
+[2026-11-21 07:56:57] ROUND n=100 wm WeakGas: held-out 1-step error 20.7475, rollout error 21.4299, native error 20.19794, reward error 0.19364, real return 502.6 +- 228.9, edits [fine_tune:lr1e-05], 36.2 s
+[2026-11-21 07:56:57] DONE

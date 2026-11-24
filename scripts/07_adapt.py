@@ -1,0 +1,587 @@
+# What this file is for:
+#   Phase 2 of the experiment: the world changes, and the agent adapts in rounds.
+#   One real episode is driven. After a short warm-up in the normal world the car is changed in place
+#   (for example gas and brake are swapped). Then, at n = 0, 1, 5, 20, 50, 100 real transitions since the change:
+#     1. adapt the memory model on those n transitions (WTM: repair; World Models: fine-tune),
+#     2. fine-tune the policy with PPO inside the adapted dream (no real data),
+#     3. measure the held-out prediction errors and the real return in the changed world.
+#   Every adaptation starts from the pre-change model and the pre-change policy.
+# Which official file it ports:
+#   None (the official World Models code has no changed worlds). It follows Algorithm 2 of the paper
+#   (references/paper_method_notes.md), with rounds at fixed n instead of an error trigger.
+# Which scripts use it:
+#   Run it directly:  python scripts/07_adapt.py --algo wtm --change SwapPedals --seed 0
+#   It needs the held-out set of the change first:
+#     python scripts/01_collect.py --seed 0 --heldout-change SwapPedals
+#     python scripts/03_encode.py  --seed 0 --heldout-change SwapPedals
+#   Its CSV is read by scripts/08_figures.py.
+
+# argparse reads the command-line arguments.
+import argparse
+# copy makes full copies of models.
+import copy
+# shutil copies files.
+import shutil
+# os builds file paths; sys lets us add the project folder to the import path.
+import os
+import sys
+# time measures how long each round takes.
+import time
+
+# Find the project root folder (the folder above "scripts").
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Add the project root to the import path, so "import envs" and "import algorithms" work.
+sys.path.insert(0, PROJECT_ROOT)
+
+# numpy handles arrays of numbers.
+import numpy as np
+# torch is PyTorch: tensors and neural networks.
+import torch
+# gymnasium creates the environments.
+import gymnasium
+# Importing envs registers every environment ID.
+import envs
+# The function that switches the world of a running environment.
+from envs.carracing.changed import apply_change_to_env
+
+
+# What it does:
+#   Collects the functions of the chosen algorithm's own folder.
+#   (Each algorithm folder is self-contained, so nothing is shared between them.)
+# Inputs:
+#   algo: string, "wm" or "wtm".
+# Returns:
+#   parts: dictionary of functions and classes, with the same keys for both algorithms.
+def load_algorithm_parts(algo):
+    # Check which algorithm was asked for.
+    if algo == "wm":
+        # World Models: everything comes from algorithms/world_models.
+        from algorithms.world_models import data
+        from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
+        from algorithms.world_models.memory.mdn_rnn import load_memory_model, save_memory_model
+        from algorithms.world_models.dream_env import DreamEnv
+        from algorithms.world_models.ppo import train_ppo, save_policy, load_policy
+        from algorithms.world_models.real_env import evaluate_policy, load_agent
+        from algorithms.world_models.controller.linear import LinearController
+        from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
+    else:
+        # World Theory Model: everything comes from algorithms/world_theory_model.
+        from algorithms.world_theory_model import data
+        from algorithms.world_theory_model.vision.vae import load_vae, frames_to_tensor
+        from algorithms.world_theory_model.memory.wtm import load_memory_model, save_memory_model
+        from algorithms.world_theory_model.dream_env import DreamEnv
+        from algorithms.world_theory_model.ppo import train_ppo, save_policy, load_policy
+        from algorithms.world_theory_model.real_env import evaluate_policy, load_agent
+        from algorithms.world_theory_model.controller.linear import LinearController
+        from algorithms.world_theory_model.controller.cmaes import adapt_in_dream, save_controller
+    # Put everything in one dictionary.
+    parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
+             "load_series": data.load_series, "pick_device": data.pick_device,
+             "make_sequence_batch": data.make_sequence_batch, "load_vae": load_vae,
+             "frames_to_tensor": frames_to_tensor, "load_memory_model": load_memory_model,
+             "save_memory_model": save_memory_model, "DreamEnv": DreamEnv, "train_ppo": train_ppo,
+             "save_policy": save_policy, "load_policy": load_policy, "evaluate_policy": evaluate_policy,
+             "load_agent": load_agent, "LinearController": LinearController, "adapt_in_dream": adapt_in_dream,
+             "save_controller": save_controller}
+    # Give it back.
+    return parts
+
+
+# What it does:
+#   Loads the controller file: a PPO policy or the linear CMA-ES controller.
+# Inputs:
+#   parts: the algorithm parts.   paths: dictionary with "vae", "memory", "policy".   device: torch.device.
+# Returns:
+#   agent: the controller (ActorCritic or LinearController), on the device.
+def load_controller(parts, paths, device):
+    # real_env.load_agent knows both checkpoint formats; only the controller is needed here.
+    vae, memory, agent = parts["load_agent"](paths, device)
+    return agent
+
+
+# What it does:
+#   Says whether the controller is the linear CMA-ES one (no action sampling, adapted by CMA-ES in the dream).
+# Inputs:
+#   agent: the controller.   parts: the algorithm parts.
+# Returns:
+#   True for the linear controller, False for a PPO policy.
+def is_linear(agent, parts):
+    return isinstance(agent, parts["LinearController"])
+
+
+# What it does:
+#   Adapts the memory model to the changed world with the chosen algorithm's own method.
+# Inputs:
+#   algo: "wm" or "wtm".   base_model: the pre-change memory model (never changed).
+#   data: dictionary with "batch", "state" and "count" (the transitions since the change).
+#   configs: dictionary with "experiment" and "repair" (the WTM repair config, or None for World Models).
+# Returns:
+#   adapted: the adapted memory model (a copy).   edits: list of dictionaries describing what was done.
+def adapt_memory(algo, base_model, data, configs):
+    # Check which algorithm is being adapted.
+    if algo == "wm":
+        # World Models: fine-tune the MDN-RNN on all transitions since the change.
+        from algorithms.world_models.memory.adapt import adapt
+        adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"])
+    else:
+        # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
+        from algorithms.world_theory_model.memory.repair import repair
+        adapted, edits = repair(base_model, data, configs["repair"])
+    # Give the adapted model and the edit log back.
+    return adapted, edits
+
+
+# What it does:
+#   Measures the two held-out errors with the chosen algorithm's own function.
+# Inputs:
+#   algo: "wm" or "wtm".   model: the memory model.   heldout_batch: batch of held-out changed-world episodes.
+#   change_scale: tensor (32,), the typical one-step change of each latent mean (used by World Models).
+#   rollout_config: the "heldout_rollout" config section.
+# Returns:
+#   errors: dictionary of floats: "state_error", "rollout_error", "native_error", "reward_error".
+def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
+    # Check which algorithm is being measured.
+    if algo == "wm":
+        # World Models: the fair rollout errors, plus the mixture mean's own error.
+        from algorithms.world_models.memory.adapt import heldout_errors
+        errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
+    else:
+        # World Theory Model: the fair rollout errors, plus the predicted change's own error.
+        from algorithms.world_theory_model.memory.wtm import heldout_errors
+        errors = heldout_errors(model, heldout_batch, rollout_config)
+    # Give the errors back.
+    return errors
+
+
+# What it does:
+#   Encodes the current real frame and stores its latents in the driver.
+# Inputs:
+#   driver: dictionary that holds the real episode (see start_real_episode).   parts: the algorithm parts.
+#   observation: uint8 array (64, 64, 3), the current frame.
+# Returns: nothing (driver["z"] and driver["mu"] are set, each a tensor of shape (1, 32)).
+def encode_current_frame(driver, parts, observation):
+    # No training here, so no gradients are needed.
+    with torch.no_grad():
+        # Scale the frame to [0, 1] and encode it. mu and logvar have shape (1, 32).
+        images = parts["frames_to_tensor"](observation[np.newaxis])
+        mu, logvar = driver["vae"].encode(images)
+        # The agent sees a SAMPLED z, as in the official code. Shape (1, 32).
+        z = driver["vae"].sample_z(mu, logvar)
+    # Store the latents of the current frame.
+    driver["z"] = z
+    driver["mu"] = mu
+
+
+# What it does:
+#   Drives the real episode for some steps with the given memory model and policy.
+# Inputs:
+#   driver: dictionary that holds the real episode.   parts: the algorithm parts.
+#   memory: the memory model used for acting (on the CPU).   agent: the policy (on the CPU).
+#   num_steps: whole number of real steps to take.
+#   buffer: None, or a dictionary of lists ("z", "mu", "action", "reward") that the transitions are added to.
+#   exploration: None, or a numpy Generator: then the actions are drawn uniformly at random (steer in [-1, 1],
+#     gas and brake in [0, 1]) instead of coming from the controller (DEVIATIONS W17).
+# Returns: nothing (the driver and the buffer are updated in place).
+def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploration=None):
+    # Take the requested number of real steps.
+    for step_index in range(num_steps):
+        # No training here, so no gradients are needed.
+        with torch.no_grad():
+            # The features the controller sees: [z, h]. Shape (1, 288).
+            features = torch.cat([driver["z"], driver["state"][0]], dim=1)
+            if exploration is not None:
+                # Exploration: a uniformly random action, the same for both algorithms (fixed seeds).
+                random_action = [exploration.uniform(-1.0, 1.0), exploration.uniform(0.0, 1.0), exploration.uniform(0.0, 1.0)]
+                action_tensor = torch.tensor([random_action], dtype=torch.float32)
+            elif is_linear(agent, parts):
+                # The linear controller has no sampling: its action is its only action.
+                action_tensor = agent.deterministic_env_action(features)
+            else:
+                # A PPO policy: its own action with its sampling noise (this is real data collection).
+                gaussian_action, log_prob, entropy, value = agent.get_action_and_value(features)
+                action_tensor = agent.to_env_action(gaussian_action)
+            # Update the memory with (z, action).
+            next_state = memory.observe(driver["z"], action_tensor, driver["state"])
+        # Step the real environment.
+        action = action_tensor[0].numpy().astype(np.float32)
+        observation, reward, terminated, truncated, info = driver["env"].step(action)
+        # Record the transition if a buffer was given: the latents the agent saw, its action and the reward.
+        if buffer is not None:
+            buffer["z"].append(driver["z"])
+            buffer["mu"].append(driver["mu"])
+            buffer["action"].append(action_tensor)
+            buffer["reward"].append(float(reward))
+        # Move on: the new memory and the latents of the new frame.
+        driver["state"] = next_state
+        encode_current_frame(driver, parts, observation)
+
+
+# What it does:
+#   Starts the real episode: drives the warm-up in the normal world, then switches the world.
+# Inputs:
+#   parts: the algorithm parts.   paths: dictionary with the "vae", "memory" and "policy" checkpoint files.
+#   change: string, the name of the change.   phase2_config: the "phase2" config section.
+# Returns:
+#   driver: dictionary with "env", "vae", "z", "mu" (latents of the current frame), "state" (the acting
+#   memory) and "start_state" (the memory at the moment of the change).
+def start_real_episode(parts, paths, change, phase2_config):
+    # The acting models live on the CPU (one frame at a time is fast enough there).
+    cpu = torch.device("cpu")
+    driver = {"vae": parts["load_vae"](paths["vae"], cpu)}
+    base_memory = parts["load_memory_model"](paths["memory"], cpu)
+    base_agent = load_controller(parts, paths, cpu)
+    # The episode starts in the NORMAL world. full_episode=True: it never ends early.
+    driver["env"] = gymnasium.make("CarRacingWM-v0", full_episode=True)
+    observation, info = driver["env"].reset(seed=phase2_config["episode_seed"])
+    # The memory starts at zero; encode the first frame.
+    driver["state"] = base_memory.initial_state(1)
+    encode_current_frame(driver, parts, observation)
+    # Warm-up: drive in the normal world with the pre-change model and policy (nothing is recorded).
+    drive_real_steps(driver, parts, base_memory, base_agent, phase2_config["warmup_steps"], None)
+    # THE CHANGE: switch the world of the running environment in place.
+    apply_change_to_env(driver["env"], change)
+    # Remember the memory at the moment of the change: every adaptation replays the buffer from here.
+    driver["start_state"] = driver["state"]
+    # Give the driver back.
+    return driver
+
+
+# What it does:
+#   Turns the buffer of real transitions into the data dictionary that adaptation uses.
+# Inputs:
+#   buffer: dictionary of lists with n transitions.   driver: the real-episode driver.   device: torch.device.
+# Returns:
+#   data: dictionary with "batch" ("z", "mu" (1, n + 1, 32), "action" (1, n + 1, 3), "reward",
+#   "reward_mask" (1, n + 1)), "state" (memory at the first transition) and "count" (n).
+def build_adaptation_data(buffer, driver, device):
+    # The number of transitions since the change.
+    count = len(buffer["z"])
+    # The latents of frames 0..n: the n recorded ones plus the current frame. Shape (1, n + 1, 32).
+    z = torch.cat(buffer["z"] + [driver["z"]], dim=0).unsqueeze(0).to(device)
+    mu = torch.cat(buffer["mu"] + [driver["mu"]], dim=0).unsqueeze(0).to(device)
+    # The actions of frames 0..n-1, plus zeros for frame n (never used). Shape (1, n + 1, 3).
+    action = torch.cat(buffer["action"] + [torch.zeros(1, 3)], dim=0).unsqueeze(0).to(device)
+    # The rewards after each action, plus a zero for frame n (never used). Shape (1, n + 1).
+    reward = torch.tensor(buffer["reward"] + [0.0], dtype=torch.float32).unsqueeze(0).to(device)
+    # Every reward is usable. Shape (1, n + 1).
+    reward_mask = torch.ones_like(reward)
+    # The memory at the first transition, moved to the device.
+    state = (driver["start_state"][0].to(device), driver["start_state"][1].to(device))
+    # Pack everything.
+    batch = {"z": z, "mu": mu, "action": action, "reward": reward, "reward_mask": reward_mask}
+    data = {"batch": batch, "state": state, "count": count}
+    # Give the data back.
+    return data
+
+
+# What it does:
+#   Builds the dream start states from the real states since the change: each frame's latent with the
+#   memory the ADAPTED model has at that frame.
+# Inputs:
+#   model: the adapted memory model.   data: dictionary from build_adaptation_data.
+# Returns:
+#   starts: dictionary with "z" (n + 1, 32), "h" (n + 1, 256), "c" (n + 1, 256).
+#   state: pair (h, c), the memory the adapted model has at the last frame (the agent's acting memory).
+def build_dream_starts(model, data):
+    # Lists for the start latents and memories.
+    z_list = []
+    h_list = []
+    c_list = []
+    # Begin at the memory of the first transition.
+    state = data["state"]
+    # No training here, so no gradients are needed.
+    with torch.no_grad():
+        # Go through frames 0..n.
+        for frame_index in range(data["count"] + 1):
+            # This frame's latent and the memory before it are one start state.
+            z = data["batch"]["z"][:, frame_index]
+            z_list.append(z)
+            h_list.append(state[0])
+            c_list.append(state[1])
+            # Roll the memory forward with the real action (not needed after the last frame).
+            if frame_index < data["count"]:
+                state = model.observe(z, data["batch"]["action"][:, frame_index], state)
+    # Stack the start states. The final memory is the agent's acting memory after the buffer.
+    starts = {"z": torch.cat(z_list, dim=0), "h": torch.cat(h_list, dim=0), "c": torch.cat(c_list, dim=0)}
+    # Give the starts and the memory after the last transition back.
+    return starts, state
+
+
+# What it does:
+#   Adapts the pre-change controller inside the adapted dream (no real data is used): PPO for a PPO policy,
+#   CMA-ES in the dream for the linear controller. Saves the result as policy.pt in the round folder.
+# Inputs:
+#   parts: the algorithm parts.   adapted: the adapted memory model.   starts: dream start states.
+#   paths: dictionary with the pre-change checkpoint files.   experiment_config: dictionary.   device: torch.device.
+#   round_dir: string, the round's output folder.   seed: integer.
+# Returns:
+#   agent: the adapted controller (on the device).
+def finetune_policy(parts, adapted, starts, paths, experiment_config, device, round_dir, seed):
+    # Every round starts from the pre-change controller.
+    agent = load_controller(parts, paths, device)
+    if is_linear(agent, parts):
+        # The linear controller: CMA-ES inside the adapted dream (DEVIATIONS W18), same budget for both algorithms.
+        config = experiment_config["phase2"]["dream_cmaes"]
+        dream_env = parts["DreamEnv"](adapted, starts, config["rollouts_per_candidate"], config["horizon"])
+        start_parameters = torch.load(paths["policy"], map_location="cpu")["parameters"].cpu().numpy()
+        best_parameters, best_fitness = parts["adapt_in_dream"](adapted, dream_env, start_parameters, config, seed,
+                                                                parts["log_message"])
+        agent.set_parameters_from_vector(best_parameters)
+        # Save it in the linear-controller format (policy.pt in the round folder).
+        parts["save_controller"](best_parameters, best_fitness, round_dir, "policy", agent.input_size, agent.action_size)
+        return agent
+    # A PPO policy: fine-tune with PPO in the adapted dream.
+    ppo_config = experiment_config["ppo"]
+    dream_env = parts["DreamEnv"](adapted, starts, ppo_config["num_dream_envs"], ppo_config["horizon"])
+    parts["train_ppo"](agent, dream_env, ppo_config, ppo_config["phase2_total_steps"], parts["log_message"], None)
+    parts["save_policy"](agent, os.path.join(round_dir, "policy.pt"))
+    # Give the policy back.
+    return agent
+
+
+# What it does:
+#   Says whether an adaptation changed the memory model at all.
+# Inputs:
+#   edits: list of dictionaries from adapt_memory.
+# Returns:
+#   True if at least one real edit was kept, False if the model is the pre-change model.
+def model_was_changed(edits):
+    # Go through the edits.
+    for edit in edits:
+        # "no_fine_tune" (World Models) is a note that nothing was done, not an edit.
+        if edit["type"] != "no_fine_tune":
+            return True
+    # No real edit: the model is unchanged.
+    return False
+
+
+# What it does:
+#   Turns the edit log into one short text for the CSV (no commas inside).
+# Inputs:
+#   edits: list of dictionaries.
+# Returns:
+#   text: string, for example "relink:dim1->rule2;relink:dim2->rule1".
+def describe_edits(edits):
+    # A list of short texts, one per edit.
+    pieces = []
+    for edit in edits:
+        # Start with the type of the edit.
+        piece = str(edit["type"])
+        # Add the action dimension and the rule if the edit has them (WTM edits).
+        if "action_dimension" in edit:
+            piece = piece + ":dim" + str(edit["action_dimension"]) + "->rule" + str(edit["rule"])
+        # Add the learning rate if the edit has one (World Models fine-tuning).
+        if "learning_rate" in edit:
+            piece = piece + ":lr" + str(edit["learning_rate"])
+        pieces.append(piece)
+    # Join the pieces with semicolons.
+    return ";".join(pieces)
+
+
+# What it does:
+#   Runs one round: adapt the memory, fine-tune the policy, save both, measure errors and real return.
+# Inputs:
+#   context: dictionary with everything that stays the same over the rounds ("args", "parts", "configs",
+#   "device", "paths", "base_model", "heldout_batch", "change_scale", "phase2_dir").
+#   data: dictionary from build_adaptation_data (the transitions since the change).
+# Returns:
+#   result: dictionary with the CSV values of this round, plus "memory" and "agent" (CPU copies for acting)
+#   and "state" (the acting memory after the buffer, on the CPU).
+def run_round(context, data):
+    # Shorter names.
+    parts = context["parts"]
+    args = context["args"]
+    experiment_config = context["configs"]["experiment"]
+    start_time = time.time()
+    # 1. Adapt the memory model (always starting from the pre-change model).
+    adapted, edits = adapt_memory(args.algo, context["base_model"], data, context["configs"])
+    # The dream starts and the acting memory under the adapted model.
+    starts, acting_state = build_dream_starts(adapted, data)
+    # 2. Fine-tune the policy in the adapted dream. If the memory model did not change (nothing known yet at
+    #    n = 0, or every edit rejected), there is nothing new to learn from: keep the pre-change policy.
+    #    (With the config flag off, the policy is fine-tuned in every round with n > 0 anyway.)
+    phase2_config = experiment_config["phase2"]
+    changed = model_was_changed(edits)
+    # This round's output folder.
+    round_dir = os.path.join(context["phase2_dir"], "round_" + str(data["count"]))
+    os.makedirs(round_dir, exist_ok=True)
+    round_paths = {"vae": context["paths"]["vae"], "memory": os.path.join(round_dir, "memory.pt"),
+                   "policy": os.path.join(round_dir, "policy.pt")}
+    if data["count"] == 0 or (phase2_config["skip_ppo_if_model_unchanged"] and not changed) or not phase2_config["adapt_controller"]:
+        # Keep the pre-change controller (copied into the round folder for the evaluation workers).
+        agent = load_controller(parts, context["paths"], context["device"])
+        shutil.copy(context["paths"]["policy"], round_paths["policy"])
+        policy_was_finetuned = False
+    else:
+        agent = finetune_policy(parts, adapted, starts, context["paths"], experiment_config, context["device"],
+                                round_dir, args.seed)
+        policy_was_finetuned = True
+    # Save this round's memory model, so the evaluation workers can load it.
+    parts["save_memory_model"](adapted, round_paths["memory"])
+    # 3a. Held-out prediction errors in the changed world (the same fixed set for both algorithms).
+    errors = measure_heldout(args.algo, adapted, context["heldout_batch"], context["change_scale"],
+                             phase2_config["heldout_rollout"])
+    # 3b. Real return in the changed world, with fixed evaluation seeds. If neither the model nor the policy
+    #     changed, the agent is the same as in the last unchanged round, so that evaluation is reused.
+    #     (The controller reads h from the memory model, so a changed model must be evaluated again even when
+    #     the controller itself is kept: with adapt_controller false this is the whole point of Figure 2.)
+    if not policy_was_finetuned and not changed and context["unchanged_returns"] is not None:
+        returns = context["unchanged_returns"]
+    else:
+        seeds = []
+        for episode_index in range(phase2_config["eval_episodes"]):
+            seeds.append(phase2_config["eval_seed_start"] + episode_index)
+        returns = parts["evaluate_policy"]("CarRacingWM-" + args.change + "-v0", seeds, round_paths,
+                                           phase2_config["eval_workers"], parts["log_message"])
+        # Remember the evaluation of the unchanged agent (same memory, same controller) for later unchanged rounds.
+        if not policy_was_finetuned and not changed:
+            context["unchanged_returns"] = returns
+    # Collect the results of this round.
+    # The theory after repair, for the log: the links and the rounded settings (WTM only).
+    theory = ""
+    if hasattr(adapted, "link"):
+        theory = "links" + str(adapted.link.tolist()).replace(",", "/").replace(" ", "") + " theta" + str(
+            [round(float(x), 2) for x in adapted.theta.flatten().tolist()]).replace(",", "/").replace(" ", "")
+    result = {"n": data["count"], "theory": theory, "heldout_state_error": errors["state_error"],
+              "heldout_rollout_error": errors["rollout_error"], "heldout_native_error": errors["native_error"],
+              "heldout_reward_error": errors["reward_error"], "return_mean": float(np.mean(returns)),
+              "return_std": float(np.std(returns)), "edits": describe_edits(edits),
+              "policy_finetuned": int(policy_was_finetuned), "wall_time_s": time.time() - start_time}
+    # CPU copies of the adapted model and policy, and the acting memory, for the next real steps.
+    result["memory"] = copy.deepcopy(adapted).to(torch.device("cpu"))
+    result["agent"] = copy.deepcopy(agent).to(torch.device("cpu"))
+    result["state"] = (acting_state[0].cpu(), acting_state[1].cpu())
+    # Give the result back.
+    return result
+
+
+# What it does:
+#   Loads everything that stays the same over the rounds.
+# Inputs:
+#   args: the parsed arguments.   parts: the algorithm parts.
+# Returns:
+#   context: dictionary (see run_round).
+def build_context(args, parts):
+    # Read the experiment config and work out the folders.
+    experiment_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.experiment_config))
+    experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
+    shared_dir = os.path.join(experiment_dir, "shared", str(args.seed))
+    run_name = args.algo
+    if args.run_name is not None:
+        run_name = args.run_name
+    run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
+    # The WTM repair config; the optional flag puts the re-link edit first.
+    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", "world_theory_model.yaml"))["repair"]
+    run_name = args.change
+    if args.relink_first:
+        repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
+        run_name = args.change + "_relink_first"
+    # The output folder of this run and the checkpoint files of the pre-change agent.
+    phase2_dir = os.path.join(run_dir, "phase2", run_name)
+    os.makedirs(phase2_dir, exist_ok=True)
+    paths = {"vae": os.path.join(shared_dir, "vae.pt"), "memory": os.path.join(run_dir, "memory.pt"),
+             "policy": os.path.join(run_dir, "policy.pt")}
+    # Seed the random numbers and choose the device.
+    torch.manual_seed(args.seed)
+    device = parts["pick_device"](experiment_config["compute"])
+    # The pre-change memory model on the device.
+    base_model = parts["load_memory_model"](paths["memory"], device)
+    # The fixed held-out set of this change (random policy, fixed seeds, the same for both algorithms).
+    heldout_series = parts["load_series"](os.path.join(shared_dir, "series_heldout_" + args.change + ".npz"))
+    heldout_batch = parts["make_sequence_batch"](heldout_series, np.arange(len(heldout_series["mu"])), device)
+    # The typical one-step change of each latent mean, from the Phase 1 training episodes. Shape (32,).
+    train_series = parts["load_series"](os.path.join(shared_dir, "series.npz"))
+    train_mu = train_series["mu"][~train_series["is_heldout"]]
+    change = train_mu[:, 1:, :] - train_mu[:, :-1, :]
+    change_scale = torch.from_numpy((change.reshape(-1, change.shape[2]).std(axis=0) + 1e-6).astype(np.float32)).to(device)
+    # Save the configs used by this run.
+    configs = {"experiment": experiment_config, "repair": repair_config}
+    parts["save_config"]({"seed": args.seed, "algo": args.algo, "change": args.change, "configs": configs},
+                         os.path.join(phase2_dir, "adapt_config_used.yaml"))
+    # Pack the context.
+    context = {"args": args, "parts": parts, "configs": configs, "device": device, "paths": paths,
+               "base_model": base_model, "heldout_batch": heldout_batch, "change_scale": change_scale,
+               "phase2_dir": phase2_dir, "unchanged_returns": None}
+    # Give it back.
+    return context
+
+
+# What it does:
+#   The main function: drive the real episode, and run one round at each n of the config.
+# Inputs: none (it reads the command line).   Returns: nothing.
+def main():
+    # Read the command-line arguments.
+    parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
+    parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
+    parser.add_argument("--change", required=True)
+    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--seed", type=int, default=0)
+    # WTM only: try the re-link edit before the settings edit.
+    parser.add_argument("--relink-first", action="store_true")
+    # The run folder name under runs/<experiment>/ (default: the algorithm name).
+    parser.add_argument("--run-name", default=None)
+    args = parser.parse_args()
+    # Get the chosen algorithm's functions and everything that stays the same over the rounds.
+    parts = load_algorithm_parts(args.algo)
+    log_message = parts["log_message"]
+    context = build_context(args, parts)
+    phase2_config = context["configs"]["experiment"]["phase2"]
+    # Start the real episode: warm-up in the normal world, then the change.
+    driver = start_real_episode(parts, context["paths"], args.change, phase2_config)
+    log_message("the world changed to " + args.change + " after " + str(phase2_config["warmup_steps"]) + " warm-up steps")
+    # The buffer of real transitions since the change, and the CSV file.
+    buffer = {"z": [], "mu": [], "action": [], "reward": []}
+    csv_file = open(os.path.join(context["phase2_dir"], "adapt_results.csv"), "w")
+    csv_file.write("algo,change,seed,n,heldout_state_error,heldout_rollout_error,heldout_native_error,"
+                   + "heldout_reward_error,return_mean,return_std,edits,policy_finetuned,theory,wall_time_s\n")
+    # The acting model and policy start as the pre-change ones (CPU copies).
+    cpu = torch.device("cpu")
+    acting_memory = parts["load_memory_model"](context["paths"]["memory"], cpu)
+    acting_agent = load_controller(parts, context["paths"], cpu)
+    # The random numbers of the exploration actions (fixed seed: the same actions for both algorithms).
+    exploration = None
+    if phase2_config["buffer_actions"] == "exploration":
+        exploration = np.random.default_rng(phase2_config["episode_seed"] + 1)
+    # Go through the rounds: n = 0, 1, 5, 20, 50, 100 real transitions since the change.
+    for target_count in phase2_config["rounds"]:
+        # Collect real transitions until the buffer holds n (exploration actions, or the agent's own controller).
+        drive_real_steps(driver, parts, acting_memory, acting_agent, target_count - len(buffer["z"]), buffer, exploration)
+        # Adapt, fine-tune the policy, and measure.
+        data = build_adaptation_data(buffer, driver, context["device"])
+        result = run_round(context, data)
+        # Write one CSV row and print the same numbers.
+        csv_file.write(args.algo + "," + args.change + "," + str(args.seed) + "," + str(result["n"]) + ","
+                       + str(result["heldout_state_error"]) + "," + str(result["heldout_rollout_error"]) + ","
+                       + str(result["heldout_native_error"]) + "," + str(result["heldout_reward_error"]) + ","
+                       + str(result["return_mean"]) + "," + str(result["return_std"]) + "," + result["edits"] + ","
+                       + str(result["policy_finetuned"]) + "," + result["theory"] + "," + str(round(result["wall_time_s"], 1)) + "\n")
+        csv_file.flush()
+        log_message("ROUND n=" + str(result["n"]) + " " + args.algo + " " + args.change + ": held-out 1-step error "
+                    + str(round(result["heldout_state_error"], 4)) + ", rollout error "
+                    + str(round(result["heldout_rollout_error"], 4)) + ", native error "
+                    + str(round(result["heldout_native_error"], 5)) + ", reward error "
+                    + str(round(result["heldout_reward_error"], 5)) + ", real return "
+                    + str(round(result["return_mean"], 1)) + " +- " + str(round(result["return_std"], 1))
+                    + ", edits [" + result["edits"] + "], " + str(round(result["wall_time_s"], 1)) + " s")
+        # The agent now acts with the adapted model and policy; its memory is the replayed one.
+        acting_memory = result["memory"]
+        acting_agent = result["agent"]
+        driver["state"] = result["state"]
+    # Close the CSV file and the environment.
+    csv_file.close()
+    driver["env"].close()
+
+
+# Run the main function when this file is run directly.
+if __name__ == "__main__":
+    # The printing helper for the final line (the World Models copy; both copies are identical).
+    from algorithms.world_models.data import log_message as log_final_line
+    # Catch any error so the log always ends with DONE or FAILED.
+    try:
+        main()
+        # The final line a wake-up looks for.
+        log_final_line("DONE")
+    except Exception as error:
+        # Say why the script failed, then pass the error on.
+        log_final_line("FAILED: " + repr(error))
+        raise

@@ -1,0 +1,142 @@
+# VARIANT of experiment_pilot.yaml: the WTM dream resamples the VAE noise each step (Gate 3 investigation).
+# Only wtm_dream_noise and wtm_reward_mode differ. Use with --run-name wtm_fresh_noise.
+
+# Name of the experiment: outputs go to runs/<experiment_name>/...
+experiment_name: pilot
+# Random seeds to run (pilot: 1 seed first, then 3).
+seeds: [0]
+
+# CPU budget.
+compute:
+  # The most CPU cores all running jobs together may use (user limit on faistos: 80).
+  max_total_cores: 80
+  # Worker processes for data collection and evaluation (each uses 1 torch thread = 1 core).
+  num_workers: 80
+  # Torch threads used by a training process (only matters when training on CPU).
+  train_threads: 16
+  # Where training runs: "cuda" uses a GPU when one is available, "cpu" never does.
+  device: cuda
+
+# Phase 1 data collection (official extract.py: 64 workers x 200 episodes, first 10,000 used).
+collect:
+  # Training worlds: new random physics at every reset.
+  env_id: CarRacingWM-Random-v0
+  # Number of random-policy episodes (pilot: 1,000-2,000 instead of 10,000; see DEVIATIONS.md).
+  num_episodes: 1000
+  # Fraction of the episodes held out to measure the memory models' loss.
+  heldout_fraction: 0.05
+
+# Normal-world data (standard car, random policy). The WTM fits its one settings table theta to it after
+# training and measures its noise floor epsilon_0 on the held-out part (paper, "After training").
+normal_world:
+  # The standard car.
+  env_id: CarRacingWM-v0
+  # Number of random-policy episodes.
+  num_episodes: 100
+  # Added to the episode seeds, so these tracks differ from the training tracks.
+  seed_offset: 500000
+  # Fraction of these episodes held out for epsilon_0.
+  heldout_fraction: 0.2
+
+# Phase 1 memory-model training (scripts/04_train_memory.py).
+memory:
+  # Controlled comparison: the MDN-RNN gets a reward head, so PPO in the dream has rewards for both algorithms.
+  # (configs/world_models.yaml keeps use_reward_head: false for the faithful port; this value overrides it.)
+  wm_use_reward_head: true
+  # Print a progress line every this many training steps.
+  log_every_steps: 100
+  # Measure the held-out loss and save a checkpoint every this many training steps.
+  eval_every_steps: 500
+  # WTM dream: "none" = deterministic (the task's definition), "vae" = clean mean + fresh VAE noise each step.
+  wtm_dream_noise: vae
+  # WTM reward network's next-latent convention: "persistent" (matches noise "none") or "fresh" (matches "vae").
+  wtm_reward_mode: fresh
+  # Temperature of the WTM dream noise in "vae" mode (noise x sqrt(temperature), as in the official dream).
+  wtm_dream_temperature: 1.0
+  # Number of training episodes used to fit the linear speed probe of Gate 2.
+  probe_train_episodes: 200
+
+# Phase 1 evaluation and optional extra data rounds.
+phase1:
+  # Normal-world env used for evaluation.
+  eval_env_id: CarRacingWM-v0
+  # Real episodes for the Phase 1 evaluation (Gate 3).
+  eval_episodes: 100
+  # Optional data rounds: collect with the PPO policy, add the data, retrain M and PPO.
+  num_data_rounds: 0
+  # Episodes collected per data round.
+  episodes_per_data_round: 20
+
+# PPO inside the dream (used by both algorithms).
+ppo:
+  # Parallel dream rollouts.
+  num_dream_envs: 1024
+  # Length H of one dream rollout.
+  horizon: 20
+  # Imagined steps of Phase 1 training.
+  phase1_total_steps: 2000000
+  # Imagined steps of each Phase 2 fine-tune. (The task suggests "e.g. 100k", but with 1024 dreams x 20 steps
+  # that is only 4 PPO updates; 500k gives 24 updates. The same budget is used for both algorithms.)
+  phase2_total_steps: 500000
+  # Adam learning rate.
+  learning_rate: 0.0003
+  # Discount factor.
+  gamma: 0.99
+  # GAE lambda.
+  gae_lambda: 0.95
+  # PPO clipping range.
+  clip_coefficient: 0.2
+  # Epochs over each batch of rollouts.
+  update_epochs: 4
+  # Minibatches per epoch.
+  num_minibatches: 8
+  # Weight of the entropy bonus.
+  entropy_coefficient: 0.0
+  # Weight of the value loss.
+  value_coefficient: 0.5
+  # Gradient norm limit (CleanRL default).
+  max_grad_norm: 0.5
+  # Hidden units of the policy and value networks.
+  hidden_size: 64
+  # Dream start states for Phase 1 come from this encoded series (normal world: series_normal.npz).
+  start_series: series_normal.npz
+  # Start states are cut from real episodes: this many cut times, each with this many episodes.
+  num_start_cuts: 40
+  episodes_per_cut: 100
+
+# Phase 2: the world changes.
+phase2:
+  # Changes in the pilot. The env id is CarRacingWM-<change>-v0.
+  changes: [SwapPedals, WeakGas]
+  # The change happens inside a real episode: the agent first drives this many steps in the normal world
+  # (this also skips CarRacing's zoom-in over the first 50 frames), then the world is switched in place.
+  warmup_steps: 60
+  # The seed (track) of that real episode.
+  episode_seed: 700000
+  # Cumulative numbers of real transitions since the change at which we adapt and evaluate.
+  rounds: [0, 1, 5, 20, 50, 100]
+  # Fixed held-out set in the changed env: random policy, fixed seeds, shared by both algorithms.
+  heldout_episodes: 20
+  # First seed of the held-out episodes.
+  heldout_seed_start: 900000
+  # Real evaluation episodes per round (50: with 20, PPO noise alone moved the return by about +-200).
+  eval_episodes: 50
+  # Worker processes per Phase 2 run for the real evaluation (two runs at a time stay within 80 cores).
+  eval_workers: 40
+  # If an adaptation round leaves the memory model unchanged, the policy is not fine-tuned again and the
+  # round reuses the evaluation of the last round with the same model (the PPO fine-tune is the main noise).
+  skip_ppo_if_model_unchanged: true
+  # The fair held-out state error: open-loop rollouts of this many steps, starting every start_every frames
+  # from first_start (after CarRacing's zoom-in), from a sampled z and the memory built from the real past.
+  heldout_rollout:
+    horizon: 10
+    start_every: 50
+    first_start: 50
+  # First seed of the evaluation episodes.
+  eval_seed_start: 800000
+  # Learning rates tried when fine-tuning the MDN-RNN (best on a held-out 20% is used).
+  wm_finetune_learning_rates: [0.00001, 0.0001, 0.001]
+  # Gradient steps of the MDN-RNN fine-tune.
+  wm_finetune_num_steps: 200
+  # Fewest transitions needed before the MDN-RNN is fine-tuned (the same minimum as the WTM's fine-tune edit).
+  wm_finetune_min_transitions: 5

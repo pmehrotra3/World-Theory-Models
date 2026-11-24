@@ -1,0 +1,3 @@
+[submodule "references/WorldModelsExperiments"]
+	path = references/WorldModelsExperiments
+	url = https://github.com/hardmaru/WorldModelsExperiments.git
