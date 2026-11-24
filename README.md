@@ -19,7 +19,7 @@ Results and figures: open `reports/final_report.html`.
     git clone --recurse-submodules https://github.com/pmehrotra3/World-Theory-Models.git
     cd World-Theory-Models
     python -m venv .venv
-    .venv/bin/pip install -r requirements.txt pytest
+    .venv/bin/pip install -r requirements.txt
     .venv/bin/python -m pytest tests/ -q
 
 ## Run (from the project root)
@@ -80,3 +80,10 @@ Each folder in `algorithms/` is self-contained and shares no code with the other
 
 `SwapPedals`, `WeakGas`, `NoBrake`, `NoGas`, `FlipSteer`, `WeakSteer`, `LowGrip`, `SwapPedalsWeakSteer`
 (environment id `CarRacingWM-<name>-v0`).
+
+## DeepMind Control Suite environments
+
+All 51 tasks of the suite (19 domains) are available from 64x64 pixels as `DMCWM-<domain>-<task>-v0`. Five of them
+also have randomized worlds (`-Random-v0`) and altered worlds: `cheetah-run`, `walker-walk`, `hopper-stand`,
+`finger-spin` and `reacher-easy`. The altered worlds are listed in `envs/dmc/tasks.py`, for example
+`DMCWM-cheetah-run-swap_0_3-v0`. The training scripts support CarRacing only so far.

@@ -14,3 +14,7 @@ pandas
 matplotlib
 # Resizing frames to 64x64.
 pillow
+# The DeepMind Control Suite (MuJoCo): the pixel environments in envs/dmc.
+dm_control
+# Running the tests.
+pytest

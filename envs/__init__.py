@@ -6,14 +6,19 @@
 # Which scripts use it:
 #   Every script and test that creates an environment starts with "import envs".
 
-# os lets us set environment variables.
+# os lets us set environment variables; sys tells which operating system this is.
 import os
+import sys
 # gymnasium holds the registry of environment IDs.
 import gymnasium
 
 # Tell SDL (used by pygame inside CarRacing) to draw without a screen, for headless runs.
 # setdefault keeps the user's own value if SDL_VIDEODRIVER is already set.
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+# On Linux, tell MuJoCo (the DMC tasks) to draw without a screen. This must be set BEFORE dm_control is imported,
+# so scripts import "envs" first. The user's own value is kept.
+if sys.platform.startswith("linux"):
+    os.environ.setdefault("MUJOCO_GL", "egl")
 
 # Every environment ID and the function that builds it ("module:function").
 ENV_ENTRY_POINTS = [
@@ -44,3 +49,37 @@ for env_id_and_entry_point in ENV_ENTRY_POINTS:
     if env_id not in gymnasium.registry:
         # Register the ID. disable_env_checker=True because our inner env is already checked by Gymnasium.
         gymnasium.register(id=env_id, entry_point=entry_point, disable_env_checker=True)
+
+# The DeepMind Control Suite, from pixels. Only names are handled here: MuJoCo is loaded when an env is made.
+from envs.dmc.tasks import DMC_TASKS, ALTERED_TASKS, ALTERED_CHANGES, dmc_env_id
+
+# A plain list of every DMC environment ID, and the IDs of the altered worlds alone.
+ALL_DMC_ENV_IDS = []
+ALTERED_DMC_ENV_IDS = []
+# The ID, entry point and fixed inputs of every DMC environment.
+DMC_ENTRY_POINTS = []
+# One standard environment per task of the suite.
+for domain_and_tasks in DMC_TASKS:
+    for task_name in domain_and_tasks[1]:
+        task_inputs = {"domain": domain_and_tasks[0], "task": task_name}
+        full_name = domain_and_tasks[0] + "-" + task_name
+        # The tasks of the experiment use the class whose physics can be changed.
+        if full_name in ALTERED_TASKS:
+            DMC_ENTRY_POINTS.append([dmc_env_id(domain_and_tasks[0], task_name), "envs.dmc.worlds:make_world_env",
+                                     task_inputs])
+            # Their randomized training worlds.
+            DMC_ENTRY_POINTS.append(["DMCWM-" + full_name + "-Random-v0", "envs.dmc.worlds:make_random_env", task_inputs])
+            # Their altered worlds.
+            for change_name in ALTERED_CHANGES[full_name]:
+                altered_id = "DMCWM-" + full_name + "-" + change_name + "-v0"
+                ALTERED_DMC_ENV_IDS.append(altered_id)
+                DMC_ENTRY_POINTS.append([altered_id, "envs.dmc.worlds:make_world_env",
+                                         {"domain": domain_and_tasks[0], "task": task_name, "change_name": change_name}])
+        else:
+            DMC_ENTRY_POINTS.append([dmc_env_id(domain_and_tasks[0], task_name), "envs.dmc.base:make_dmc_env",
+                                     task_inputs])
+# Register them all.
+for dmc_entry in DMC_ENTRY_POINTS:
+    ALL_DMC_ENV_IDS.append(dmc_entry[0])
+    if dmc_entry[0] not in gymnasium.registry:
+        gymnasium.register(id=dmc_entry[0], entry_point=dmc_entry[1], kwargs=dmc_entry[2], disable_env_checker=True)

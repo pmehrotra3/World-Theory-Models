@@ -1,5 +1,15 @@
 # PROGRESS
 
+## DMC (2026-11-24 00:00 CST) - user asked for 5 tasks that fit in 2 days for all three algorithms, with altered worlds
+- Suite: 19 domains, 51 tasks, all registered as DMCWM-<domain>-<task>-v0 (64x64 pixels). 35 tests pass.
+- CHOSEN: cheetah-run, walker-walk, hopper-stand, finger-spin, reacher-easy (envs/dmc/tasks.py ALTERED_TASKS).
+  Randomized worlds + 30 altered worlds (disable / weak50 / swap / flip / low_friction or high_damping; cheetah also
+  has all 8 of neotm.py). Every change visibly changes the frames; none of the 5 tasks stands still (0-1% still).
+- Rendering on faistos: use MUJOCO_EGL_DEVICE_ID=3 (= physical GPU 0, the freest on 11-24; CHECK first), ~9,000
+  frames/s with 40-80 processes, ~5 GB GPU memory at 80. Device 0-2 were 4x slower per process.
+- NOT DONE: the algorithms and scripts still assume CarRacing (3 actions, true_state 11, off-field reward, action
+  mapping, one 1000-frame episode length). Nothing has been trained on DMC. Plan given to the user, waiting.
+
 ## THREE ALGORITHMS (2026-11-23 23:40 CST)
 - algorithms/: world_models, world_theory_model (normal, no aux head code), world_theory_model_aux. --algo takes these
   names. Runs renamed: wm_cmaes->world_models, wtm_cmaes->world_theory_model, wtm_aux2->world_theory_model_aux,
@@ -249,6 +259,8 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-23 23:41 CST - tick: no experiment running. The leftover pytest from the interrupted DMC command ended by itself (result not seen).
+  DMC work stays stopped and uncommitted; main is at the three-algorithm split. Disk 24 GB. Waiting for the user.
 - 2026-11-23 23:13 CST - tick: nothing running on faistos, disk 25 GB, all gates done. Added the CORRECTIONS
   section above. Repo created and everything pushed at 9c3b9c0; this PROGRESS.md edit is not pushed.
   Next (user's call): correct the report + "nothing changes" baseline; then the missing envs; which 12 envs?
