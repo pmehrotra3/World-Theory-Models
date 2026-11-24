@@ -1,5 +1,19 @@
 # PROGRESS
 
+## RUNNING JOBS (faistos, started 2026-11-24 00:45-00:50 CST) - READ FIRST
+- Four chains in .claude/jobs, logs in runs/logs/*_chain.log, per-task logs in runs/logs/<env>/:
+  data_chain (PID 3720855) collect -> VAE -> encode, 5 tasks, 90 workers;
+  memory_chain (3738166) 15 memory trainings on the GPUs, max 6 at once, 3 tries each;
+  controller_chain (3738167) CMA-ES 60 workers, 100 generations, 100-episode evals (normal + altered), then retraining
+  (10 generations) in Disable0 and Swap*;  adapt_chain (3738168) 07_adapt, 4 at once x 8 workers, then 08_figures.
+- Each chain waits for the previous one through "<env> data done", the memory logs' DONE, "<env> <algo> controller done".
+  End markers: "ALL DONE (data|memory|controllers|adaptation)". A chain can be restarted: finished steps are skipped
+  (except 06 and 07, which are simply redone).
+- ~/wtm_smoke.sh = tiny end-to-end test (output ~/wtm_smoke.out, runs/smoke_cheetah_run); delete its outputs when it has
+  printed SMOKE_FINISHED (they are my own test files), also ~/wtm_smoke*, ~/wtm_scale.py, ~/wtm_cr*.
+- Data note: the official random policy moves the cheetah less than uniform actions (0.42 vs 1.39 pixel change per step,
+  2-7% still frames). Kept, to stay with the paper's procedure.
+
 ## MUJOCO TASKS (2026-11-24) - user said "yes sure this works, build everything"; CPU LIMIT NOW 100 CORES
 - One self-contained folder per environment (user instruction): envs/{carracing,cheetah_run,walker_walk,hopper_stand,
   finger_spin,reacher_easy}, configs/<env>/, runs/<env>/. Every script takes --env. The common envs/dmc (51 tasks) is

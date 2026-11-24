@@ -137,8 +137,8 @@ phase2:
   heldout_seed_start: 900000
   # Real evaluation episodes per round (50: with 20, PPO noise alone moved the return by about +-200).
   eval_episodes: 50
-  # Worker processes per Phase 2 run for the real evaluation (two runs at a time stay within 100 cores).
-  eval_workers: 50
+  # Worker processes per Phase 2 run for the real evaluation (several runs share the cores).
+  eval_workers: 8
   # How the transitions since the change are collected: "exploration" = uniformly random actions (in [-1, 1])
   # with fixed seeds, the same for both algorithms; "policy" = the agent's own
   # controller.

@@ -9,6 +9,15 @@
 # Which scripts use it:
 #   envs/__init__.py registers it. envs/hopper_stand/randomized.py and envs/hopper_stand/changed.py build on it.
 
+# os reads and sets environment variables.
+import os
+
+# With many worker processes, spread the drawing over several GPUs: RENDER_DEVICES="0,1,2" gives each process one of
+# these device numbers. This must be set BEFORE dm_control is imported.
+if "RENDER_DEVICES" in os.environ:
+    render_devices = os.environ["RENDER_DEVICES"].split(",")
+    os.environ["MUJOCO_EGL_DEVICE_ID"] = render_devices[os.getpid() % len(render_devices)]
+
 # gymnasium provides the Env class and the spaces.
 import gymnasium
 # mujoco is the physics engine under dm_control.
