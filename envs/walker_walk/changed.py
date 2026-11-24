@@ -25,6 +25,9 @@ CHANGES = {
     "FlipAll": {"motor_strength": {0: -1.0, 1: -1.0, 2: -1.0, 3: -1.0, 4: -1.0, 5: -1.0}},
     # MASSIVE. The commands of the two halves of the body are crossed, motor by motor. Repair: re-link every motor.
     "SwapSides": {"swap": [0, 3, 1, 4, 2, 5]},
+    # MASSIVE. In both legs, the commands of hip and knee are crossed. (SwapSides is not massive for this robot: its two
+    # legs are identical, so crossing them changes almost nothing.) Repair: re-link four motors.
+    "SwapHipKnee": {"swap": [0, 1, 3, 4]},
     # MASSIVE. The first half of the motors does nothing. Repair: unlink them.
     "DisableHalf": {"motor_strength": {0: 0.0, 1: 0.0, 2: 0.0}},
     # MASSIVE. Every motor has a fifth of its strength. Repair: settings.

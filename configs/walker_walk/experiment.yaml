@@ -14,7 +14,7 @@ environment:
   # Entry of the true state that the linear probe predicts (the horizontal speed).
   probe_state_index: 10
   # Altered worlds in which every agent is evaluated without adaptation.
-  evaluation_changes: [DisableHalf, WeakAll, SwapSides, FlipAll, HeavyGravity]
+  evaluation_changes: [DisableHalf, WeakAll, SwapHipKnee, FlipAll, HeavyGravity]
 # Random seeds to run.
 seeds: [0]
 
@@ -120,7 +120,7 @@ ppo:
 phase2:
   # The changes: one MASSIVE change per kind of repair (it alters at least 60 percent of the motion that the same
   # actions cause over 5 steps). The env id is WalkerWalkWM-<change>-v0.
-  changes: [DisableHalf, WeakAll, SwapSides, FlipAll, HeavyGravity]
+  changes: [DisableHalf, WeakAll, SwapHipKnee, FlipAll, HeavyGravity]
   # The change happens inside a real episode: the agent first acts this many steps in the normal world,
   # then the world is switched in place.
   warmup_steps: 60

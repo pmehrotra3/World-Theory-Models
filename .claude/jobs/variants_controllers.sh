@@ -10,9 +10,9 @@ for v in world_models_rollout world_theory_model_rollout world_theory_model_aux_
   tail -n 1 $L/04_train_memory_$v.log | grep -q DONE || { echo "$v has no memory, skipped"; continue; }
   $P .claude/jobs/variants_errors.py > $L/variants_errors.log 2>&1
   a=$(echo $v | sed 's/_rollout$//; s/_direct$//')
-  $P scripts/05_train_controller.py --env cheetah_run --algo $a --run-name $v --method cmaes --workers 24 > $L/05_$v.log 2>&1 || { echo "FAILED 05 $v"; continue; }
-  $P scripts/06_evaluate.py --env cheetah_run --algo $a --run-name $v --workers 24 > $L/06_$v.log 2>&1
-  for c in $changes; do $P scripts/06_evaluate.py --env cheetah_run --algo $a --run-name $v --workers 24 --env-id CheetahRunWM-$c-v0 > $L/06_${v}_$c.log 2>&1; done
+  $P scripts/05_train_controller.py --env cheetah_run --algo $a --run-name $v --method cmaes --workers 14 > $L/05_$v.log 2>&1 || { echo "FAILED 05 $v"; continue; }
+  $P scripts/06_evaluate.py --env cheetah_run --algo $a --run-name $v --workers 14 > $L/06_$v.log 2>&1
+  for c in $changes; do $P scripts/06_evaluate.py --env cheetah_run --algo $a --run-name $v --workers 14 --env-id CheetahRunWM-$c-v0 > $L/06_${v}_$c.log 2>&1; done
   echo "$v controller and evaluations done $(date -u)"
 done
 $P .claude/jobs/variants_errors.py > $L/variants_errors.log 2>&1

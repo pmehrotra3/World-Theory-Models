@@ -55,7 +55,7 @@ for env_id_and_entry_point in ENV_ENTRY_POINTS:
 # Each row: folder, ID prefix, names of the altered worlds.
 MUJOCO_ENVIRONMENTS = [
     ["cheetah_run", "CheetahRunWM", ["Disable0", "Disable1", "Disable2", "Disable3", "Disable4", "Disable5", "Weak3", "Swap03", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
-    ["walker_walk", "WalkerWalkWM", ["Disable0", "Weak3", "Swap03", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
+    ["walker_walk", "WalkerWalkWM", ["Disable0", "Weak3", "Swap03", "Flip0", "LowFriction", "FlipAll", "SwapSides", "SwapHipKnee", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
     ["hopper_stand", "HopperStandWM", ["Disable0", "Weak2", "Swap02", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HeavyGravity", "HugeDamping"]],
     ["finger_spin", "FingerSpinWM", ["Disable0", "Weak1", "Swap01", "Flip0", "LowFriction", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HugeDamping"]],
     ["reacher_easy", "ReacherEasyWM", ["Disable0", "Weak1", "Swap01", "Flip0", "HighDamping", "FlipAll", "SwapSides", "DisableHalf", "WeakAll", "StrongAll", "HugeDamping"]],

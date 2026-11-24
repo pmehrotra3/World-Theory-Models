@@ -275,6 +275,13 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 11:37 CST - tick: no errors. Walker SwapSides is NOT massive (identical legs; WM 511 vs 524): replaced by
+  SwapHipKnee in walker's config (walker_fix.sh collects, encodes and evaluates it; log walker_fix.log). NOTE: adapt2
+  runs --relink-first only for SwapSides, so walker's SwapHipKnee relink-first must be run by hand; retraining2 uses
+  SwapSides for walker. Massive zero-shot, walker (normal/DisableHalf/WeakAll/FlipAll/HeavyGravity): WM 524/64/28/39/84,
+  WTM 337/71/27/64/54, aux 480/57/27/40/86. Variant controllers restarted with 14 workers (we had touched 104 cores).
+  Variants, 10-step normal-world error: WM 0.845 -> rollout 0.786 (1-step 0.683 -> 0.533); WTM 1.361, aux 1.086 (variants
+  still training). Hopper WTM controller done (gen 100), mean 339 in training.
 - 2026-11-24 11:25 CST - user: try BOTH fixes for the WTM's 10-step error. Implemented: A = multi-step loss (rollout_weight
   1, horizon 10, 4 starts per episode) identical for MDN-RNN, WTM and WTM aux; B = prediction: direct (next latent itself)
   for both WTMs. Configs configs/cheetah_run/{rollout,direct}/, runs runs/cheetah_run/<algo>_{rollout,direct}. Old models
