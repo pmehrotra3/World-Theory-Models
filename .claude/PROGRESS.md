@@ -275,6 +275,16 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-24 12:20 CST - user: retrain the controller and see. Added --memory-file/--tag to 05. retrain_test.sh (log
+  retrain_test.log): cheetah SwapSides + DisableHalf, WTM and WM, memories original / r500 / r2500, 20 generations, 16
+  workers, EVAL every 2 gens. Compares retraining on an unrepaired vs a repaired memory, same budget. WTM aux not included.
+- 2026-11-24 12:14 CST - tick: no errors. Cheetah WTM massive adaptation at n=2500 (SwapSides, DisableHalf), n=500 (WeakAll).
+  Hopper aux controller gen 37, mean 8. Variants (of 4000): rollout WTM 1000+, aux 1200; direct WTM 1000+, aux 900. WM
+  rollout controller gen 17, mean 151 (plain WM had ~120 there). Reacher WTMs 1600/1500. CPU 81, disk 15 GB.
+- 2026-11-24 11:54 CST - tick: no errors. HOPPER WTM 391 vs WM 157 (normal, 100 ep). All massive worlds stop every hopper
+  agent (1-6). Walker SwapHipKnee (WM/WTM/aux): 30/41/54, so it IS massive. Cheetah WTM massive adaptation at n=50-100.
+  Variants: WTM/aux rollout 600-700, direct 500-600 of 4000; WM rollout controller gen 8, mean 108. Reacher WTMs 1100.
+  CPU 83 cores, disk 15 GB. Results synced to the laptop (not pushed).
 - 2026-11-24 11:37 CST - tick: no errors. Walker SwapSides is NOT massive (identical legs; WM 511 vs 524): replaced by
   SwapHipKnee in walker's config (walker_fix.sh collects, encodes and evaluates it; log walker_fix.log). NOTE: adapt2
   runs --relink-first only for SwapSides, so walker's SwapHipKnee relink-first must be run by hand; retraining2 uses

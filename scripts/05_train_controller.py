@@ -185,7 +185,13 @@ def train_with_cmaes(args, parts, experiment_config):
         settings["env_id"] = experiment_config["environment"]["id_prefix"] + "-" + args.change + "-v0"
         checkpoint = torch.load(os.path.join(run_dir, "policy.pt"), map_location="cpu")
         settings["start_parameters"] = checkpoint["parameters"].numpy()
-        settings["run_dir"] = os.path.join(run_dir, "retrain", args.change)
+        retrain_name = args.change
+        if args.tag is not None:
+            retrain_name = args.change + "_" + args.tag
+        settings["run_dir"] = os.path.join(run_dir, "retrain", retrain_name)
+        # The memory the controller reads its features from.
+        if args.memory_file is not None:
+            paths["memory"] = os.path.join(PROJECT_ROOT, args.memory_file)
         os.makedirs(settings["run_dir"], exist_ok=True)
     if args.workers is not None:
         settings["num_workers"] = args.workers
@@ -228,6 +234,11 @@ def main():
     # Retrain the controller in an ALTERED world (CMA-ES only): start at the trained controller policy.pt and search in
     # <id_prefix>-<change>-v0. The result goes to <run folder>/retrain/<change>/ (policy.pt is not touched).
     parser.add_argument("--change", default=None)
+    # The memory model of a retraining (path relative to the project root; None = the run's own memory.pt), for example
+    # the memory repaired by scripts/07_adapt.py: runs/cheetah_run/world_theory_model/0/phase2/SwapSides/round_500/memory.pt.
+    # With --tag, the output folder becomes <run folder>/retrain/<change>_<tag>/.
+    parser.add_argument("--memory-file", default=None)
+    parser.add_argument("--tag", default=None)
     # Optional CMA-ES numbers of a retraining (None = the config values).
     parser.add_argument("--generations", type=int, default=None)
     parser.add_argument("--eval-every", type=int, default=None)

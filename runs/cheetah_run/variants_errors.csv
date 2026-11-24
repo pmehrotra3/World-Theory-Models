@@ -1,0 +1,6 @@
+model,step1,mean1to10,mean1to30,step30
+nothing changes,1.3143,5.4122,6.8388,7.9742
+world_models,0.6830,0.8448,1.0366,1.4498
+world_models_rollout,0.5329,0.7857,0.9940,1.4305
+world_theory_model,0.3440,1.3612,2.2385,3.5737
+world_theory_model_aux,0.3205,1.0863,2.0295,3.8281
