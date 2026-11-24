@@ -214,7 +214,25 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - 217 episodes collected on the laptop before the "run on obsidian" instruction are in runs/pilot/shared/0/episodes
   on the laptop. They are unused; never delete them without asking.
 
+## CORRECTIONS (2026-11-23 23:13 CST) - these OVERRIDE the older LOG / GATE 4 text and reports/final_report.html
+- Correct SwapPedals links are [0,2,1]. WTM [z,E] re-link-first at n=20 gave [-1,2,2] (steer unlinked, both pedals
+  on the brake rule): NOT the right repair, although its error fell. Only wtm_aux2 reached [0,2,1], at n=100, with
+  no error gain. The first wtm_aux pass found the swap at n=5 and then over-edited it.
+- Repair DOES damage models: on WeakGas every WTM version had a round with a higher 10-step error (up to ~2x).
+- No evidence yet that the WTM adapts faster: error is usually lowest at n=0 ("first n = 0" = no learning measured).
+- The WTM-vs-WM error gap exists in the normal world too and may reflect the "predict a change" design. A
+  "nothing changes" baseline was NEVER run. "The random driver mostly brakes" was never tested.
+- "890 vs 882" is WM vs the best of 4 WTM versions. Example start frames were moved to 60,130 after 100,400,700
+  were mostly off the track. The aux SwapPedals/WeakGas returns quoted in chat were 50-episode Phase 2 values.
+- wtm_cmaes/0/phase2_v1_dream_adapt holds PARTIAL output of a killed job, not a first pass.
+- Coverage: 8 changed envs exist (not 12). Zero-shot missing for wtm_aux and wtm_aux2 in all 8 (16 evals).
+  Phase 2 done only for SwapPedals and WeakGas (6 envs missing). The report is NOT corrected yet.
+- Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
+
 ## LOG (newest first)
+- 2026-11-23 23:13 CST - tick: nothing running on faistos, disk 25 GB, all gates done. Added the CORRECTIONS
+  section above. Repo created and everything pushed at 9c3b9c0; this PROGRESS.md edit is not pushed.
+  Next (user's call): correct the report + "nothing changes" baseline; then the missing envs; which 12 envs?
 - 2026-11-23 ~20:30 CST — three loop ticks arrived together; ssh to faistos timed out (port 22 block again, as on
   11-21/11-22). Nothing of ours was running there (confirmed 18:33), all deliverables are already on the laptop,
   so nothing is lost. Pilot complete; waiting for the user.
