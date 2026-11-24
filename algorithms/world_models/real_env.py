@@ -3,7 +3,7 @@
 #   parallel worker processes for evaluation. It can also record every transition with the memory (h, c)
 #   the agent had at that moment, which Phase 2 needs to adapt the memory model.
 # NOTE: algorithms/world_theory_model/real_env.py is a separate copy of this file. Each algorithm folder is
-#   self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   self-contained on purpose, so a change here must be repeated there by hand.
 # Which official file it ports:
 #   The episode loop follows WorldModelsExperiments/carracing/model.py lines 154-239 (function simulate).
 # Which scripts use it:

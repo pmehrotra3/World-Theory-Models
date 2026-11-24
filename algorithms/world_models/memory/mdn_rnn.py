@@ -329,7 +329,7 @@ class MDNRNN(MemoryModel):
                 # The SAMPLED next z, the same kind of latent the dream gives it (an MDN sample).
                 next_latent = target_z
             else:
-                # The real next latent MEAN (the original plan; breaks in the dream, see DEVIATIONS.md).
+                # The real next latent MEAN (does not match what the dream gives it).
                 next_latent = batch["mu"][:, 1:, :]
             # Predict the reward of every transition. Shape (batch, L-1).
             predicted_reward = self.predict_reward(input_z, input_action, next_latent, lstm_output)

@@ -66,12 +66,12 @@
 
 <h1>World Theory Models vs. World Models on CarRacing</h1>
 <p class="lede">Same vision, same controller, different memory. Does a theory-like memory (rules, settings, links) predict as well, drive as well, and recover faster when the world changes?</p>
-<p class="muted">Generated {{DATE}} from the runs in <code>runs/pilot</code>. Every number here is read from the run files; the method notes are in <code>DEVIATIONS.md</code> and <code>references/</code>.</p>
+<p class="muted">Generated {{DATE}} from the runs in <code>runs/carracing</code>. The tables are read from the run files.</p>
 
 <div class="key">
-  <div><b>890 vs 882</b><span>normal-world return, World Models vs. the best WTM (100 episodes, same seeds); with two CMA-ES seeds, World Models 884 vs. WTM 877</span></div>
-  <div><b>3–60×</b><span>lower open-loop prediction error for the WTM than for the MDN-RNN, in the normal and in the changed worlds</span></div>
-  <div><b>20 transitions</b><span>let the WTM's re-link stage find the gas→brake rule under SwapPedals (error 0.75 → 0.03); the MDN-RNN gets worse when fine-tuned</span></div>
+  <div><b>884 vs 877</b><span>normal-world return, World Models vs. WTM with aux head (mean of two controller seeds, 100 episodes each)</span></div>
+  <div><b>Lower short-range error</b><span>10-step prediction error of every WTM version is below the MDN-RNN's in both changed worlds; the gap shrinks over 30 steps and reverses in the WeakGas example. A "nothing changes" baseline is still needed to interpret the size of the gap</span></div>
+  <div><b>Not shown yet</b><span>faster adaptation: in most runs the error was already lowest before any adaptation, and no agent recovers from swapped pedals</span></div>
 </div>
 
 <h2>1. What was built</h2>
@@ -136,7 +136,7 @@
   <text class="small" x="642" y="258">1 refit settings θ   2 re-link a_i → other rule / none / swap</text>
   <text class="small" x="642" y="274">3 new rule from a spare code   4 fine-tune everything</text>
   <text class="small" x="642" y="292">keep an edit only if it removes a clear share of the buffer error</text>
-  <text class="small" x="642" y="306">(Eq. 14) and does not raise the held-out error (W21)</text>
+  <text class="small" x="642" y="306">(Eq. 14) and does not raise the buffer held-out error</text>
 </svg>
 <p>The WTM follows the HalfCheetah reference implementation (<code>.claude/neotm.py</code>, class <code>NEOTM</code>) with three changes for pixels: the state is the VAE latent, the model predicts the <i>change</i> of the latent mean in units of its typical one-step change, and an LSTM memory <i>h</i> (256) feeds every network because a single frame does not contain speed. All networks are 256-wide SiLU MLPs (u: 2 layers, μ: 3, g: 2, ν: 2). Training is the same recipe as the MDN-RNN (same data, batches, steps, optimizer, clipping) plus one setting vector per training episode with an L2 penalty, so settings only hold what differs between episodes. After training everything is frozen, one θ is fitted to the normal world, and its held-out error is the noise floor ε₀.</p>
 <p>Four WTM versions were trained to find out what the memory needs: <b>[z E]</b> (the reference design: the LSTM sees only the rules' total effect, never the raw action), <b>[z a]</b> (the LSTM sees the raw action like the MDN-RNN), <b>[z a] + aux head</b> (plus a mixture-density head on <i>h</i> with the MDN-RNN's loss during training, so <i>h</i> encodes the state the way the MDN-RNN's does) and <b>[z a] + strong aux head</b> (weight 4, heads at t+1, t+5, t+10).</p>
@@ -149,63 +149,67 @@
 
 <h2>2. Normal world: driving and prediction</h2>
 <p>The table lists the return of the final controller, the second CMA-ES seed where it was run, the mean-solution checkpoints during CMA-ES (64 episodes each), and the memory model's own held-out numbers (one-step state error in the model's own units, reward error, and R² of a linear read-out of car speed from [z, h]; z alone gives 0.36).</p>
-{{GATE3}}
-<p>World Models reaches 890; the WTM versions 844–882. The auxiliary head closes the gap of the [z a] version (844 → 873 → 882 with the stronger head), and the second seeds land within 10–20 points of the first runs, so the remaining difference is of the size of seed noise. The paper reports 906 ± 21 for World Models on the older CarRacing-v0; our port with the official weights scores 773 on v3 (different renderer), so all numbers here are on the same v3 footing.</p>
+{{NORMAL_WORLD}}
+<p>World Models reaches 890; the WTM versions 844–882. The auxiliary head closes the gap of the [z a] version (844 → 873 → 882 with the stronger head), and the second seeds land within 6–12 points of the first runs, so the differences are comparable to run-to-run variation. Four WTM versions were trained, so the best of them should not be read as a single planned comparison. The paper reports 906 ± 21 for World Models on the older CarRacing-v0; our port with the official weights scores 773 on v3 (different renderer), so all numbers here are on the same v3 footing.</p>
 
 <h3>What the models see and predict</h3>
 <div class="two">
-  <figure><img alt="VAE reconstructions" src="{{IMG:runs/pilot/shared/0/vae_reconstructions.png}}"><figcaption>V: real frames (top) and their VAE reconstructions (bottom).</figcaption></figure>
+  <figure><img alt="VAE reconstructions" src="{{IMG:runs/carracing/shared/0/vae_reconstructions.png}}"><figcaption>V: real frames (top) and their VAE reconstructions (bottom).</figcaption></figure>
 </div>
-<figure><img alt="Open-loop prediction examples, normal world" src="{{IMG:runs/pilot/figures/examples_normal.png}}"><figcaption>Open-loop prediction with the real actions from two start frames of a held-out episode: the real next frames, the VAE's own reconstruction of them (the best any latent prediction can look), and the decoded predictions of the MDN-RNN and the WTM for 10 steps. Both keep the road; the WTM's frames stay closer to the reconstruction for longer.</figcaption></figure>
+<figure><img alt="Open-loop prediction examples, normal world" src="{{IMG:runs/carracing/figures/examples_normal.png}}"><figcaption>Open-loop prediction over 30 steps with the real actions, from frames 60 and 130 of a held-out episode: real frames, their VAE reconstruction, each model's decoded prediction, and a heat map of where the prediction differs from the reconstruction (same colour scale for both models). The start frames were chosen so that the car is on the track; later frames of this random-driver episode are mostly off it.</figcaption></figure>
+<div class="two">
+  <figure><img alt="Error per step, normal world" src="{{IMG:runs/carracing/figures/examples_normal_error_curve.png}}"><figcaption>Normal world: error per rollout step (log scale).</figcaption></figure>
+  <figure><img alt="Error per step, SwapPedals" src="{{IMG:runs/carracing/figures/examples_SwapPedals_error_curve.png}}"><figcaption>SwapPedals: error per rollout step (log scale).</figcaption></figure>
+</div>
 {{EXAMPLES}}
-<p class="muted">Error = squared distance between the predicted and the real latent mean, in units of the typical one-step change, averaged over the start frames of the example figures. This is the same fair measure used in Phase 2: both models start from the real mean, so the WTM gets no credit for merely copying its noisy input.</p>
+<p class="muted">Error = squared distance between the predicted and the real latent mean, in units of the typical one-step change, averaged over the start frames of the example figures. Both models start from the real latent mean. The WTM predicts a change added to the current latent, so it is accurate whenever little changes; the MDN-RNN predicts the next latent itself. These are two start frames of one episode per world: examples, not a benchmark.</p>
 
 <h2>3. Changed worlds without adaptation</h2>
-<p>Return of each trained agent (100 episodes) when the car is changed and nothing is adapted. Mild changes barely matter; LowGrip is the one change the agents feel but survive; swapped pedals, no gas and flipped steering park every agent (the controller presses what used to be gas).</p>
+<p>Return of each trained agent (100 episodes) when the car is changed and nothing is adapted. Mild changes barely matter; LowGrip is the one change the agents feel but survive; with swapped pedals, no gas or flipped steering every agent scores about −80 to −93. The two aux-head versions were not evaluated here (–).</p>
 {{SWEEP}}
 <div class="two">
-  <figure><img alt="Prediction examples under SwapPedals" src="{{IMG:runs/pilot/figures/examples_SwapPedals.png}}"><figcaption>SwapPedals, pre-change models: the real car brakes where the models expect gas.</figcaption></figure>
-  <figure><img alt="Prediction examples under WeakGas" src="{{IMG:runs/pilot/figures/examples_WeakGas.png}}"><figcaption>WeakGas, pre-change models.</figcaption></figure>
+  <figure><img alt="Prediction examples under SwapPedals" src="{{IMG:runs/carracing/figures/examples_SwapPedals.png}}"><figcaption>SwapPedals, models before any adaptation. The car barely moves in this example, and the WTM's decoded frames drift more than the MDN-RNN's by step 30.</figcaption></figure>
+  <figure><img alt="Prediction examples under WeakGas" src="{{IMG:runs/carracing/figures/examples_WeakGas.png}}"><figcaption>WeakGas, models before any adaptation. The WTM's decoded frames differ more than the MDN-RNN's from step 15 on in the first example.</figcaption></figure>
 </div>
 
 <h2>4. Phase 2: learning the change</h2>
-<p class="muted">{{PHASE2_NOTE}}</p>
-<div class="legend"><span><i style="background:var(--wtm)"></i>WTM versions (blue, teal, purple)</span><span><i style="background:var(--wm)"></i>World Models</span></div>
+<p class="muted">Repair edits are kept only if they do not raise the error on held-out buffer transitions, and the controller is kept fixed, so the curves isolate the memory model. Only SwapPedals and WeakGas were adapted to; one adaptation episode per change.</p>
+<div class="legend"><span><i style="background:var(--wtm)"></i>WTM versions (blue, teal, purple, magenta)</span><span><i style="background:var(--wm)"></i>World Models</span></div>
 <h3>Prediction error vs. real transitions since the change</h3>
 <div class="two">
-  <figure><img alt="SwapPedals rollout error" src="{{IMG:runs/pilot/figures/SwapPedals_rollout_error.png}}"><figcaption>SwapPedals: held-out 10-step error (log scale).</figcaption></figure>
-  <figure><img alt="WeakGas rollout error" src="{{IMG:runs/pilot/figures/WeakGas_rollout_error.png}}"><figcaption>WeakGas: held-out 10-step error (log scale).</figcaption></figure>
-  <figure><img alt="SwapPedals one-step error" src="{{IMG:runs/pilot/figures/SwapPedals_state_error.png}}"><figcaption>SwapPedals: held-out one-step error.</figcaption></figure>
-  <figure><img alt="SwapPedals re-link first rollout error" src="{{IMG:runs/pilot/figures/SwapPedals_relink_first_rollout_error.png}}"><figcaption>SwapPedals with the re-link edit tried before the settings edit (WTM only; World Models repeated for reference).</figcaption></figure>
+  <figure><img alt="SwapPedals rollout error" src="{{IMG:runs/carracing/figures/SwapPedals_rollout_error.png}}"><figcaption>SwapPedals: held-out 10-step error (log scale).</figcaption></figure>
+  <figure><img alt="WeakGas rollout error" src="{{IMG:runs/carracing/figures/WeakGas_rollout_error.png}}"><figcaption>WeakGas: held-out 10-step error (log scale).</figcaption></figure>
+  <figure><img alt="SwapPedals one-step error" src="{{IMG:runs/carracing/figures/SwapPedals_state_error.png}}"><figcaption>SwapPedals: held-out one-step error.</figcaption></figure>
+  <figure><img alt="SwapPedals re-link first rollout error" src="{{IMG:runs/carracing/figures/SwapPedals_relink_first_rollout_error.png}}"><figcaption>SwapPedals with the re-link edit tried before the settings edit (WTM only; World Models repeated for reference).</figcaption></figure>
 </div>
 <h3>Return vs. real transitions since the change</h3>
 <div class="two">
-  <figure><img alt="SwapPedals return" src="{{IMG:runs/pilot/figures/SwapPedals_return.png}}"><figcaption>SwapPedals: real return of the agent after each adaptation round.</figcaption></figure>
-  <figure><img alt="WeakGas return" src="{{IMG:runs/pilot/figures/WeakGas_return.png}}"><figcaption>WeakGas: real return after each round.</figcaption></figure>
+  <figure><img alt="SwapPedals return" src="{{IMG:runs/carracing/figures/SwapPedals_return.png}}"><figcaption>SwapPedals: real return of the agent after each adaptation round.</figcaption></figure>
+  <figure><img alt="WeakGas return" src="{{IMG:runs/carracing/figures/WeakGas_return.png}}"><figcaption>WeakGas: real return after each round.</figcaption></figure>
 </div>
 <h3>The numbers behind the curves</h3>
 {{PHASE2}}
 <h3>How much experience does each model need?</h3>
-<p>For every run and change: the first n at which the held-out 10-step error is within 20% of its best value over the rounds, and the first n at which the return is within 10% of its best. One CarRacing episode is 1000 transitions, so every n here is a small fraction of one episode.</p>
+<p>For every run and change: the first n at which the held-out 10-step error is within 20% of its best value over the rounds, and the first n at which the return is within 10% of its best. All rounds use at most 100 transitions of one 1000-step episode. A first n of 0 means the value before adaptation was already as good as any later one, so no learning was measured.</p>
 {{SUMMARY}}
 
 <h2>5. Reading the results</h2>
 <ul>
-  <li><b>Driving in the normal world is a tie within noise.</b> With two CMA-ES seeds each, World Models averages 884 and the WTM with the aux head 877; single runs differ by more than that. The theory-structured memory costs nothing measurable once its LSTM is trained to carry state like the MDN-RNN's.</li>
-  <li><b>Open-loop prediction is a clear WTM win, everywhere.</b> The MDN-RNN's mean prediction sits at 2.5–3.5 error units in every world; the WTM's is 0.05–1.3. Fine-tuning the MDN-RNN on 20–100 transitions makes it 4–13× worse; the WTM's edits are small and local (one setting, one link) and, with the held-out check, never damage the model.</li>
-  <li><b>Repair finds the right edit from little data when the right edit type is tried first.</b> The reference [z E] version, re-link first, maps gas to the brake rule after 20 swapped-pedal transitions and cuts its error 24×; settings-first only trims. The [z a] versions start with a much lower error in the SwapPedals held-out set (the random driver mostly brakes there, so little happens) and have less to repair; their accepted edits are settings refits.</li>
-  <li><b>Return after a change is limited by the controller, not the memory.</b> A fixed linear controller that presses the old gas pedal stays parked under SwapPedals no matter how good the model is; under WeakGas the repaired [z E] memory lifts the fixed controller from 833 to 846–865, and World Models holds 879–882 even with a damaged model. Turning a better model into a better controller needs policy adaptation; this pilot's dream CMA-ES lowered the return for both agents (first pass, W22), so it is off here.</li>
-  <li><b>Caveat.</b> One seed per model, one Phase 2 episode per change, 50 evaluation episodes per point. The SwapPedals held-out set is dominated by a near-stationary car; a change that keeps the car moving (LowGrip) would test prediction harder.</li>
+  <li><b>Normal-world driving is close.</b> With two controller seeds each, World Models averages 884 and the WTM with the aux head 877. Each memory model was trained once, so this is not a test of equality.</li>
+  <li><b>Prediction error up to 10 steps is lower for the WTM</b>, in the normal world as well as after a change. In the 30-step examples the gap shrinks with every step, and under WeakGas the WTM ends worse (8.0 against 4.0). The short-range gap appears in every world, so it is a property of the models and not evidence of adaptation. Part of it may come from predicting a change rather than the next latent. A baseline that predicts no change was not run; without it the size of the gap cannot be interpreted, especially under SwapPedals, where the car barely moves.</li>
+  <li><b>Faster adaptation was not shown.</b> Under WeakGas, repair raised the 10-step error in at least one round for all four WTM versions, up to about double: the buffer held-out check does not prevent this. Fine-tuning the MDN-RNN also raised its error, by 4 to 13 times, whenever it was accepted.</li>
+  <li><b>Swapped pedals: the correct links are [0, 2, 1].</b> Only the strong-aux version reached them (re-link first, 100 transitions), without lowering its error. WTM [z E] lowered its error from 0.75 to 0.03 at 20 transitions with a wrong repair: steering unlinked and both pedals on the brake rule.</li>
+  <li><b>Return after a change did not improve under SwapPedals.</b> With a fixed controller every agent stays near −93. Under WeakGas nothing needed repair: World Models stays at 879–882, and WTM [z E] moved from 833 to 846–865, within the noise of 50 episodes.</li>
+  <li><b>Limits.</b> One trained memory per version, one adaptation episode per change, 50 evaluation episodes per point, two of eight changed worlds adapted to.</li>
 </ul>
 
 <h2>6. Where things are</h2>
 <ul>
-  <li>Code: <code>algorithms/world_models</code> and <code>algorithms/world_theory_model</code> (separate copies, every line commented), <code>scripts/01…09</code>, 20 tests.</li>
-  <li>Runs: <code>runs/pilot/&lt;run&gt;/0/</code> with <code>memory.pt</code>, <code>policy.pt</code>, <code>eval_*.txt</code>, <code>phase2/&lt;change&gt;/adapt_results.csv</code> and the per-round models; figures in <code>runs/pilot/figures</code>.</li>
-  <li>Every departure from the paper or the task is numbered in <code>DEVIATIONS.md</code> (#1–#25 for the port, W1–W22 for the WTM).</li>
+  <li>Code: <code>algorithms/world_models</code> and <code>algorithms/world_theory_model</code> (separate copies, every line commented), <code>scripts/01…10</code>, 20 tests.</li>
+  <li>Runs: <code>runs/carracing/&lt;run&gt;/0/</code> with <code>memory.pt</code>, <code>policy.pt</code>, <code>eval_*.txt</code>, <code>phase2/&lt;change&gt;/adapt_results.csv</code> and the per-round models; figures in <code>runs/carracing/figures</code>.</li>
 </ul>
 
-<footer>World Theory Models project · CarRacing-v3 · built on faistos (80 CPU cores, shared RTX 6000 Ada GPUs).</footer>
+<footer>World Theory Models · CarRacing-v3</footer>
 </main>
 </body>
 </html>

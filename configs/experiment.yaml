@@ -1,13 +1,13 @@
-# The pilot experiment: seeds, world changes, rounds and budgets (Part 5 and Part 6 of the task).
+# The experiment: seeds, world changes, rounds and budgets.
 
 # Name of the experiment: outputs go to runs/<experiment_name>/...
-experiment_name: pilot
-# Random seeds to run (pilot: 1 seed first, then 3).
+experiment_name: carracing
+# Random seeds to run.
 seeds: [0]
 
 # CPU budget.
 compute:
-  # The most CPU cores all running jobs together may use (user limit on faistos: 80).
+  # The most CPU cores all running jobs together may use.
   max_total_cores: 80
   # Worker processes for data collection and evaluation (each uses 1 torch thread = 1 core).
   num_workers: 80
@@ -20,7 +20,7 @@ compute:
 collect:
   # Training worlds: new random physics at every reset.
   env_id: CarRacingWM-Random-v0
-  # Number of random-policy episodes (pilot: 1,000-2,000 instead of 10,000; see DEVIATIONS.md).
+  # Number of random-policy episodes (the official code uses 10,000).
   num_episodes: 1000
   # Fraction of the episodes held out to measure the memory models' loss.
   heldout_fraction: 0.05
@@ -46,20 +46,20 @@ memory:
   log_every_steps: 100
   # Measure the held-out loss and save a checkpoint every this many training steps.
   eval_every_steps: 500
-  # WTM dream: "none" = deterministic (the task's definition), "vae" = clean mean + fresh VAE noise each step.
+  # WTM dream: "none" = deterministic, "vae" = clean mean + fresh VAE noise each step.
   wtm_dream_noise: none
   # WTM reward network's next-latent convention: "persistent" (matches noise "none") or "fresh" (matches "vae").
   wtm_reward_mode: persistent
   # Temperature of the WTM dream noise in "vae" mode (noise x sqrt(temperature), as in the official dream).
   wtm_dream_temperature: 1.0
-  # Number of training episodes used to fit the linear speed probe of Gate 2.
+  # Number of training episodes used to fit the linear speed probe.
   probe_train_episodes: 200
 
 # Phase 1 evaluation and optional extra data rounds.
 phase1:
   # Normal-world env used for evaluation.
   eval_env_id: CarRacingWM-v0
-  # Real episodes for the Phase 1 evaluation (Gate 3).
+  # Real episodes for the Phase 1 evaluation.
   eval_episodes: 100
   # Optional data rounds: collect with the PPO policy, add the data, retrain M and PPO.
   num_data_rounds: 0
@@ -74,8 +74,8 @@ ppo:
   horizon: 20
   # Imagined steps of Phase 1 training.
   phase1_total_steps: 2000000
-  # Imagined steps of each Phase 2 fine-tune. (The task suggests "e.g. 100k", but with 1024 dreams x 20 steps
-  # that is only 4 PPO updates; 500k gives 24 updates. The same budget is used for both algorithms.)
+  # Imagined steps of each Phase 2 fine-tune. (500k steps give 24 PPO updates with 1024 dreams x 20 steps;
+  # the same budget is used for both algorithms.)
   phase2_total_steps: 500000
   # Adam learning rate.
   learning_rate: 0.0003
@@ -105,7 +105,7 @@ ppo:
 
 # Phase 2: the world changes.
 phase2:
-  # Changes in the pilot. The env id is CarRacingWM-<change>-v0.
+  # The changes. The env id is CarRacingWM-<change>-v0.
   changes: [SwapPedals, WeakGas]
   # The change happens inside a real episode: the agent first drives this many steps in the normal world
   # (this also skips CarRacing's zoom-in over the first 50 frames), then the world is switched in place.
@@ -124,11 +124,11 @@ phase2:
   eval_workers: 40
   # How the transitions since the change are collected: "exploration" = uniformly random actions (steer in
   # [-1, 1], gas and brake in [0, 1]) with fixed seeds, the same for both algorithms; "policy" = the agent's own
-  # controller (which parks the car under SwapPedals; DEVIATIONS W17).
+  # controller (which parks the car under SwapPedals).
   buffer_actions: exploration
   # Whether the controller is adapted inside the adapted dream at all. false = the Phase 1 controller is kept in
-  # every round, so Figure 2 isolates the memory model (the dream adaptation lowered the return in the first
-  # Phase 2 pass for both algorithms; DEVIATIONS W22). The first pass's results are kept in phase2_v1_dream_adapt.
+  # every round, so Figure 2 isolates the memory model (adapting the controller in the dream lowered the
+  # return for both algorithms).
   adapt_controller: false
   # Controller adaptation inside the adapted dream with CMA-ES (used when the controller is the linear one).
   dream_cmaes:

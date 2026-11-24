@@ -10,7 +10,7 @@
 #   algorithms/world_models/memory/mdn_rnn.py (base class), algorithms/world_models/ppo.py,
 #   scripts/05_train_controller.py and scripts/07_adapt.py when run with --algo wm.
 # NOTE: algorithms/world_theory_model/dream_env.py is a separate copy of this file. Each algorithm folder is
-#   self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   self-contained on purpose, so a change here must be repeated there by hand.
 
 # torch is PyTorch: tensors and automatic gradients.
 import torch

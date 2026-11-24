@@ -1,5 +1,5 @@
 # What this file is for:
-#   Gate 1, the port check. It loads the OFFICIAL trained weights (vae.json, rnn.json and the CMA-ES
+#   The port check. It loads the OFFICIAL trained weights (vae.json, rnn.json and the CMA-ES
 #   controller) into OUR PyTorch modules and checks that the agent still drives well:
 #     - the weights load with the right shapes,
 #     - VAE reconstructions look right (PNG saved),
@@ -11,7 +11,7 @@
 #   The episode loop follows model.py lines 154-239 (function simulate).
 # Which scripts use it:
 #   Quick checks:      python -m pytest tests/test_port.py -q
-#   The full Gate 1:   python tests/test_port.py --episodes 100 --workers 80
+#   The full check:    python tests/test_port.py --episodes 100 --workers 80
 
 # argparse reads the command-line arguments.
 import argparse
@@ -50,8 +50,8 @@ from algorithms.world_models.controller.linear import LinearController
 
 # The folder that holds the official code and its trained weights.
 OFFICIAL_DIR = os.path.join(PROJECT_ROOT, "references", "WorldModelsExperiments", "carracing")
-# The folder where Gate 1 writes its PNGs and its result file.
-OUTPUT_DIR = os.path.join(PROJECT_ROOT, "runs", "gate1")
+# The folder where the check writes its PNGs and its result file.
+OUTPUT_DIR = os.path.join(PROJECT_ROOT, "runs", "official_weights_check")
 # Official: vae/vae.py line 150 and rnn/rnn.py line 226 — the JSON files store weights as integers x 10000.
 JSON_SCALE = 10000.0
 
@@ -511,7 +511,7 @@ def test_rnn_one_step_prediction():
 
 # What it does:
 #   Test: one real episode with the official agent gives a clearly positive return.
-#   (The full Gate 1 with 100 episodes is run from the command line, see the header.)
+#   (The full check with 100 episodes is run from the command line, see the header.)
 # Inputs: none.   Returns: nothing (it raises an error if a check fails).
 def test_official_agent_drives_one_episode():
     # Run one episode with a fixed seed.
@@ -522,12 +522,12 @@ def test_official_agent_drives_one_episode():
 
 
 # What it does:
-#   The full Gate 1: many episodes in parallel, then mean and standard deviation of the return.
+#   The full check: many episodes in parallel, then mean and standard deviation of the return.
 # Inputs:
 #   num_episodes: integer (100).   num_workers: integer, the number of worker processes.
 # Returns:
 #   mean_return, std_return: two floats.
-def run_gate(num_episodes, num_workers):
+def run_full_check(num_episodes, num_workers):
     # One seed per episode: 1000, 1001, ...
     seeds = []
     for episode_index in range(num_episodes):
@@ -546,9 +546,9 @@ def run_gate(num_episodes, num_workers):
     # Official: model.py line 287 — the average reward and its standard deviation.
     mean_return = float(np.mean(returns))
     std_return = float(np.std(returns))
-    # Write the result to a small text file in runs/gate1.
+    # Write the result to a small text file in runs/official_weights_check.
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    with open(os.path.join(OUTPUT_DIR, "gate1_result.txt"), "w") as result_file:
+    with open(os.path.join(OUTPUT_DIR, "result.txt"), "w") as result_file:
         result_file.write("episodes " + str(num_episodes) + "\n")
         result_file.write("mean_return " + str(mean_return) + "\n")
         result_file.write("std_return " + str(std_return) + "\n")
@@ -558,12 +558,12 @@ def run_gate(num_episodes, num_workers):
     return mean_return, std_return
 
 
-# Run the full gate when this file is run directly.
+# Run the full check when this file is run directly.
 if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         # Read the command-line arguments.
-        parser = argparse.ArgumentParser(description="Gate 1: official weights in our PyTorch modules.")
+        parser = argparse.ArgumentParser(description="Port check: official weights in our PyTorch modules.")
         parser.add_argument("--episodes", type=int, default=100)
         parser.add_argument("--workers", type=int, default=8)
         args = parser.parse_args()
@@ -572,10 +572,10 @@ if __name__ == "__main__":
         test_vae_reconstruction()
         test_rnn_one_step_prediction()
         # Run the episodes.
-        log_message("Gate 1: running " + str(args.episodes) + " episodes with " + str(args.workers) + " workers")
-        mean_return, std_return = run_gate(args.episodes, args.workers)
+        log_message("Port check: running " + str(args.episodes) + " episodes with " + str(args.workers) + " workers")
+        mean_return, std_return = run_full_check(args.episodes, args.workers)
         # Report the result (the paper reports 906 +- 21 on CarRacing-v0).
-        log_message("GATE 1 RESULT: mean return " + str(round(mean_return, 1)) + " +- " + str(round(std_return, 1))
+        log_message("PORT CHECK RESULT: mean return " + str(round(mean_return, 1)) + " +- " + str(round(std_return, 1))
                     + " over " + str(args.episodes) + " episodes (paper: 906 +- 21 on CarRacing-v0)")
         log_message("DONE")
     except Exception as error:

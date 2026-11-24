@@ -2,7 +2,7 @@
 #   V, the vision model of the World Theory Model: a convolutional VAE that turns a 64x64x3 frame into
 #   32 latent numbers z, and turns z back into a frame. It is the SAME VAE as World Models.
 # NOTE: this file is a separate, identical copy of algorithms/world_models/vision/vae.py. Each algorithm
-#   folder is self-contained on purpose (user decision), so a change there must be repeated here by hand.
+#   folder is self-contained on purpose, so a change there must be repeated here by hand.
 #   Both algorithms load the same trained weights (runs/<experiment>/shared/<seed>/vae.pt).
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/vae/vae.py (class ConvVAE).

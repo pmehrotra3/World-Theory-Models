@@ -1,11 +1,10 @@
 # What this file is for:
 #   Stage 5 of the pipeline: train the controller C.
-#     --method ppo    PPO inside the dream of the chosen memory model (used by BOTH algorithms in the
-#                     controlled comparison; no real data is used),
-#     --method cmaes  the original CMA-ES training in the real env (World Models only; not written yet).
+#     --method ppo    PPO inside the dream of the chosen memory model (no real data is used),
+#     --method cmaes  the original CMA-ES training in the real env (used by BOTH algorithms for the final results).
 # Which official file it ports:
 #   The CMA-ES method ports WorldModelsExperiments/carracing/train.py. The PPO method is ours
-#   (CleanRL PPO in a batched dream), see DEVIATIONS.md.
+#   (CleanRL PPO in a batched dream).
 # Which scripts use it:
 #   Run it directly:  python scripts/05_train_controller.py --algo wm --method ppo --seed 0
 #   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
@@ -81,7 +80,7 @@ def policy_file_name(policy_seed):
 #   Trains the controller with PPO inside the dream and saves it.
 # Inputs:
 #   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
-#   experiment_config: dictionary of configs/experiment_pilot.yaml.
+#   experiment_config: dictionary of configs/experiment.yaml.
 # Returns: nothing.
 def train_with_ppo(args, parts, experiment_config):
     # Shorter names for the helpers we use most.
@@ -141,7 +140,7 @@ def train_with_ppo(args, parts, experiment_config):
 #   (so 06_evaluate.py and 07_adapt.py load it like any controller).
 # Inputs:
 #   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
-#   experiment_config: dictionary of configs/experiment_pilot.yaml.
+#   experiment_config: dictionary of configs/experiment.yaml.
 # Returns: nothing.
 def train_with_cmaes(args, parts, experiment_config):
     # Each algorithm folder has its own copy of the CMA-ES code.
@@ -184,7 +183,7 @@ def main():
     parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
     parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
     parser.add_argument("--method", choices=["ppo", "cmaes"], default="ppo")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -217,7 +216,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_final_line("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

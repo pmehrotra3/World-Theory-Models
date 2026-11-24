@@ -3,13 +3,13 @@
 #   The template holds the text and the architecture drawings; this script fills in everything that comes from
 #   the runs: the result tables (read from the evaluation files, the CMA-ES logs, the Phase 2 CSVs and the
 #   prediction-example CSVs) and the pictures (PNG files embedded as data URIs, so the report is ONE file).
-#   Placeholders in the template:  {{GATE3}}  {{SWEEP}}  {{PHASE2}}  {{SUMMARY}}  {{EXAMPLES}}  {{DATE}}
-#   {{PHASE2_NOTE}}  and  {{IMG:relative/path.png}}  (relative to the project root).
+#   Placeholders in the template:  {{NORMAL_WORLD}}  {{SWEEP}}  {{PHASE2}}  {{SUMMARY}}  {{EXAMPLES}}  {{DATE}}
+#   {{IMG:relative/path.png}}  (relative to the project root).
 # Which official file it ports:
 #   None.
 # Which scripts use it:
-#   Run it directly (on faistos, then copy reports/final_report.html back):
-#     python scripts/09_report.py
+#   Run it directly:
+#     python scripts/10_report.py
 #   Re-run it whenever new results exist; it never changes the runs.
 
 # argparse reads the command-line arguments.
@@ -157,7 +157,7 @@ def html_table(header, rows, caption=""):
 #   experiment_dir: string.   runs: list of {"run", "label", "memory_log"}.
 # Returns:
 #   html: string.
-def table_gate3(experiment_dir, runs):
+def table_normal_world(experiment_dir, runs):
     # The header: the generations at which CMA-ES evaluated the mean solution.
     generations = [25, 50, 75, 100, 125, 150]
     header = ["Agent", "Return, 100 episodes", "2nd CMA-ES seed"]
@@ -273,7 +273,7 @@ def table_phase2(figures_dir, runs):
 def table_summary(figures_dir):
     path = os.path.join(figures_dir, "summary_table.csv")
     if not os.path.exists(path):
-        return "<p class=\"muted\">The summary table is written by the corrected Phase 2 run; not available yet.</p>"
+        return "<p class=\"muted\">The summary table is written by scripts/08_figures.py; not available yet.</p>"
     table = pd.read_csv(path)
     header = ["Run", "Change", "error at n=0", "best error", "first n within 20% of best", "return at n=0",
               "best return", "first n within 10% of best"]
@@ -347,7 +347,7 @@ def image_uri(relative_path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Build the final HTML report.")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--template", default="reports/report_template.html")
     parser.add_argument("--output", default="reports/final_report.html")
     parser.add_argument("--figures-dir", default="figures")
@@ -376,18 +376,12 @@ def main():
     with open(os.path.join(PROJECT_ROOT, args.template)) as template_file:
         html = template_file.read()
     # The tables.
-    html = html.replace("{{GATE3}}", table_gate3(experiment_dir, runs))
+    html = html.replace("{{NORMAL_WORLD}}", table_normal_world(experiment_dir, runs))
     html = html.replace("{{SWEEP}}", table_sweep(experiment_dir, runs))
     html = html.replace("{{PHASE2}}", table_phase2(figures_dir, runs))
     html = html.replace("{{SUMMARY}}", table_summary(figures_dir))
     html = html.replace("{{EXAMPLES}}", table_examples(figures_dir, ["normal", "SwapPedals", "WeakGas"]))
     html = html.replace("{{DATE}}", datetime.date.today().isoformat())
-    # Which Phase 2 pass the figures come from.
-    note = "First pass: repair accepted on the buffer error alone and the controller re-optimised in the dream."
-    if os.path.exists(os.path.join(experiment_dir, args.wm_run, "0", "phase2_v1_dream_adapt")):
-        note = ("Corrected pass: repair edits must also not raise the held-out error (W21) and the Phase 1 "
-                "controller is kept fixed (W22), so the curves isolate the memory model.")
-    html = html.replace("{{PHASE2_NOTE}}", note)
     # The images: every {{IMG:path}} becomes a data URI.
     image_pattern = re.compile(r"\{\{IMG:([^}]+)\}\}")
     position = 0
@@ -411,7 +405,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

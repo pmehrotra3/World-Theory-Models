@@ -6,8 +6,7 @@
 #   This file holds the model, its training loss, its dream step, fit_theta and the after-training step.
 # Which official file it ports:
 #   Port of our own .claude/neotm.py (class NEOTM, predict, error, fit_theta), from HalfCheetah states to
-#   CarRacing latents, with the sizes of Part 4b of the task. The paper's equations are in
-#   references/paper_method_notes.md. Lines copied from neotm.py are marked "neotm.py line N".
+#   CarRacing latents, with an LSTM memory. Lines copied from neotm.py are marked "neotm.py line N".
 # Which scripts use it:
 #   scripts/04_train_memory.py --algo wtm, algorithms/world_theory_model/memory/repair.py,
 #   algorithms/world_theory_model/dream_env.py, scripts/05-07 with --algo wtm, tests/test_wtm_*.py.
@@ -117,8 +116,8 @@ class WorldTheoryModel(MemoryModel):
         # Reward network nu: z_t (32) + a_t (3) + next z (32) + h_{t+1} (256) + reward setting (2) -> reward (1).
         reward_input_size = self.z_size + self.action_size + self.z_size + self.rnn_size + self.theta_size
         self.reward_network = build_mlp(reward_input_size, config["hidden_size"], config["reward_network_layers"], 1)
-        # What the memory reads next to z: "action" = the raw action a_t (like the MDN-RNN; user decision
-        # 2026-11-21, DEVIATIONS W15) or "effect" = the rules' total effect E_t (neotm.py line 260, the original
+        # What the memory reads next to z: "action" = the raw action a_t (like the MDN-RNN)
+        # or "effect" = the rules' total effect E_t (neotm.py line 260, the original
         # design). Old checkpoints without this key are "effect".
         if "memory_input" in config:
             self.memory_input = config["memory_input"]
@@ -132,7 +131,7 @@ class WorldTheoryModel(MemoryModel):
         self.memory = nn.LSTMCell(memory_input_size, self.rnn_size)
         # neotm.py line 253 — one settings table per training episode, shape (episodes, K + 1, 2), starting at zero.
         self.theta_per_episode = nn.Parameter(torch.zeros(num_episodes, self.num_slots + 1, self.theta_size))
-        # The reward setting theta_r, shape (2,). One reward setting serves all worlds of the task.
+        # The reward setting theta_r, shape (2,). One reward setting serves all worlds.
         self.reward_theta = nn.Parameter(torch.zeros(self.theta_size))
         # neotm.py line 255 — the settings used when none are passed in, shape (K + 1, 2). Saved, not trained.
         self.register_buffer("theta", torch.zeros(self.num_slots + 1, self.theta_size))
@@ -142,9 +141,9 @@ class WorldTheoryModel(MemoryModel):
         self.register_buffer("change_scale", torch.from_numpy(np.asarray(change_scale, dtype=np.float32)))
         # Which next latent the reward network is trained on: "persistent" (sampled z_t + real change, for the
         # deterministic dream that keeps z_t's noise) or "fresh" (the real sampled z_{t+1}, for a dream that
-        # draws new noise every step). Set from the experiment config by the scripts; see DEVIATIONS W11/W13.
+        # draws new noise every step). Set from the experiment config by the scripts.
         self.reward_mode = "persistent"
-        # Auxiliary MDN head (user decision 2026-11-22, DEVIATIONS W19): to make the memory h encode the state the
+        # Auxiliary MDN head: to make the memory h encode the state the
         # way the MDN-RNN's h does, h also has to predict the distribution of the next SAMPLED latent through a
         # mixture-density head with the MDN-RNN's loss. The head is used only in training (it shapes h); the dream
         # still uses the rules' prediction. Old checkpoints without the key have no head.
@@ -152,7 +151,7 @@ class WorldTheoryModel(MemoryModel):
             self.auxiliary_mdn = True
             self.auxiliary_weight = config["auxiliary_weight"]
             self.auxiliary_num_mixture = config["auxiliary_num_mixture"]
-            # How many steps ahead each head predicts: [1] is the MDN-RNN's own task; [1, 5, 10] (W20) also makes h
+            # How many steps ahead each head predicts: [1] is the MDN-RNN's own task; [1, 5, 10] also makes h
             # encode motion, because z_{t+5} and z_{t+10} cannot be predicted without speed and heading rate.
             if "auxiliary_horizons" in config:
                 self.auxiliary_horizons = list(config["auxiliary_horizons"])
@@ -346,7 +345,7 @@ class WorldTheoryModel(MemoryModel):
     #   change of the latent mean. This is exactly what the dream hands the reward network when the model's
     #   prediction is perfect (dream: next z = z + predicted change), so training and dream match.
     #   (Training it on the clean real next mean instead made it pay +0.73 per step in the dream, where
-    #   real driving averages about 0; see DEVIATIONS.md W11.)
+    #   real driving averages about 0.)
     # Inputs:
     #   z: (batch, L, 32) sampled latents.   mu: (batch, L, 32) latent means.
     # Returns:
@@ -431,7 +430,7 @@ class WorldTheoryModel(MemoryModel):
         reward_loss = squared_error.sum() / torch.clamp(reward_mask.sum(), min=1.0)
         # The number to minimize.
         loss = state_loss + penalty + reward_loss
-        # The auxiliary MDN loss on h (W19): the memory must also predict the next sampled latent like the MDN-RNN.
+        # The auxiliary MDN loss on h: the memory must also predict the next sampled latent like the MDN-RNN.
         if self.auxiliary_mdn:
             # One MDN loss per horizon k: the memory after frame t must predict the sampled z of frame t + k.
             # hidden[:, t] is the memory after frame t (t = 0..L-2); the target z_{t+k} exists for t + k <= L-1.
@@ -672,7 +671,7 @@ def load_memory_model(path, device):
     change_scale = checkpoint["state_dict"]["change_scale"].cpu().numpy()
     # Build a WTM with the saved config.
     model = WorldTheoryModel(checkpoint["model_config"], num_episodes, change_scale)
-    # Checkpoints saved before W20 named the single auxiliary head "auxiliary_head"; it is now head 0 of the list.
+    # Older checkpoints named the single auxiliary head "auxiliary_head"; it is now head 0 of the list.
     state_dict = checkpoint["state_dict"]
     renamed = {}
     for key in state_dict:

@@ -9,7 +9,7 @@
 # Which official file it ports:
 #   Port of our own .claude/neotm.py, PART 6 (relink_stage, theta_stage, new_rule_stage, fine_tune,
 #   fine_tune_stage, repair), adapted to latent sequences with an LSTM memory. Lines copied from it are
-#   marked "neotm.py line N". The paper's Algorithm 1 is in references/paper_method_notes.md.
+#   marked "neotm.py line N".
 # Which scripts use it:
 #   scripts/07_adapt.py --algo wtm.
 
@@ -62,7 +62,7 @@ def accept_edit(new_error, base_error, limits):
 
 
 # What it does:
-#   The held-out check of an edit (W21): with the edit applied to the model, the error on the last part of the
+#   The held-out check of an edit: with the edit applied to the model, the error on the last part of the
 #   buffer (not used for fitting) must not rise. Guards against edits that only fit the first transitions.
 # Inputs:
 #   model: the model WITH the candidate edit applied.   limits: dictionary; limits["holdout"] is None (no check)
@@ -191,7 +191,7 @@ def relink_stage(model, data, limits, repair_config, edits):
         # neotm.py lines 579-580 — stop if the best re-link does not clearly beat the base error.
         if best is None or not accept_edit(best["error"], base_error, limits):
             break
-        # W21 — apply the re-link (and its second half for a swap) and check it on the held-out transitions.
+        # Apply the re-link (and its second half for a swap) and check it on the held-out transitions.
         old_links = model.link.clone()
         model.link[best["dimension"]] = best["rule"]
         if best["second_dimension"] is not None:
@@ -252,7 +252,7 @@ def settings_stage(model, data, limits, repair_config, edits):
         # neotm.py lines 623-624 — stop if nothing was tried or the best refit does not clearly help.
         if best is None or not accept_edit(best["error"], base_error, limits):
             break
-        # W21 — the refit must also hold on the held-out transitions.
+        # The refit must also hold on the held-out transitions.
         saved_theta = model.theta
         model.theta = best["theta"]
         if not passes_holdout(model, limits, repair_config):
@@ -349,7 +349,7 @@ def new_rule_stage(model, data, limits, repair_config, edits):
         error = measure_error(trial, data)
         if best is None or error < best["error"]:
             best = {"error": error, "dimension": dimension, "trial": trial}
-    # neotm.py lines 704-706 — keep the new rule only if it clearly helps (also on the held-out transitions, W21).
+    # neotm.py lines 704-706 — keep the new rule only if it clearly helps (also on the held-out transitions).
     if best is not None and accept_edit(best["error"], base_error, limits) and passes_holdout(best["trial"], limits, repair_config):
         edits.append({"type": "new_rule", "action_dimension": best["dimension"], "rule": free_slots[0],
                       "error_before": base_error, "error_after": best["error"]})
@@ -471,7 +471,7 @@ def run_stage(edit_type, model, data, limits, repair_config, edits):
     # The number of transitions decides which edits are allowed.
     count = data["count"]
     if edit_type == "relink":
-        # Re-linking from ONE transition picked wrong edits in the pilot (steer<->gas), so it also needs a minimum
+        # Re-linking from ONE transition picked wrong edits (steer<->gas), so it also needs a minimum
         # (config min_transitions_relink, 2; neotm.py allowed 1).
         if count >= repair_config["min_transitions_relink"]:
             relink_stage(model, data, limits, repair_config, edits)
@@ -510,8 +510,8 @@ def repair(model, data, repair_config):
         return repaired, edits
     # The noise floor: the model's held-out error in the normal world.
     epsilon_0 = model.epsilon_0.item()
-    # W21 — with enough transitions, the LAST part of the buffer is held out: edits are fitted and ranked on the
-    # first part, and kept only if the held-out error does not rise (repair over-fitted 5-20 transitions in the pilot).
+    # With enough transitions, the LAST part of the buffer is held out: edits are fitted and ranked on the
+    # first part, and kept only if the held-out error does not rise (otherwise repair over-fits 5-20 transitions).
     holdout = None
     fit_data = data
     if repair_config["holdout_check"] and data["count"] >= repair_config["holdout_min_transitions"]:

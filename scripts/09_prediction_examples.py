@@ -1,5 +1,5 @@
 # What this file is for:
-#   A diagnostic (not a pipeline stage): pictures of next-frame predictions for the report. From a few start
+#   Stage 9 of the pipeline: pictures of next-frame predictions for the report. From a few start
 #   frames of one held-out episode, each memory model (World Models' MDN-RNN, the WTM, and any extra memory
 #   files such as a repaired WTM or a fine-tuned MDN-RNN) predicts the next H latent means open loop with the
 #   REAL actions, the same way as the fair held-out error (rollout_state_errors): the memory is built from the
@@ -10,9 +10,9 @@
 # Which official file it ports:
 #   None.
 # Which scripts use it:
-#   Run it directly on faistos, for example:
-#     python scripts/diag_prediction_examples.py --world normal --starts 100,400,700
-#     python scripts/diag_prediction_examples.py --world SwapPedals --extra-memory wtm:PATH:"WTM repaired (n=100)"
+#   Run it directly, for example:
+#     python scripts/09_prediction_examples.py --world normal --starts 100,400,700
+#     python scripts/09_prediction_examples.py --world SwapPedals --extra-memory wtm:PATH:"WTM repaired (n=100)"
 
 # argparse reads the command-line arguments.
 import argparse
@@ -186,7 +186,7 @@ def draw_error_curve(errors_by_model, title, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Pictures of next-frame predictions for the report.")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folders of the two baseline memories.
     parser.add_argument("--wm-run", default="wm_cmaes")
@@ -313,7 +313,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

@@ -3,7 +3,7 @@
 #   with the fitness measured in the REAL environment (no dream). The memory model only supplies the
 #   features h that the controller sees next to z.
 # NOTE: algorithms/world_theory_model/controller/cmaes.py is a separate copy of this file. Each algorithm folder
-#   is self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   is self-contained on purpose, so a change here must be repeated there by hand.
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/train.py (master loop, antithetic seeds, evaluation every
 #   eval_steps generations) and es.py (class CMAES, compute_weight_decay). Lines copied are marked "Official:".

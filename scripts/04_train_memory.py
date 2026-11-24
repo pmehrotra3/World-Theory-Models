@@ -3,7 +3,7 @@
 #     --algo wm   trains the World Models MDN-RNN,
 #     --algo wtm  trains the World Theory Model.
 #   Both use the same sequences, batch size, optimizer and element-wise gradient clipping.
-#   It also measures the held-out loss during training and fits the linear speed probe of Gate 2.
+#   It also measures the held-out loss during training and fits the linear speed probe.
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/rnn_train.py.
 # Which scripts use it:
@@ -37,7 +37,7 @@ WTM_CONFIG_PATH = "configs/world_theory_model.yaml"
 #   Builds the memory model of the chosen algorithm and gets that algorithm's own data helpers.
 #   (Each algorithm folder is self-contained, so the helpers are imported from the chosen folder.)
 # Inputs:
-#   algo: string, "wm" or "wtm".   experiment_config: dictionary of configs/experiment_pilot.yaml.
+#   algo: string, "wm" or "wtm".   experiment_config: dictionary of configs/experiment.yaml.
 #   series: dictionary from load_series (only needed by the WTM, for its normalization).
 #   train_indices: numpy array, the episode numbers used for training.
 # Returns:
@@ -196,7 +196,7 @@ def linear_probe_r_squared(train_features, train_speed, heldout_features, heldou
 
 
 # What it does:
-#   Runs the Gate 2 speed probe: R^2 from [z, h] and, for comparison, from z alone.
+#   Runs the speed probe: R^2 from [z, h] and, for comparison, from z alone.
 # Inputs:
 #   model: the trained memory model.   series: dictionary from load_series.
 #   train_indices, heldout_indices: numpy arrays of episode numbers.   num_probe_episodes: integer.
@@ -280,7 +280,7 @@ def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train a memory model (official rnn_train.py).")
     parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -375,7 +375,7 @@ def main():
         # Train.
         train(model, model_config, make_sequence_batch, series, train_indices, heldout_indices, experiment_config,
               args, device, run_dir, log_message)
-    # Gate 2: the linear probe from [z, h] to the true car speed.
+    # The linear probe from [z, h] to the true car speed.
     r_squared_z_and_h, r_squared_z_only = run_speed_probe(model, series, train_indices, heldout_indices,
                                                           experiment_config["memory"]["probe_train_episodes"],
                                                           make_sequence_batch, device)
@@ -404,7 +404,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_final_line("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

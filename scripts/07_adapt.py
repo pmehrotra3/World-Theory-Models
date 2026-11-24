@@ -3,12 +3,12 @@
 #   One real episode is driven. After a short warm-up in the normal world the car is changed in place
 #   (for example gas and brake are swapped). Then, at n = 0, 1, 5, 20, 50, 100 real transitions since the change:
 #     1. adapt the memory model on those n transitions (WTM: repair; World Models: fine-tune),
-#     2. fine-tune the policy with PPO inside the adapted dream (no real data),
+#     2. optionally adapt the controller inside the adapted dream (config adapt_controller; off by default),
 #     3. measure the held-out prediction errors and the real return in the changed world.
 #   Every adaptation starts from the pre-change model and the pre-change policy.
 # Which official file it ports:
 #   None (the official World Models code has no changed worlds). It follows Algorithm 2 of the paper
-#   (references/paper_method_notes.md), with rounds at fixed n instead of an error trigger.
+#   with rounds at fixed n instead of an error trigger.
 # Which scripts use it:
 #   Run it directly:  python scripts/07_adapt.py --algo wtm --change SwapPedals --seed 0
 #   It needs the held-out set of the change first:
@@ -180,7 +180,7 @@ def encode_current_frame(driver, parts, observation):
 #   num_steps: whole number of real steps to take.
 #   buffer: None, or a dictionary of lists ("z", "mu", "action", "reward") that the transitions are added to.
 #   exploration: None, or a numpy Generator: then the actions are drawn uniformly at random (steer in [-1, 1],
-#     gas and brake in [0, 1]) instead of coming from the controller (DEVIATIONS W17).
+#     gas and brake in [0, 1]) instead of coming from the controller.
 # Returns: nothing (the driver and the buffer are updated in place).
 def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploration=None):
     # Take the requested number of real steps.
@@ -320,7 +320,7 @@ def finetune_policy(parts, adapted, starts, paths, experiment_config, device, ro
     # Every round starts from the pre-change controller.
     agent = load_controller(parts, paths, device)
     if is_linear(agent, parts):
-        # The linear controller: CMA-ES inside the adapted dream (DEVIATIONS W18), same budget for both algorithms.
+        # The linear controller: CMA-ES inside the adapted dream, same budget for both algorithms.
         config = experiment_config["phase2"]["dream_cmaes"]
         dream_env = parts["DreamEnv"](adapted, starts, config["rollouts_per_candidate"], config["horizon"])
         start_parameters = torch.load(paths["policy"], map_location="cpu")["parameters"].cpu().numpy()
@@ -514,7 +514,7 @@ def main():
     parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
     parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
     parser.add_argument("--change", required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # WTM only: try the re-link edit before the settings edit.
     parser.add_argument("--relink-first", action="store_true")
@@ -579,7 +579,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_final_line("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

@@ -4,10 +4,10 @@
 #   It is a Gaussian policy whose sample is squashed by tanh to [-1, 1]^3 and then mapped to
 #   (steer, gas, brake) with the same mapping as the official World Models controller.
 # NOTE: algorithms/world_theory_model/ppo.py (with controller/policy.py) is a separate copy of this file.
-#   Each algorithm folder is self-contained on purpose (user decision), so a change here must be repeated there.
+#   Each algorithm folder is self-contained on purpose, so a change here must be repeated there.
 # Which official file it ports:
 #   Adapted from CleanRL's ppo_continuous_action.py (https://github.com/vwxyzjn/cleanrl) to a batched dream.
-#   Lines copied from it are marked "CleanRL:". Not part of the official World Models code (see DEVIATIONS.md).
+#   Lines copied from it are marked "CleanRL:". Not part of the official World Models code.
 # Which scripts use it:
 #   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo wm.
 

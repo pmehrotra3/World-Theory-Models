@@ -8,7 +8,7 @@
 # Which scripts use it:
 #   Every script in scripts/ and several tests.
 # NOTE: algorithms/world_models/data.py is a separate copy of this file. Each algorithm folder is
-#   self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   self-contained on purpose, so a change here must be repeated there by hand.
 
 # os builds file paths and creates folders.
 import os
@@ -164,7 +164,7 @@ def split_episode_files(paths, heldout_fraction):
 # What it does:
 #   Chooses where training runs: the GPU with the most free memory, or the CPU.
 # Inputs:
-#   compute_config: dictionary, the "compute" section of configs/experiment_pilot.yaml
+#   compute_config: dictionary, the "compute" section of configs/experiment.yaml
 #     ("device": "cuda" or "cpu";  "train_threads": CPU threads used by a training process).
 # Returns:
 #   device: a torch.device, for example cuda:2 or cpu.

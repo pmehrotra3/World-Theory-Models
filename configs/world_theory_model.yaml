@@ -1,4 +1,4 @@
-# Every number of the World Theory Model (ours). See Part 4b of the task and the paper draft, sections 4.1-4.5.
+# Every number of the World Theory Model (ours). It follows the paper draft, sections 4.1-4.5.
 # The vision model V is the World Models VAE, so its numbers live in world_models.yaml.
 
 wtm:
@@ -9,7 +9,7 @@ wtm:
   # Number of LSTM units of the memory (matches World Models).
   rnn_size: 256
   # What the memory LSTM reads next to z: "action" (the raw action, like the MDN-RNN) or "effect" (the rules'
-  # total effect E; the original design of Part 4b / neotm.py). User decision 2026-11-21: "action".
+  # total effect E; the original design of neotm.py).
   memory_input: action
   # Spare codes in the codebook, so K = action_size + num_spare_codes = 5 codes.
   num_spare_codes: 2
@@ -29,7 +29,7 @@ wtm:
   background_network_layers: 2
   # Hidden layers of the reward network nu.
   reward_network_layers: 2
-  # Auxiliary MDN head on the memory h (user decision 2026-11-22, DEVIATIONS W19): h also predicts the next
+  # Auxiliary MDN head on the memory h: h also predicts the next
   # sampled latent with the MDN-RNN's mixture loss, so it encodes the state like the MDN-RNN's h. Training only.
   auxiliary_mdn: true
   auxiliary_weight: 1.0
@@ -77,9 +77,9 @@ repair:
   stop_fraction: 0.2
   # Fewest transitions needed for the settings refit and the new rule.
   min_transitions_settings: 2
-  # Held-out check of every edit (W21): with >= holdout_min_transitions in the buffer, the last holdout_fraction of
+  # Held-out check of every edit: with >= holdout_min_transitions in the buffer, the last holdout_fraction of
   # it is not used for fitting, and an edit is kept only if the held-out error does not rise by more than
-  # holdout_tolerance (relative). Set holdout_check to false for the pilot's first behaviour.
+  # holdout_tolerance (relative). Set holdout_check to false to accept edits on the buffer error alone.
   holdout_check: true
   holdout_min_transitions: 5
   holdout_fraction: 0.2

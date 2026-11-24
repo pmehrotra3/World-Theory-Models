@@ -2,10 +2,10 @@
 #   PPO inside the dream: trains the policy and value function of algorithms/world_theory_model/controller/
 #   policy.py on imagined rollouts in the World Theory Model.
 # NOTE: algorithms/world_models/ppo.py is a separate copy of this code. Each algorithm folder is
-#   self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   self-contained on purpose, so a change here must be repeated there by hand.
 # Which official file it ports:
 #   Adapted from CleanRL's ppo_continuous_action.py (https://github.com/vwxyzjn/cleanrl) to a batched dream.
-#   Lines copied from it are marked "CleanRL:". Not part of the official World Models code (see DEVIATIONS.md).
+#   Lines copied from it are marked "CleanRL:". Not part of the official World Models code.
 # Which scripts use it:
 #   scripts/05_train_controller.py, scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo wtm.
 

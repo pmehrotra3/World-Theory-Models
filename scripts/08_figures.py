@@ -287,7 +287,7 @@ def write_summary_table(table, runs, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Draw the Phase 2 figures.")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     # The World Models run folder (under runs/<experiment>/) that holds its Phase 2 results.
     parser.add_argument("--wm-run", default="wm")
     # The WTM run folders, comma separated, each as "folder=legend text" (the legend text is optional).
@@ -366,7 +366,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

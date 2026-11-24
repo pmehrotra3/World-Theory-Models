@@ -1,6 +1,6 @@
 # What this file is for:
 #   Stage 2 of the pipeline: train the VAE (the vision model V) on the collected frames.
-#   It saves the trained VAE, a CSV log of the losses, and a PNG of reconstructions for Gate 2.
+#   It saves the trained VAE, a CSV log of the losses, and a PNG of reconstructions.
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/vae_train.py.
 # Which scripts use it:
@@ -175,7 +175,7 @@ def train_one_epoch(vae, optimizer, train_frames, vae_config, device, step, log_
 
 
 # What it does:
-#   Saves a PNG with held-out frames (top row) and their reconstructions (bottom row), for Gate 2.
+#   Saves a PNG with held-out frames (top row) and their reconstructions (bottom row).
 # Inputs:
 #   vae: the trained VAE.   heldout_frames: uint8 tensor (N, 64, 64, 3).   device: the torch.device.
 #   path: string, the PNG file to write.
@@ -207,7 +207,7 @@ def save_reconstructions(vae, heldout_frames, device, path):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train the VAE (official vae_train.py).")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--wm-config", default="configs/world_models.yaml")
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
@@ -259,7 +259,7 @@ def main():
     # Official: vae_train.py line 103 — save the final model.
     save_checkpoint(vae, vae_config, checkpoint_path)
     log_file.close()
-    # Save the reconstruction picture for Gate 2.
+    # Save the reconstruction picture.
     save_reconstructions(vae, heldout_frames, device, os.path.join(shared_dir, "vae_reconstructions.png"))
     log_message("saved " + checkpoint_path + " and vae_reconstructions.png")
 
@@ -269,7 +269,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

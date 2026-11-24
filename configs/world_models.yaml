@@ -1,6 +1,6 @@
 # Every number of the World Models algorithm (Ha & Schmidhuber), taken from the official code
 # https://github.com/hardmaru/WorldModelsExperiments/tree/master/carracing
-# Each value names the official file and line it comes from. Differences are listed in DEVIATIONS.md.
+# Each value names the official file and line it comes from.
 
 # V: the convolutional VAE (official: vae/vae.py and vae_train.py).
 vae:
@@ -57,7 +57,7 @@ cmaes:
   # Number of candidates per generation (log file name carracing.cma.16.64: population 64).
   population_size: 64
   # Real episodes per candidate, fitness = mean return. OFFICIAL: 16 (log file name carracing.cma.16.64).
-  # Pilot: 4, to fit the compute budget (DEVIATIONS.md #24). Both algorithms use the same value.
+  # Here: 4, to fit the compute budget. Both algorithms use the same value.
   episodes_per_candidate: 4
   # Initial standard deviation of the search (train.py line 62).
   sigma_init: 0.1

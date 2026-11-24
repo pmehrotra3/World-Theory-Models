@@ -118,7 +118,7 @@ def encode_all(vae, paths, num_heldout, device):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Encode frames to mu and logvar (official series.py).")
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # With this flag the script encodes the NORMAL-world episodes (episodes_normal -> series_normal.npz).
     parser.add_argument("--normal-world", action="store_true")
@@ -186,7 +186,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

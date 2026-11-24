@@ -1,5 +1,16 @@
 # PROGRESS
 
+## LAYOUT CHANGE (2026-11-23 23:30 CST) - read first; older paths below use the OLD names
+- The repository was cleaned into a finished product on the user's request. This file, DEVIATIONS.md and
+  paper_method_notes.md now live in .claude/. Development configs, job scripts, diagnostics, logs and runs are in
+  .claude/archive/ (moved, nothing deleted). The gates no longer apply: never bring them back into the project.
+- runs/pilot -> runs/carracing; configs/experiment_pilot.yaml -> configs/experiment.yaml;
+  world_theory_model_aux2.yaml -> world_theory_model_strong_aux.yaml; runs/gate1 -> runs/official_weights_check;
+  diag_prediction_examples.py -> 09_prediction_examples.py; 09_report.py -> 10_report.py. Same layout on faistos.
+- runs/<wm,wtm,wtm_tau*,wtm_fresh_noise,wtm_actmem_s1> and phase2_v1_dream_adapt are in .claude/archive/.
+- The report text was corrected (it no longer claims faster adaptation). 20 tests pass after the change.
+- Keep project comments free of gates, run history, user decisions and server names.
+
 ## WHERE THINGS RUN (read this first)
 - ALL code and config changes are made on the laptop FIRST, in `~/Desktop/World Theory Models` (the project root),
   then synced to the server. Never edit code on the server (user instruction, 2026-11-20).

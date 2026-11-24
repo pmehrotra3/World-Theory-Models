@@ -5,7 +5,7 @@
 #   Port of the evaluation in WorldModelsExperiments/carracing/model.py lines 274-287 ("norender" mode).
 # Which scripts use it:
 #   Run it directly:  python scripts/06_evaluate.py --algo wm --seed 0
-#   Gate 3 reads its result file runs/<experiment>/<algo>/<seed>/eval_<env id>.txt.
+#   scripts/10_report.py reads its result file runs/<experiment>/<algo>/<seed>/eval_<env id>.txt.
 
 # argparse reads the command-line arguments.
 import argparse
@@ -29,7 +29,7 @@ def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Evaluate an agent on real episodes (official model.py norender).")
     parser.add_argument("--algo", choices=["wm", "wtm"], required=True)
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
@@ -114,7 +114,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_final_line("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.

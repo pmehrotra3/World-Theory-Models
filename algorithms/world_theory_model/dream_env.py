@@ -10,7 +10,7 @@
 #   algorithms/world_theory_model/memory/wtm.py (base class), algorithms/world_theory_model/ppo.py,
 #   scripts/05_train_controller.py and scripts/07_adapt.py when run with --algo wtm.
 # NOTE: algorithms/world_models/dream_env.py is a separate copy of this file. Each algorithm folder is
-#   self-contained on purpose (user decision), so a change here must be repeated there by hand.
+#   self-contained on purpose, so a change here must be repeated there by hand.
 
 # math gives us the square root.
 import math
@@ -149,9 +149,9 @@ class DreamEnv:
     #   num_envs: integer, how many dreams run in parallel.   horizon: integer H, the length of a dream.
     # Returns:
     #   Nothing (it builds the object).
-    #   noise_mode: "none" (the task's deterministic dream: the latent keeps the start frame's sampling noise)
+    #   noise_mode: "none" (a deterministic dream: the latent keeps the start frame's sampling noise)
     #     or "vae" (the dream carries a clean mean latent and shows the policy a freshly sampled latent each step,
-    #     with the VAE's own standard deviation; see DEVIATIONS W13). Needs "mu" and "sigma" in starts.
+    #     with the VAE's own standard deviation). Needs "mu" and "sigma" in starts.
     #   temperature: float; in "vae" mode the noise is multiplied by sqrt(temperature), exactly as the official
     #     World Models dream scales its sampled noise (dream_env.py line 103). Above 1 = a noisier, harder-to-exploit
     #     dream; below 1 = a calmer one.

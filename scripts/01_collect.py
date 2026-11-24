@@ -191,7 +191,7 @@ def parse_arguments():
     # Create the argument reader.
     parser = argparse.ArgumentParser(description="Collect random-policy episodes (official extract.py).")
     # The experiment config (seeds, counts, workers).
-    parser.add_argument("--experiment-config", default="configs/experiment_pilot.yaml")
+    parser.add_argument("--experiment-config", default="configs/experiment.yaml")
     # The World Models config (network sizes, collection numbers).
     parser.add_argument("--wm-config", default="configs/world_models.yaml")
     # The experiment seed; outputs go to runs/<experiment>/shared/<seed>/episodes.
@@ -224,7 +224,7 @@ def parse_arguments():
 # What it does:
 #   Fills in the settings of this run from the configs and the command-line overrides.
 # Inputs:
-#   args: the parsed arguments.   experiment_config: dictionary of configs/experiment_pilot.yaml.
+#   args: the parsed arguments.   experiment_config: dictionary of configs/experiment.yaml.
 # Returns:
 #   settings: dictionary with "num_episodes", "num_workers", "env_id", "output_dir".
 def resolve_settings(args, experiment_config):
@@ -407,7 +407,7 @@ if __name__ == "__main__":
     # Catch any error so the log always ends with DONE or FAILED.
     try:
         main()
-        # The final line a wake-up looks for.
+        # The last line of the log: the script finished.
         log_message("DONE")
     except Exception as error:
         # Say why the script failed, then pass the error on.
