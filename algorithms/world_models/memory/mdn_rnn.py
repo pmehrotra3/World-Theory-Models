@@ -71,6 +71,17 @@ class MDNRNN(MemoryModel):
                 nn.SiLU(),
                 nn.Linear(hidden_size, 1),
             )
+        # Optional multi-step loss (not in the official code): the error of open-loop rollouts of the model's own
+        # predictions, the same loss as in the World Theory Model. It needs the typical one-step change of each latent
+        # mean, rollout_scale, which only scripts/04_train_memory.py sets; without it the loss is off.
+        self.rollout_weight = 0.0
+        self.rollout_horizon = 0
+        self.rollout_starts = 0
+        if "rollout_weight" in config:
+            self.rollout_weight = config["rollout_weight"]
+            self.rollout_horizon = config["rollout_horizon"]
+            self.rollout_starts = config["rollout_starts"]
+        self.rollout_scale = None
         # Start the weights the way the TensorFlow code does (see the function below).
         self.initialize_like_tensorflow(config["forget_bias"])
 
@@ -317,7 +328,25 @@ class MDNRNN(MemoryModel):
         if state is None:
             state = self.initial_state(input_z.shape[0])
         # Run the LSTM over the whole sequence. lstm_output has shape (batch, L-1, 256).
-        lstm_output, final_state = self.run_lstm(input_z, input_action, state)
+        keep_states = None
+        if self.rollout_scale is not None and self.rollout_weight > 0.0:
+            # With the multi-step loss, run it in pieces so that the memory at every rollout start is known (the result
+            # is the same). The starts are random frames, the same for the whole batch.
+            keep_states = {}
+            last_start = input_z.shape[1] - self.rollout_horizon
+            starts = sorted((50 + torch.randperm(last_start - 50)[: self.rollout_starts]).tolist())
+            pieces = []
+            position = 0
+            for start in starts:
+                piece, state = self.run_lstm(input_z[:, position: start], input_action[:, position: start], state)
+                pieces.append(piece)
+                keep_states[start] = state
+                position = start
+            piece, final_state = self.run_lstm(input_z[:, position:], input_action[:, position:], state)
+            pieces.append(piece)
+            lstm_output = torch.cat(pieces, dim=1)
+        else:
+            lstm_output, final_state = self.run_lstm(input_z, input_action, state)
         # Get the mixture for every step. Each part has shape (batch, L-1, 32, 5).
         logmix, mean, logstd = self.mixture_parameters(lstm_output)
         # Official: rnn/rnn.py lines 158-160 — the MDN loss. One number.
@@ -347,10 +376,33 @@ class MDNRNN(MemoryModel):
         # The number to minimize: state loss plus reward loss. (h is detached in the reward head, so the
         # reward loss only trains the reward head and never changes the LSTM.)
         loss = state_loss + reward_loss
+        # The multi-step loss.
+        if keep_states is not None:
+            loss = loss + self.rollout_weight * self.rollout_loss(batch, keep_states)
         # Collect the three numbers in a dictionary.
         losses = {"loss": loss, "state_loss": state_loss, "reward_loss": reward_loss}
         # Give the losses back.
         return losses
+
+    # What it does:
+    #   The multi-step loss: from some start frames, the model predicts rollout_horizon steps open loop (the mean of its
+    #   mixture is fed back) with the real actions. The error is measured like the held-out test: against the real
+    #   latent means, in units of the typical one-step change.
+    # Inputs:
+    #   batch: dictionary as in sequence_loss.   keep_states: dictionary {start frame: memory (h, c) before that frame}.
+    # Returns:
+    #   A tensor with one number.
+    def rollout_loss(self, batch, keep_states):
+        errors = []
+        for start in keep_states:
+            # Start from the real latent mean and the memory of the real past.
+            state = keep_states[start]
+            z = batch["mu"][:, start]
+            for k in range(self.rollout_horizon):
+                # One step with the model's own prediction.
+                z, state = self.step_mean(z, batch["action"][:, start + k], state)
+                errors.append((((z - batch["mu"][:, start + k + 1]) / self.rollout_scale) ** 2).mean())
+        return torch.stack(errors).mean()
 
     # What it does:
     #   Gives the memory h that the controller sees at every frame of a batch of episodes.

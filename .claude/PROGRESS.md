@@ -1,6 +1,6 @@
 # PROGRESS
 
-## RUNNING JOBS (faistos, 2026-11-24 11:10 CST) - READ FIRST
+## RUNNING JOBS (faistos, 2026-11-24 10:57 CST) - READ FIRST
 - USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
   if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
   DisableHalf (unlink), WeakAll (settings), SwapSides (re-link), FlipAll (new rules), HeavyGravity or HugeDamping
@@ -275,10 +275,24 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
-- 2026-11-24 11:10 CST - user: changed worlds must be massive, adapt only there. Added FlipAll, SwapSides, DisableHalf,
+- 2026-11-24 11:25 CST - user: try BOTH fixes for the WTM's 10-step error. Implemented: A = multi-step loss (rollout_weight
+  1, horizon 10, 4 starts per episode) identical for MDN-RNN, WTM and WTM aux; B = prediction: direct (next latent itself)
+  for both WTMs. Configs configs/cheetah_run/{rollout,direct}/, runs runs/cheetah_run/<algo>_{rollout,direct}. Old models
+  bit-identical, 23 tests pass. variants.sh (PID 1431509) trains the 5 memories from scratch; variants_controllers.sh
+  makes the error table (runs/cheetah_run/variants_errors.csv), controllers (24 workers) and evaluations. Neither A nor B
+  is in the World Models paper; A is given to WM too so the comparison is fair. Same seed and budget as the originals.
+- 2026-11-24 11:15 CST - tick: no new errors. heldout2 DONE. Cheetah zero-shot in massive worlds (normal / DisableHalf /
+  WeakAll / SwapSides / FlipAll / HeavyGravity): WM 277/6/9/4/7/201, WTM 374/35/5/33/15/35, aux 354/13/4/7/-/-.
+  Cheetah WM massive adaptation at n=2500. Hopper WTM controller gen 74, mean 292. Reacher WM memory DONE, WTMs 200/4000.
+  OPEN QUESTION TO USER: multi-step rollout loss for the WTM. World Models does NOT do it (one-step teacher forcing). NOT
+  implemented, no code changed. The aux WTM's heads at t+5, t+10 are ALSO something World Models does not have.
+- 2026-11-24 11:00 CST - tick: new chains alive. Cheetah held-out sets of the massive worlds done; WM zero-shot there:
+  DisableHalf 6, WeakAll 9 (normal 277). Hopper WTM controller gen 56, mean 240 (WM final 157). Reacher redo: data and
+  VAE done, memories training. Disk 16 GB.
+- 2026-11-24 10:57 CST - user: changed worlds must be massive, adapt only there. Added FlipAll, SwapSides, DisableHalf,
   WeakAll, StrongAll, HeavyGravity, HugeDamping to all MuJoCo tasks (gravity_scale and multi-pair swap are new in
   base.py); measured all changes; configs now use only the massive ones; mild-world chains stopped.
-- 2026-11-24 10:50 CST - BUG FOUND: reacher's randomized worlds were 5-20x over-damped (MIN_DAMPING 0.1 from neotm.py vs
+- 2026-11-24 10:45 CST - BUG FOUND: reacher's randomized worlds were 5-20x over-damped (MIN_DAMPING 0.1 from neotm.py vs
   the reacher's own 0.01), so the normal world was outside the training data. All reacher results so far are INVALID.
   Fixed envs/reacher_easy/base.py (MIN_DAMPING 0.0); old runs and logs moved to .claude/archive/*reacher_easy_bad_damping;
   reverse_stream stopped (PIDs 313086, 662803 and its workers); redo_reacher.sh (log redo_reacher.log) redoes data, VAE,

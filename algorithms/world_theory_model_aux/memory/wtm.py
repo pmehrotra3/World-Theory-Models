@@ -145,6 +145,21 @@ class WorldTheoryModel(MemoryModel):
         # deterministic dream that keeps z_t's noise) or "fresh" (the real sampled z_{t+1}, for a dream that
         # draws new noise every step). Set from the experiment config by the scripts.
         self.reward_mode = "persistent"
+        # What the networks predict: "change" (the normalized change of the latent mean, the paper's Eq. 10) or "direct"
+        # (the next latent mean itself, like the MDN-RNN, so a rollout is not a sum of small errors).
+        self.prediction = "change"
+        if "prediction" in config:
+            self.prediction = config["prediction"]
+        # Optional multi-step loss: the error of open-loop rollouts of the model's own predictions. Old checkpoints have
+        # no such entries. It is switched on only by scripts/04_train_memory.py (never while repairing).
+        self.rollout_weight = 0.0
+        self.rollout_horizon = 0
+        self.rollout_starts = 0
+        if "rollout_weight" in config:
+            self.rollout_weight = config["rollout_weight"]
+            self.rollout_horizon = config["rollout_horizon"]
+            self.rollout_starts = config["rollout_starts"]
+        self.rollout_loss_on = False
         # Auxiliary MDN head: to make the memory h encode the state the
         # way the MDN-RNN's h does, h also has to predict the distribution of the next SAMPLED latent through a
         # mixture-density head with the MDN-RNN's loss. The head is used only in training (it shapes h); the dream
@@ -302,6 +317,10 @@ class WorldTheoryModel(MemoryModel):
             next_h, next_c = self.memory(torch.cat([z, total_effect], dim=-1), (h, c))
         # neotm.py line 363 — the predicted (normalized) change: background plus action-driven.
         change = background_change + action_change
+        # "direct": the networks gave the next latent mean itself. The rest of the code works with normalized changes, so
+        # it is written as the change that leads from z to it (then z + change * change_scale is exactly the prediction).
+        if self.prediction == "direct":
+            change = (change - z) / self.change_scale
         # Give the change and the new memory back.
         return change, (next_h, next_c)
 
@@ -310,15 +329,19 @@ class WorldTheoryModel(MemoryModel):
     # Inputs:
     #   z: (batch, T, 32).   action: (batch, T, 3).   state: pair (h, c) before the first step.
     #   theta: None or a settings table.   link: None or a link tensor.
+    #   keep_states: None, or a dictionary whose keys are steps; the memory BEFORE each of these steps is stored in it.
     # Returns:
     #   changes: (batch, T, 32) predicted normalized changes.
     #   hidden: (batch, T, 256), the memory h after each step.   final_state: pair (h, c).
-    def run_sequence(self, z, action, state, theta=None, link=None):
+    def run_sequence(self, z, action, state, theta=None, link=None, keep_states=None):
         # Lists for the prediction and the memory of every step.
         change_list = []
         hidden_list = []
         # neotm.py lines 380-382 — walk forward in time, carrying the memory.
         for time_index in range(z.shape[1]):
+            # Remember the memory before this step if it was asked for.
+            if keep_states is not None and time_index in keep_states:
+                keep_states[time_index] = state
             # Predict step t and update the memory.
             change, state = self.forward(z[:, time_index], action[:, time_index], state, theta, link)
             # Keep the prediction and the new h.
@@ -333,10 +356,13 @@ class WorldTheoryModel(MemoryModel):
     # What it does:
     #   The target of the state prediction: the change of the latent mean, divided by its typical size.
     # Inputs:
-    #   mu: (batch, L, 32), the latent means of L frames.
+    #   mu: (batch, L, 32), the latent means of L frames.   z: (batch, L, 32), the sampled latents the model reads.
     # Returns:
     #   target: (batch, L-1, 32).
-    def change_target(self, mu):
+    def change_target(self, mu, z):
+        # "direct": the predicted next latent must be the real next mean, whatever noise the input z had.
+        if self.prediction == "direct":
+            return (mu[:, 1:, :] - z[:, :-1, :]) / self.change_scale
         # neotm.py line 182 — (next - current) / change_scale. Targets use the means, not the samples.
         target = (mu[:, 1:, :] - mu[:, :-1, :]) / self.change_scale
         # Give the target back.
@@ -353,6 +379,9 @@ class WorldTheoryModel(MemoryModel):
     # Returns:
     #   next_latent: (batch, L-1, 32).
     def reward_next_latent(self, z, mu):
+        # "direct" prediction: the dream hands the reward network the predicted next MEAN.
+        if self.prediction == "direct":
+            return mu[:, 1:]
         # "fresh" mode: the real sampled next latent (new noise each frame, like a dream that resamples).
         if self.reward_mode == "fresh":
             return z[:, 1:]
@@ -397,7 +426,7 @@ class WorldTheoryModel(MemoryModel):
         # Inputs are frames 0..L-2 (sampled z and actions).
         changes, hidden, final_state = self.run_sequence(batch["z"][:, :-1], batch["action"][:, :-1], state, theta, link)
         # neotm.py line 447 — mean squared error between predicted and real normalized changes.
-        error = ((changes - self.change_target(batch["mu"])) ** 2).mean()
+        error = ((changes - self.change_target(batch["mu"], batch["z"])) ** 2).mean()
         # Give the error back.
         return error
 
@@ -415,9 +444,16 @@ class WorldTheoryModel(MemoryModel):
         input_z = batch["z"][:, :-1]
         input_action = batch["action"][:, :-1]
         state = self.initial_state(input_z.shape[0])
-        changes, hidden, final_state = self.run_sequence(input_z, input_action, state, theta_table, self.link)
+        # The memories at the starts of the multi-step rollouts (random frames, the same for the whole batch).
+        keep_states = None
+        if self.rollout_loss_on and self.rollout_weight > 0.0:
+            keep_states = {}
+            last_start = input_z.shape[1] - self.rollout_horizon
+            for start in (50 + torch.randperm(last_start - 50)[: self.rollout_starts]).tolist():
+                keep_states[start] = None
+        changes, hidden, final_state = self.run_sequence(input_z, input_action, state, theta_table, self.link, keep_states)
         # Eq. 12 — squared error of the normalized change of the latent mean. One number.
-        state_loss = ((changes - self.change_target(batch["mu"])) ** 2).mean()
+        state_loss = ((changes - self.change_target(batch["mu"], batch["z"])) ** 2).mean()
         # neotm.py line 427 — the penalty that keeps the per-episode settings small.
         penalty = self.theta_penalty * (theta_table ** 2).mean()
         # Eq. 13 — the reward network gets the REAL next latent (sampled z plus the real change, see
@@ -432,6 +468,9 @@ class WorldTheoryModel(MemoryModel):
         reward_loss = squared_error.sum() / torch.clamp(reward_mask.sum(), min=1.0)
         # The number to minimize.
         loss = state_loss + penalty + reward_loss
+        # The multi-step loss.
+        if keep_states is not None:
+            loss = loss + self.rollout_weight * self.rollout_loss(batch, keep_states, theta_table)
         # The auxiliary MDN loss on h: the memory must also predict the next sampled latent like the MDN-RNN.
         if self.auxiliary_mdn:
             # One MDN loss per horizon k: the memory after frame t must predict the sampled z of frame t + k.
@@ -471,6 +510,28 @@ class WorldTheoryModel(MemoryModel):
         log_normal = -0.5 * ((target - mean) / torch.exp(logstd)) ** 2 - logstd - math.log(math.sqrt(2.0 * math.pi))
         log_likelihood = torch.logsumexp(logmix + log_normal, dim=-1)
         return -log_likelihood.mean()
+
+    # What it does:
+    #   The multi-step loss: from some start frames, the model predicts rollout_horizon steps open loop (its own
+    #   predictions are fed back) with the real actions. The error is measured like the held-out test: against the real
+    #   latent means, in units of the typical one-step change.
+    # Inputs:
+    #   batch: dictionary as in sequence_loss.   keep_states: dictionary {start frame: memory (h, c) before that frame}.
+    #   theta_table: (batch, K + 1, 2), the settings of every episode.
+    # Returns:
+    #   A tensor with one number.
+    def rollout_loss(self, batch, keep_states, theta_table):
+        errors = []
+        for start in keep_states:
+            # Start from the real latent mean and the memory of the real past.
+            state = keep_states[start]
+            z = batch["mu"][:, start]
+            for k in range(self.rollout_horizon):
+                # One step with the model's own prediction.
+                change, state = self.forward(z, batch["action"][:, start + k], state, theta_table, self.link)
+                z = z + change * self.change_scale
+                errors.append((((z - batch["mu"][:, start + k + 1]) / self.change_scale) ** 2).mean())
+        return torch.stack(errors).mean()
 
     # What it does:
     #   Gives the memory h that the controller sees at every frame of a batch of episodes (for probes).

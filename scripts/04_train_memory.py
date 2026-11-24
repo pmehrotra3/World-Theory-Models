@@ -315,6 +315,8 @@ def main():
     parser.add_argument("--num-steps", type=int, default=None)
     # The World Theory Model config file (default: configs/<environment>/<algo>.yaml).
     parser.add_argument("--wtm-config", default=None)
+    # The World Models config file (default: configs/<environment>/world_models.yaml).
+    parser.add_argument("--wm-config", default=None)
     args = parser.parse_args()
     if args.experiment_config is None:
         args.experiment_config = "configs/" + args.env + "/experiment.yaml"
@@ -324,6 +326,8 @@ def main():
     elif args.algo != "world_models":
         globals()["WTM_CONFIG_PATH"] = "configs/" + args.env + "/" + args.algo + ".yaml"
     globals()["WM_CONFIG_PATH"] = "configs/" + args.env + "/world_models.yaml"
+    if args.wm_config is not None:
+        globals()["WM_CONFIG_PATH"] = args.wm_config
     # Each algorithm folder is self-contained, so take the helpers from the chosen algorithm's folder.
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config, save_config, load_series, pick_device
@@ -381,6 +385,15 @@ def main():
         model.load_state_dict(checkpoint["state_dict"])
         log_message("resuming from the checkpoint at step " + str(args.resume_step))
     model = model.to(device)
+    # The optional multi-step loss is switched on for training only.
+    if model.rollout_weight > 0.0:
+        if args.algo == "world_models":
+            # The unit of its error: the typical one-step change, as in the World Theory Model.
+            from algorithms.world_models.memory.adapt import compute_change_scale
+            model.rollout_scale = torch.from_numpy(compute_change_scale(series["mu"][train_indices])).to(device)
+        else:
+            model.rollout_loss_on = True
+        log_message("multi-step loss on: weight " + str(model.rollout_weight) + ", horizon " + str(model.rollout_horizon))
     # Save the configs used by this run.
     save_config({"seed": args.seed, "algo": args.algo, "experiment": experiment_config, "model": model_config},
                 os.path.join(run_dir, "memory_config_used.yaml"))
