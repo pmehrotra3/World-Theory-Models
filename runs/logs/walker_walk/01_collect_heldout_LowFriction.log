@@ -1,4 +1,0 @@
-[2026-11-24 07:08:16] collecting 20 episodes in WalkerWalkWM-LowFriction-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/walker_walk/shared/0/episodes_heldout_LowFriction
-[2026-11-24 07:08:24] collected 10/20 episodes, 5000 new frames, last return 34.7, 0.1 min
-[2026-11-24 07:08:26] collected 20/20 episodes, 10000 new frames, last return 25.5, 0.2 min
-[2026-11-24 07:08:27] DONE

@@ -1,4 +1,0 @@
-[2026-11-24 17:08:48] collecting 20 episodes in ReacherEasyWM-HugeDamping-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/episodes_heldout_HugeDamping
-[2026-11-24 17:09:10] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.4 min
-[2026-11-24 17:09:11] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.4 min
-[2026-11-24 17:09:13] DONE

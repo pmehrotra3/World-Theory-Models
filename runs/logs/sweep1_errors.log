@@ -1,6 +1,0 @@
-world_models                   1 step 0.683 | 10 steps 0.845 | 30 steps 1.037
-world_models_mix3              1 step 0.718 | 10 steps 0.882 | 30 steps 1.053
-world_models_mix10             1 step 0.634 | 10 steps 0.788 | 30 steps 0.977
-world_theory_model             1 step 0.391 | 10 steps 0.604 | 30 steps 0.799
-world_theory_model_theta4      1 step 0.408 | 10 steps 0.632 | 30 steps 0.860
-world_theory_model_theta8      1 step 0.397 | 10 steps 0.544 | 30 steps 0.762

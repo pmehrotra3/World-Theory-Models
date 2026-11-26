@@ -1,9 +1,0 @@
-nothing changes                    1 step 1.314 | 10 steps 5.412 | 30 steps 6.839 | step 30 7.97
-world_models                       1 step 0.683 | 10 steps 0.845 | 30 steps 1.037 | step 30 1.45
-world_models_rollout               1 step 0.533 | 10 steps 0.786 | 30 steps 0.994 | step 30 1.43
-world_theory_model                 1 step 0.344 | 10 steps 1.361 | 30 steps 2.238 | step 30 3.57
-world_theory_model_rollout         1 step 0.328 | 10 steps 0.671 | 30 steps 0.937 | step 30 1.29
-world_theory_model_direct          1 step 0.391 | 10 steps 0.604 | 30 steps 0.799 | step 30 1.24
-world_theory_model_aux             1 step 0.320 | 10 steps 1.086 | 30 steps 2.029 | step 30 3.83
-world_theory_model_aux_rollout     1 step 0.326 | 10 steps 0.683 | 30 steps 0.882 | step 30 1.25
-world_theory_model_aux_direct      1 step 0.390 | 10 steps 0.618 | 30 steps 0.930 | step 30 1.48

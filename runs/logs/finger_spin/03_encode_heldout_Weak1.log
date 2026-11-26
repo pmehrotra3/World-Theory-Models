@@ -1,3 +1,0 @@
-[2026-11-24 07:26:37] encoding on device cuda:0
-[2026-11-24 07:26:38] saved /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/series_heldout_Weak1.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean -0.0115, mu std 0.4596, mean sigma 0.8144
-[2026-11-24 07:26:38] DONE

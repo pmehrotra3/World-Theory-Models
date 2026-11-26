@@ -1,4 +1,0 @@
-[2026-11-20 22:08:19] collecting 20 episodes in CarRacingWM-WeakGas-v0 with 80 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/pilot/shared/0/episodes_heldout_WeakGas
-[2026-11-20 22:08:28] collected 10/20 episodes, 10000 new frames, last return -69861.5, 0.2 min
-[2026-11-20 22:08:29] collected 20/20 episodes, 20000 new frames, last return -35.5, 0.2 min
-[2026-11-20 22:08:29] DONE

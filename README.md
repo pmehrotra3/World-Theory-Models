@@ -94,5 +94,5 @@ the typical one-step change, averaged over 10 open-loop steps.
 | `scripts/` | the pipeline, in order |
 | `tests/` | unit tests, and the check of the port against the official World Models weights |
 | `references/` | the official World Models code (submodule) and the paper |
-| `reports/` | the reports |
-| `runs/` | data, trained models and results, one folder per task |
+| `reports/` | the report templates |
+| `runs/` | created by the scripts: data, trained models and results, one folder per task |

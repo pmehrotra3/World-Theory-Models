@@ -1,4 +1,0 @@
-[2026-11-24 07:12:22] collecting 20 episodes in HopperStandWM-Weak2-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/hopper_stand/shared/0/episodes_heldout_Weak2
-[2026-11-24 07:12:30] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.1 min
-[2026-11-24 07:12:31] collected 20/20 episodes, 10000 new frames, last return 9.9, 0.2 min
-[2026-11-24 07:12:32] DONE

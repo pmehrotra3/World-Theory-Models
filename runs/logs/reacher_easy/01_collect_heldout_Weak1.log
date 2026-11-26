@@ -1,4 +1,0 @@
-[2026-11-24 16:51:24] collecting 20 episodes in ReacherEasyWM-Weak1-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/episodes_heldout_Weak1
-[2026-11-24 16:51:34] collected 10/20 episodes, 5000 new frames, last return 122.0, 0.2 min
-[2026-11-24 16:51:35] collected 20/20 episodes, 10000 new frames, last return 70.0, 0.2 min
-[2026-11-24 16:51:36] DONE

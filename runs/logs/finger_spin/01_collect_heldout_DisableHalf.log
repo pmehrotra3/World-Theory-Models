@@ -1,4 +1,0 @@
-[2026-11-24 17:03:43] collecting 20 episodes in FingerSpinWM-DisableHalf-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/episodes_heldout_DisableHalf
-[2026-11-24 17:04:04] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.3 min
-[2026-11-24 17:04:05] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.4 min
-[2026-11-24 17:04:07] DONE
