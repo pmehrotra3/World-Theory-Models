@@ -314,15 +314,20 @@ class MDNRNN(MemoryModel):
     #     "action": (batch, L, 3),               "reward": (batch, L) reward received after each action,
     #     "reward_mask": (batch, L), 1 where the reward is usable.
     #   state: None (memory starts at zero) or a pair (h, c), the memory at the first frame.
+    #   target_latent: "sampled" (official) or "mean" (the latent means; used when adapting).
     # Returns:
     #   losses: dictionary with "loss", "state_loss" and "reward_loss", each a tensor with one number.
-    def sequence_loss(self, batch, state=None):
+    def sequence_loss(self, batch, state=None, target_latent="sampled"):
         # Official: rnn_train.py line 90 — inputs are frames 0..L-2. input_z has shape (batch, L-1, 32).
         input_z = batch["z"][:, :-1, :]
         # The actions taken at frames 0..L-2. input_action has shape (batch, L-1, 3).
         input_action = batch["action"][:, :-1, :]
         # Official: rnn_train.py line 91 — targets are the sampled z of frames 1..L-1 (teacher forcing).
         target_z = batch["z"][:, 1:, :]
+        # Ours, adaptation only: target_latent "mean" trains on the latent MEANS of frames 1..L-1 instead, the
+        # same clean targets the World Theory Model adapts on (few transitions must not be spent on VAE noise).
+        if target_latent == "mean":
+            target_z = batch["mu"][:, 1:, :]
         # Official: rnn/rnn.py line 118 — the memory starts at zero for every sequence.
         # (Phase 2 passes the stored memory of the first transition instead: state is then not None.)
         if state is None:

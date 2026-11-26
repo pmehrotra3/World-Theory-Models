@@ -1,0 +1,19 @@
+[2026-11-24 15:31:50] CMA-ES in the real env for world_theory_model: population 64, 4 episodes per candidate, 10 generations, 60 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 1734 (seed=1, Tue Nov 24 15:31:50 2026)
+[2026-11-24 15:32:50] generation 1/10: population mean return 79.9, best 93.1, mean episode length 500, 59 s (1.0 min total)
+[2026-11-24 15:33:49] EVAL generation 2: mean solution on 64 episodes = 78.1 (best so far 78.1)
+[2026-11-24 15:33:49] generation 2/10: population mean return 78.8, best 94.0, mean episode length 500, 59 s (2.0 min total)
+[2026-11-24 15:34:35] generation 3/10: population mean return 79.7, best 92.4, mean episode length 500, 46 s (2.7 min total)
+[2026-11-24 15:35:32] EVAL generation 4: mean solution on 64 episodes = 81.8 (best so far 81.8)
+[2026-11-24 15:35:32] generation 4/10: population mean return 80.4, best 97.5, mean episode length 500, 57 s (3.7 min total)
+[2026-11-24 15:36:20] generation 5/10: population mean return 79.8, best 96.8, mean episode length 500, 48 s (4.5 min total)
+[2026-11-24 15:37:26] EVAL generation 6: mean solution on 64 episodes = 82.5 (best so far 82.5)
+[2026-11-24 15:37:26] generation 6/10: population mean return 79.9, best 96.6, mean episode length 500, 65 s (5.6 min total)
+[2026-11-24 15:38:13] generation 7/10: population mean return 81.6, best 98.9, mean episode length 500, 47 s (6.4 min total)
+[2026-11-24 15:39:17] EVAL generation 8: mean solution on 64 episodes = 79.9 (best so far 82.5)
+[2026-11-24 15:39:17] generation 8/10: population mean return 82.1, best 97.2, mean episode length 500, 63 s (7.4 min total)
+[2026-11-24 15:40:04] generation 9/10: population mean return 79.9, best 93.3, mean episode length 500, 48 s (8.2 min total)
+[2026-11-24 15:41:07] EVAL generation 10: mean solution on 64 episodes = 81.5 (best so far 82.5)
+[2026-11-24 15:41:07] generation 10/10: population mean return 81.1, best 92.8, mean episode length 500, 63 s (9.3 min total)
+[2026-11-24 15:41:13] best CMA-ES controller: 82.5 -> saved as policy.pt
+[2026-11-24 15:41:13] DONE

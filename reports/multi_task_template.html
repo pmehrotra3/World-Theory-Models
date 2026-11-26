@@ -1,0 +1,181 @@
+<title>World Theory Model Brief</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: one reading column, with film strips and charts breaking out to a wider column. */
+:root{--bg:#f4f7fa;--panel:#ffffff;--ink:#16212c;--soft:#4d5d6c;--line:#d3dce5;--accent:#2a5f9e;--tint:#e6eef7;
+--wm:#2a6fdb;--wtm:#d4580a;--aux:#0f8f72;--base:#7a8794;--warn:#8a5a00;--warnbg:#fff3d9;
+--head:"Archivo","Helvetica Neue",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171f;--panel:#18222d;--ink:#e6edf4;--soft:#a3b2c0;--line:#2e3b49;--accent:#86b6ee;--tint:#1d2c3d;
+--wm:#6aa5f8;--wtm:#f08a45;--aux:#35b898;--base:#8f9ba7;--warn:#f1c877;--warnbg:#332a17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171f;--panel:#18222d;--ink:#e6edf4;--soft:#a3b2c0;--line:#2e3b49;--accent:#86b6ee;--tint:#1d2c3d;
+--wm:#6aa5f8;--wtm:#f08a45;--aux:#35b898;--base:#8f9ba7;--warn:#f1c877;--warnbg:#332a17;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 var(--body)}
+main{max-width:1060px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+h1,h2,h3{font-family:var(--head);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.1rem;font-weight:700}h2{font-size:1.45rem;font-weight:700;margin-top:56px;padding-top:20px;border-top:2px solid var(--line)}h3{font-size:1.08rem;font-weight:600;margin-top:28px}
+p,ul,ol{max-width:68ch;margin:12px 0}li{margin:5px 0}.soft{color:var(--soft)}.small{font-size:.9rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 28px;margin:22px 0;border-top:1px solid var(--line)}
+.facts div{padding:12px 0;border-bottom:1px solid var(--line);min-width:0}.facts b{display:block;font-family:var(--head)}
+.note{background:var(--warnbg);color:var(--ink);padding:14px 18px;border-radius:4px;max-width:74ch;margin:18px 0}.note b{color:var(--warn)}
+.scroll{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;font-size:.95rem;font-variant-numeric:tabular-nums;min-width:100%}
+th,td{padding:7px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-family:var(--head);font-weight:600;font-size:.85rem;color:var(--soft)}td.best{font-weight:700;background:var(--tint)}td.t,th.t{text-align:left;white-space:normal;min-width:180px}
+.models{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:18px}.models>div{min-width:0}
+.models h3{margin-top:0;display:flex;gap:9px;align-items:center}.sw{width:13px;height:13px;border-radius:3px;flex:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button{font:600 .92rem var(--head);padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.strips{display:grid;gap:12px}.strip{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.strip img{width:100%;max-width:720px;display:block;border-radius:3px}.strip b{font-family:var(--head);display:block}
+.envs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;margin:18px 0}.envs figure{margin:0;min-width:0}
+.envs .pic{width:100%;aspect-ratio:1;background-size:500% 100%;background-position:0 0;border-radius:3px}.envs .one{background-size:cover}
+figcaption{font-size:.9rem;margin-top:8px}figcaption b{display:block;font-family:var(--head)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.92rem;margin:10px 0}.legend span{display:inline-flex;gap:8px;align-items:center}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px;margin-top:10px}.charts figure{margin:0;min-width:0}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--soft);font:12px var(--body)}svg .lab{fill:var(--ink);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:4px;font-size:.85rem;z-index:20;max-width:260px}
+.flow{counter-reset:s;list-style:none;padding:0}.flow li{counter-increment:s;padding-left:38px;position:relative;margin:12px 0}
+.flow li::before{content:counter(s);position:absolute;left:0;top:1px;width:25px;height:25px;border-radius:50%;background:var(--tint);color:var(--accent);font:700 .85rem/25px var(--head);text-align:center}
+@media (max-width:640px){.strip{grid-template-columns:1fr;gap:8px}h1{font-size:1.65rem}}
+.good{color:var(--aux);font-weight:700}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button{font-size:.85rem;padding:6px 11px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 28px;margin:20px 0;border-top:1px solid var(--line)}.kpis div{padding:14px 0;border-bottom:1px solid var(--line);min-width:0}.kpis b{display:block;font:700 1.7rem/1.1 var(--head);color:var(--accent);font-variant-numeric:tabular-nums}
+</style>
+<main>
+<h1>World Theory Model Brief</h1>
+<p class="soft">Second edition, 26 November 2026. Cheetah after the fixes and a fair size search for both models.</p>
+<p><b>Short answer.</b> After the fixes, the World Theory Model (WTM) adapts faster than World Models in most broken worlds. It predicts the normal world better, and it matches World Models on score. Against World Models' best version, it has the lower error in <b>all five broken cheetah worlds at 500 transitions</b>. It is still worse before it has seen any data from a world where motors died or weakened, and in the heavy-gravity world.</p>
+<div class="kpis">
+<div><b>5 of 5</b>broken worlds where the WTM beats World Models' best version at 500 transitions</div>
+<div><b>0.54 vs 0.79</b>normal-world 10-step prediction error, best WTM vs best World Models</div>
+<div><b>2.3 vs 14.1</b>error after 100 transitions with crossed motor wires</div>
+<div><b>321 vs 327</b>normal-world score, main WTM vs best World Models</div>
+</div>
+<div class="note"><b>Read with care.</b> Each number comes from one training run. The other four robot tasks still show results from before the fixes. They are rerun next.</div>
+
+<h2>What changed since the first report</h2>
+<div class="scroll"><table><thead><tr><th>Change</th><th class="t">Why</th></tr></thead><tbody>
+<tr><td>WTM predicts the next state itself</td><td class="t">As in the paper and in World Models. Its long-range error fell from 1.36 to 0.60.</td></tr>
+<tr><td>Stricter repair checks</td><td class="t">An edit must lower the error on held-back transitions. Before, wrong edits passed at 5 to 20 transitions and the error jumped to 22.</td></tr>
+<tr><td>Rounds can build on the last repair</td><td class="t">Each round keeps the better of "start over" and "continue". World Models gets the same choice.</td></tr>
+<tr><td>Fair rules for World Models</td><td class="t">Same learning rates, chosen by the error we report, the same 5% rule, and the same clean targets as the WTM. Before, it was chosen by a different measure.</td></tr>
+<tr><td>Same data for both</td><td class="t">The same random warm-up before the break, so both meet the break in the same state.</td></tr>
+<tr><td>Fair size search</td><td class="t">Three sizes for each model, chosen only by the normal-world error, never by the broken worlds.</td></tr>
+<tr><td>The paper's accuracy measure</td><td class="t">The share of predicted numbers within half a typical step, next to the squared error.</td></tr>
+</tbody></table></div>
+
+<h2>The models compared</h2>
+<div class="scroll"><table><thead><tr><th>Name here</th><th class="t">What it is</th><th>Normal score</th></tr></thead><tbody id="models"></tbody></table></div>
+<p class="small soft">Score: average return over 100 episodes in the normal cheetah world. The plus or minus is the spread between episodes.</p>
+
+<h2>1. Predicting the normal world</h2>
+<p>The size search, with each model's three sizes, measured on held-out normal-world episodes. Lower is better.</p>
+<div class="scroll"><table><thead><tr><th>Model</th><th>1 step</th><th>10 steps</th><th>30 steps</th></tr></thead><tbody id="sweep"></tbody></table></div>
+<p>The best WTM beats the best World Models at every horizon. Bigger WTM settings helped prediction, but the controller trained on that model scored lower: 285 against 321.</p>
+
+<h2>2. Adapting to a broken cheetah</h2>
+<p>The world breaks in the middle of an episode. Each model then sees real transitions, from random actions, and adapts. The test runs on new episodes. Hover over a point to see its number.</p>
+<div class="tabs" id="metricTabs" role="group" aria-label="Measure"></div>
+<div class="chips" id="modelChips" role="group" aria-label="Models shown"></div>
+<div class="charts" id="adapt"></div>
+<h3>Who has the lower error</h3>
+<div class="scroll"><table><thead><tr><th>Transitions seen</th><th>Best WTM vs best World Models</th><th>Main WTM vs main World Models</th><th>Main WTM vs best World Models</th></tr></thead><tbody id="counts"></tbody></table></div>
+<p class="small soft">Out of 5 worlds. The standard repair order is used. "Best" means the winner of the size search: WTM with settings of 8, and World Models with 10 mixture parts.</p>
+
+<h3>Before and after the fixes, DisableHalf</h3>
+<div class="scroll"><table><thead><tr><th>Transitions</th><th>0</th><th>20</th><th>100</th><th>500</th><th>2,500</th><th>10,000</th></tr></thead><tbody>
+<tr><td>WTM before the fixes</td><td>10.33</td><td>22.78</td><td>3.99</td><td>2.81</td><td>2.38</td><td>2.01</td></tr>
+<tr><td>WTM now</td><td>7.54</td><td class="best">2.12</td><td class="best">1.81</td><td class="best">1.32</td><td class="best">0.99</td><td class="best">0.88</td></tr>
+<tr><td>World Models before</td><td>2.91</td><td>4.28</td><td>3.79</td><td>3.11</td><td>2.43</td><td>3.00</td></tr>
+<tr><td>World Models now</td><td>2.91</td><td>2.69</td><td>2.91</td><td>2.51</td><td>1.54</td><td>1.02</td></tr>
+</tbody></table></div>
+<p>The fixes helped both models. The WTM gained far more at small data, and World Models gained from the fairer rules.</p>
+
+<h3>What the repair does</h3>
+<ul>
+<li><b>DisableHalf:</b> it turns down the settings of exactly the three dead back-leg motors.</li>
+<li><b>SwapSides:</b> it re-links the crossed motors. The error falls from 15 to 2.5 within 100 transitions, where World Models needs about 10,000 to get to 3.8.</li>
+<li><b>HeavyGravity:</b> it has no part for gravity, because the training worlds never varied gravity. Here it falls back on fine-tuning, which is World Models' own method.</li>
+</ul>
+
+<h2>3. Score in the broken worlds, before adapting</h2>
+<div class="scroll"><table><thead id="zeroHead"></thead><tbody id="zero"></tbody></table></div>
+<p>Every model fails badly when the world breaks. Better predictions alone do not bring the score back, because the controller was trained for the old world. The paper's answer is to retrain the controller inside the repaired model, and that is the next run.</p>
+
+<h2>4. The other tasks, normal-world score</h2>
+<div class="scroll"><table><thead><tr><th>Task</th><th>World Models</th><th>WTM</th><th>WTM aux</th></tr></thead><tbody id="others"></tbody></table></div>
+<p class="small soft">From before the fixes, with one run each. The robot tasks used the older WTM that predicts the change of the state. In the earlier fair test, the WTM had the lower error after 100 transitions in 2 of 5 cheetah worlds, 0 of 5 walker worlds, 3 of 5 hopper worlds, 5 of 5 finger worlds and 5 of 5 reacher worlds. Finger and reacher had World Models' unfair learning-rate choice, which is now fixed.</p>
+
+<h2>The six tasks</h2>
+<div class="tabs" id="stripTabs" role="group" aria-label="Task for the film strips"></div>
+<div class="strips" id="strips"></div>
+<p class="small soft">Same start and same random actions in each row. Pictures are 15 actions apart.</p>
+
+<h2>How this compares with the paper</h2>
+<ul>
+<li><b>Matches the paper:</b> next-state prediction, rules with settings and links, repairs in the order settings, re-link, new rule, fine-tune.</li>
+<li><b>Ours, written down:</b> a held-out check on every edit, and the option to continue from the last repair. In the paper every repair starts from the model before the break. That start is always one of our two candidates.</li>
+<li><b>Not yet done:</b> the paper retrains the policy inside the repaired model after each repair. We had switched that off. It is the main reason scores do not recover.</li>
+<li><b>Same as the paper:</b> in its normal world the WTM's score was also only about equal, 675 against 693. Its wins were in adaptation and planning.</li>
+</ul>
+
+<h2>What is left</h2>
+<ol>
+<li><b>Retrain the controller in the repaired model.</b> This is the paper's step, and it is how scores in broken worlds can recover.</li>
+<li><b>Fix the start before any data.</b> When motors die or weaken, the WTM keeps predicting their usual push: error 7.5 against 2.9 in DisableHalf. Wider training worlds, with weaker and dead motors and changing gravity, should teach the settings that range. The test worlds would stay outside it.</li>
+<li><b>Rerun the other four tasks</b> with the fixes.</li>
+<li><b>Second training runs,</b> so the small differences can be trusted.</li>
+</ol>
+</main>
+<div id="tip" hidden></div>
+<script>
+const D=/*DATA*/null, IMG=/*IMAGES*/null;
+const $=i=>document.getElementById(i), r0=x=>Math.round(x), col=v=>`var(${v})`;
+const tip=$("tip");
+document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.hidden=true;return}
+ tip.textContent=t.dataset.tip;tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=(e.clientY+14)+"px"});
+function tabs(id,draw,names,start){const box=$(id);Object.entries(names).forEach(([k,n])=>{const b=document.createElement("button");b.type="button";b.id=id+"-"+k;b.textContent=n;b.setAttribute("aria-pressed",k===start);
+ b.onclick=()=>{box.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",o===b));draw(k)};box.append(b)});draw(start)}
+const M=[{k:"world_models|settings_first",run:"world_models",n:"World Models",c:"--wm",dash:"",mk:0,on:true,what:"MDN-RNN, 5 mixture parts (the original)"},
+ {k:"world_models_mix10|settings_first",run:"world_models_mix10",n:"World Models, 10 parts",c:"--wm",dash:"6 4",mk:0,on:true,what:"Winner of World Models' size search"},
+ {k:"world_theory_model|settings_first",run:"world_theory_model",n:"WTM",c:"--wtm",dash:"",mk:1,on:true,what:"Main WTM: settings of 2 numbers, predicts the next state"},
+ {k:"world_theory_model_theta8|settings_first",run:"world_theory_model_theta8",n:"WTM, settings 8",c:"--wtm",dash:"6 4",mk:1,on:true,what:"Winner of the WTM's size search"},
+ {k:"world_theory_model|relink_first",run:null,n:"WTM, re-link first",c:"--wtm",dash:"2 4",mk:-1,on:false,what:""},
+ {k:"world_theory_model_aux|settings_first",run:"world_theory_model_aux",n:"WTM aux",c:"--aux",dash:"",mk:2,on:false,what:"WTM with extra training heads; memory reads the raw action"}];
+function mark(k,x,y,c){if(k===0)return `<circle cx="${x}" cy="${y}" r="4.3" fill="${c}"/>`;if(k===1)return `<rect x="${x-4}" y="${y-4}" width="8" height="8" fill="${c}"/>`;if(k===2)return `<path d="M${x} ${y-5}L${x+5} ${y+4}L${x-5} ${y+4}Z" fill="${c}"/>`;return ""}
+$("models").innerHTML=M.filter(m=>m.run).map(m=>{const s=D.scores[m.run].normal;return `<tr><td>${m.n}</td><td class="t">${m.what}</td><td>${r0(s[0])} ± ${r0(s[1])}</td></tr>`}).join("");
+const SN={world_models:"World Models, 5 parts (original)",world_models_mix3:"World Models, 3 parts",world_models_mix10:"World Models, 10 parts",world_theory_model:"WTM, settings 2 (main)",world_theory_model_theta4:"WTM, settings 4",world_theory_model_theta8:"WTM, settings 8"};
+const bestW=Math.min(...D.sweep.filter(s=>s[0].startsWith("world_models")).map(s=>s[2])),bestT=Math.min(...D.sweep.filter(s=>s[0].startsWith("world_theory")).map(s=>s[2]));
+$("sweep").innerHTML=D.sweep.map(s=>`<tr><td>${SN[s[0]]}</td><td>${s[1].toFixed(3)}</td><td class="${s[2]===bestW||s[2]===bestT?"best":""}">${s[2].toFixed(3)}</td><td>${s[3].toFixed(3)}</td></tr>`).join("");
+let metric="error";
+const NS=[0,1,5,20,50,100,500,2500,10000];
+function chart(c){const e=D.matched[c],W=360,H=250,L=44,R=10,T=10,B=44,idx=metric==="error"?1:2,lg=metric==="error";
+ const lines=M.filter(m=>m.on&&e.lines[m.k]).map(m=>[m,e.lines[m.k].slice().sort((a,b)=>a[0]-b[0])]);
+ const base=e.baseline[idx-1];const vals=lines.flatMap(l=>l[1].map(p=>p[idx])).concat(base);
+ let lo,hi,y;if(lg){lo=Math.log10(Math.min(...vals)*.8);hi=Math.log10(Math.max(...vals)*1.25);y=v=>T+(hi-Math.log10(v))/(hi-lo)*(H-T-B)}else{lo=0;hi=Math.min(1,Math.max(...vals)*1.15);y=v=>T+(hi-v)/(hi-lo)*(H-T-B)}
+ const x=n=>L+12+NS.indexOf(n)*(W-L-R-24)/(NS.length-1);let s="";
+ const ticks=lg?[.1,.2,.5,1,2,5,10,20,50,100]:[0,.2,.4,.6,.8,1];
+ ticks.forEach(v=>{const g=lg?Math.log10(v):v;if(g>=lo&&g<=hi)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+ NS.forEach(n=>s+=`<text x="${x(n)}" y="${H-26}" text-anchor="middle">${n>=1000?n/1000+"k":n}</text>`);s+=`<text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">transitions seen</text>`;
+ s+=`<line x1="${L}" x2="${W-R}" y1="${y(base)}" y2="${y(base)}" stroke="var(--base)" stroke-width="2" stroke-dasharray="7 4" data-tip="Nothing changes: ${base.toFixed(2)}"/>`;
+ lines.forEach(([m,p])=>{s+=`<path d="M${p.map(q=>x(q[0])+" "+y(q[idx])).join("L")}" fill="none" stroke="${col(m.c)}" stroke-width="2" ${m.dash?`stroke-dasharray="${m.dash}"`:""}/>`;
+  p.forEach(q=>{s+=`<g data-tip="${m.n}, ${q[0]} transitions: ${q[idx].toFixed(2)}"><circle cx="${x(q[0])}" cy="${y(q[idx])}" r="10" fill="transparent"/>${mark(m.mk,x(q[0]),y(q[idx]),col(m.c))}</g>`})});
+ return `<figure><figcaption><b>${c}</b>${lg?"error, log scale, lower is better":"accuracy, higher is better"}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${c}">${s}</svg></figure>`}
+function drawCharts(){$("adapt").innerHTML=Object.keys(D.matched).map(chart).join("")}
+tabs("metricTabs",k=>{metric=k;drawCharts()},{error:"Error",accuracy:"Accuracy (the paper's measure)"},"error");
+M.forEach(m=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed",m.on);b.innerHTML=`<svg viewBox="0 0 26 12" style="width:26px;vertical-align:middle"><path d="M0 6H26" stroke="${col(m.c)}" stroke-width="2.5" ${m.dash?`stroke-dasharray="${m.dash}"`:""}/></svg> ${m.n}`;
+ b.onclick=()=>{m.on=!m.on;b.setAttribute("aria-pressed",m.on);drawCharts()};$("modelChips").append(b)});
+const at=(c,k,n)=>{const p=(D.matched[c].lines[k]||[]).find(q=>q[0]===n);return p?p[1]:NaN};
+const W5=Object.keys(D.matched);
+const cnt=(a,b,n)=>W5.filter(c=>at(c,a,n)<at(c,b,n)).length;
+$("counts").innerHTML=[0,20,100,500,2500,10000].map(n=>`<tr><td>${n.toLocaleString("en-US")}</td><td>${cnt("world_theory_model_theta8|settings_first","world_models_mix10|settings_first",n)} of 5</td><td>${cnt("world_theory_model|settings_first","world_models|settings_first",n)} of 5</td><td>${cnt("world_theory_model|settings_first","world_models_mix10|settings_first",n)} of 5</td></tr>`).join("");
+const Z=["normal","DisableHalf","WeakAll","SwapSides","FlipAll","HeavyGravity"];
+$("zeroHead").innerHTML="<tr><th>Model</th>"+Z.map(z=>`<th>${z==="normal"?"Normal":z}</th>`).join("")+"</tr>";
+$("zero").innerHTML=M.filter(m=>m.run).map(m=>`<tr><td>${m.n}</td>${Z.map(z=>`<td>${D.scores[m.run][z]?r0(D.scores[m.run][z][0]):"-"}</td>`).join("")}</tr>`).join("");
+const TN={carracing:"CarRacing",walker_walk:"Walker",hopper_stand:"Hopper",finger_spin:"Finger",reacher_easy:"Reacher"};
+$("others").innerHTML=Object.keys(TN).map(t=>{const v=["world_models","world_theory_model","world_theory_model_aux"].map(a=>D.other_scores[t][a]);const b=Math.max(...v.map(a=>a[0]));return `<tr><td>${TN[t]}</td>${v.map(a=>`<td class="${a[0]===b?"best":""}">${r0(a[0])} ± ${r0(a[1])}</td>`).join("")}</tr>`}).join("");
+const WORLDS={cheetah_run:["DisableHalf","WeakAll","SwapSides","FlipAll","HeavyGravity"],walker_walk:["DisableHalf","WeakAll","SwapHipKnee","FlipAll","HeavyGravity"],hopper_stand:["DisableHalf","WeakAll","SwapSides","FlipAll","HeavyGravity"],finger_spin:["DisableHalf","WeakAll","SwapSides","FlipAll","HugeDamping"],reacher_easy:["DisableHalf","WeakAll","SwapSides","FlipAll","HugeDamping"]};
+const WHY={normal:"Nothing is broken.",DisableHalf:"Half the motors are dead.",WeakAll:"Every motor at one fifth strength.",SwapSides:"Motors cross-wired.",SwapHipKnee:"Hip and knee crossed in both legs.",FlipAll:"Every motor reversed.",HeavyGravity:"Gravity 3 times as strong.",HugeDamping:"Joint damping 20 times as strong."};
+tabs("stripTabs",k=>{$("strips").innerHTML=["normal"].concat(WORLDS[k]).map(c=>`<div class="strip"><div><b>${c==="normal"?"Normal world":c}</b>${WHY[c]}</div><img alt="${k} ${c}, five pictures" src="${IMG[k+"_"+c]}"></div>`).join("")},{cheetah_run:"Cheetah",walker_walk:"Walker",hopper_stand:"Hopper",finger_spin:"Finger",reacher_easy:"Reacher"},"cheetah_run");
+</script>

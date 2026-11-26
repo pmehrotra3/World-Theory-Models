@@ -4,7 +4,7 @@
 # Which official file it ports:
 #   None (it checks Eqs. 8-9 of the paper in algorithms/world_theory_model_aux/memory/wtm.py).
 # Which scripts use it:
-#   Run it directly: python tests/test_wtm_relink.py   (it also works with pytest).
+#   Run it directly: python tests/test_wtm_aux_relink.py   (it also works with pytest).
 
 # os builds file paths; sys lets us add the project folder to the import path.
 import os

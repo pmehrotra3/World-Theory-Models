@@ -4,7 +4,7 @@
 # Which official file it ports:
 #   None (it checks Eq. 8 of the paper in algorithms/world_theory_model_aux/memory/wtm.py).
 # Which scripts use it:
-#   Run it directly: python tests/test_wtm_zero_action.py   (it also works with pytest).
+#   Run it directly: python tests/test_wtm_aux_zero_action.py   (it also works with pytest).
 
 # os builds file paths; sys lets us add the project folder to the import path.
 import os

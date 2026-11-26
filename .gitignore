@@ -9,3 +9,13 @@ __pycache__/
 .claude/scheduled_tasks.lock
 # half-written episode files
 *.tmp.npz
+# Large data kept on the Mac and the server, not in git: episode data, latent series, and the models of every
+# adaptation round or retraining (the final trained models of each run are kept).
+runs/**/*.npz
+runs/**/episodes*/
+runs/**/phase2/**/*.pt
+runs/**/retrain/**/*.pt
+.claude/archive/**/*.pt
+.claude/archive/**/*.npz
+.claude/scheduled_tasks.lock
+reports/multi_task_page.html

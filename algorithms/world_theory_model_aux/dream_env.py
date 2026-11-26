@@ -207,7 +207,11 @@ class DreamEnv:
             if self.noise_mode == "vae":
                 # The model reads the noisy latent (as in training) and predicts the change of the MEAN.
                 change, next_state = self.model.forward(self.z, action, self.state)
-                self.mean = self.mean + change * self.model.change_scale
+                if self.model.prediction == "direct":
+                    # "direct": the change is measured from the noisy input z, so the prediction is z + change.
+                    self.mean = self.z + change * self.model.change_scale
+                else:
+                    self.mean = self.mean + change * self.model.change_scale
                 # The policy sees the new mean with FRESH noise of the VAE's size (as a real frame would give).
                 # Official: dream_env.py line 103 — the noise is scaled by sqrt(temperature).
                 next_z = self.mean + self.sigma * math.sqrt(self.temperature) * torch.randn_like(self.mean)

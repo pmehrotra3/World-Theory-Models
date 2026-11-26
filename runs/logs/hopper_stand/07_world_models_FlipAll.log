@@ -1,0 +1,40 @@
+[2026-11-25 04:26:55] the world changed to FlipAll after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 04:27:08] evaluated 10/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 1.3
+[2026-11-25 04:27:21] evaluated 20/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.8
+[2026-11-25 04:27:35] evaluated 30/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.7
+[2026-11-25 04:27:46] evaluated 40/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:27:53] evaluated 50/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:27:54] ROUND n=0 world_models FlipAll: held-out 1-step error 3.2362, rollout error 6.2837, native error 3.97694, reward error 0.0012, real return 0.5 +- 1.4, edits [], 58.9 s
+[2026-11-25 04:27:54] ROUND n=1 world_models FlipAll: held-out 1-step error 3.2362, rollout error 6.2837, native error 3.97694, reward error 0.0012, real return 0.5 +- 1.4, edits [no_fine_tune], 0.3 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 04:28:03] ROUND n=5 world_models FlipAll: held-out 1-step error 3.2362, rollout error 6.2837, native error 3.97694, reward error 0.0012, real return 0.5 +- 1.4, edits [no_fine_tune], 7.9 s
+[2026-11-25 04:28:09] ROUND n=20 world_models FlipAll: held-out 1-step error 3.2362, rollout error 6.2837, native error 3.97694, reward error 0.0012, real return 0.5 +- 1.4, edits [no_fine_tune], 3.8 s
+[2026-11-25 04:28:15] ROUND n=50 world_models FlipAll: held-out 1-step error 3.2362, rollout error 6.2837, native error 3.97694, reward error 0.0012, real return 0.5 +- 1.4, edits [no_fine_tune], 5.1 s
+[2026-11-25 04:28:42] evaluated 10/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 1.3
+[2026-11-25 04:28:55] evaluated 20/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.8
+[2026-11-25 04:29:06] evaluated 30/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.7
+[2026-11-25 04:29:12] evaluated 40/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:29:21] evaluated 50/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:29:22] ROUND n=100 world_models FlipAll: held-out 1-step error 5.9257, rollout error 9.0963, native error 6.66119, reward error 0.00123, real return 0.5 +- 1.4, edits [fine_tune:lr1e-05], 62.2 s
+[2026-11-25 04:29:55] evaluated 10/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 1.3
+[2026-11-25 04:30:09] evaluated 20/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.8
+[2026-11-25 04:30:24] evaluated 30/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.7
+[2026-11-25 04:30:31] evaluated 40/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:30:40] evaluated 50/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:30:41] ROUND n=500 world_models FlipAll: held-out 1-step error 4.766, rollout error 7.8212, native error 5.61009, reward error 0.00087, real return 0.5 +- 1.4, edits [fine_tune:lr1e-05], 65.8 s
+[2026-11-25 04:31:54] evaluated 10/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 1.3
+[2026-11-25 04:32:04] evaluated 20/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.8
+[2026-11-25 04:32:19] evaluated 30/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.7
+[2026-11-25 04:32:25] evaluated 40/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:32:33] evaluated 50/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:32:33] ROUND n=2500 world_models FlipAll: held-out 1-step error 4.7837, rollout error 7.5643, native error 5.4193, reward error 0.00142, real return 0.5 +- 1.4, edits [fine_tune:lr1e-05], 62.7 s
+[2026-11-25 04:36:05] evaluated 10/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 1.3
+[2026-11-25 04:36:16] evaluated 20/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.8
+[2026-11-25 04:36:27] evaluated 30/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.7
+[2026-11-25 04:36:35] evaluated 40/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:36:39] evaluated 50/50 episodes in HopperStandWM-FlipAll-v0, mean return so far 0.5
+[2026-11-25 04:36:39] ROUND n=10000 world_models FlipAll: held-out 1-step error 12.1165, rollout error 13.2437, native error 13.01235, reward error 0.00138, real return 0.5 +- 1.4, edits [fine_tune:lr0.0001], 51.0 s
+[2026-11-25 04:36:40] DONE

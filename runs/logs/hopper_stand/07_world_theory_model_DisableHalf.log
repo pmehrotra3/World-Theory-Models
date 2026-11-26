@@ -1,0 +1,51 @@
+[2026-11-25 04:29:50] the world changed to DisableHalf after 60 warm-up steps
+[2026-11-25 04:30:21] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.7
+[2026-11-25 04:30:31] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.4
+[2026-11-25 04:30:38] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 04:30:51] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.3
+[2026-11-25 04:31:02] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 04:31:02] ROUND n=0 world_theory_model DisableHalf: held-out 1-step error 0.2759, rollout error 2.098, native error 0.49532, reward error 0.00277, real return 2.1 +- 4.9, edits [], 71.7 s
+[2026-11-25 04:31:06] ROUND n=1 world_theory_model DisableHalf: held-out 1-step error 0.2759, rollout error 2.098, native error 0.49532, reward error 0.00277, real return 2.1 +- 4.9, edits [], 3.9 s
+[2026-11-25 04:31:51] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 04:32:03] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.7
+[2026-11-25 04:32:13] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 04:32:25] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.3
+[2026-11-25 04:32:31] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 04:32:32] ROUND n=5 world_theory_model DisableHalf: held-out 1-step error 0.2636, rollout error 1.994, native error 0.49137, reward error 0.00262, real return 2.1 +- 4.9, edits [new_rule:dim1->rule4], 85.7 s
+[2026-11-25 04:34:49] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.9
+[2026-11-25 04:34:59] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.5
+[2026-11-25 04:35:10] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.0
+[2026-11-25 04:35:21] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-25 04:35:27] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 04:35:27] ROUND n=20 world_theory_model DisableHalf: held-out 1-step error 0.1778, rollout error 1.1202, native error 0.3857, reward error 0.00349, real return 2.1 +- 5.0, edits [relink:dim1->rule3], 174.9 s
+[2026-11-25 04:42:47] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 5.9
+[2026-11-25 04:42:52] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.5
+[2026-11-25 04:42:56] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.3
+[2026-11-25 04:43:05] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.6
+[2026-11-25 04:43:18] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.3
+[2026-11-25 04:43:19] ROUND n=50 world_theory_model DisableHalf: held-out 1-step error 0.1579, rollout error 0.8826, native error 0.37243, reward error 0.00441, real return 2.3 +- 5.9, edits [settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 471.0 s
+[2026-11-25 04:56:10] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 5.7
+[2026-11-25 04:56:18] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.9
+[2026-11-25 04:56:26] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.2
+[2026-11-25 04:56:30] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.6
+[2026-11-25 04:56:38] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.3
+[2026-11-25 04:56:39] ROUND n=100 world_theory_model DisableHalf: held-out 1-step error 0.1634, rollout error 0.9659, native error 0.38669, reward error 0.00468, real return 2.3 +- 5.8, edits [settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 799.0 s
+[2026-11-25 05:03:10] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.9
+[2026-11-25 05:03:15] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.0
+[2026-11-25 05:03:27] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.0
+[2026-11-25 05:03:40] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-25 05:03:48] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 05:03:48] ROUND n=500 world_theory_model DisableHalf: held-out 1-step error 0.1653, rollout error 0.9763, native error 0.36413, reward error 0.00356, real return 2.1 +- 5.0, edits [settings:dim1->rule1;settings:dim0->rule0], 423.3 s
+[2026-11-25 05:10:21] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 05:10:28] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.5
+[2026-11-25 05:10:34] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 05:10:40] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.6
+[2026-11-25 05:10:45] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 05:10:45] ROUND n=2500 world_theory_model DisableHalf: held-out 1-step error 0.1589, rollout error 0.8723, native error 0.36043, reward error 0.0033, real return 2.1 +- 4.9, edits [settings:dim1->rule1;settings:dim0->rule0], 380.7 s
+[2026-11-25 05:18:26] evaluated 10/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 4.9
+[2026-11-25 05:18:34] evaluated 20/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.5
+[2026-11-25 05:18:38] evaluated 30/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 05:18:51] evaluated 40/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.3
+[2026-11-25 05:19:03] evaluated 50/50 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-25 05:19:03] ROUND n=10000 world_theory_model DisableHalf: held-out 1-step error 0.161, rollout error 0.8815, native error 0.3572, reward error 0.00318, real return 2.1 +- 4.9, edits [settings:dim1->rule1;settings:dim0->rule0], 448.5 s
+[2026-11-25 05:19:03] DONE

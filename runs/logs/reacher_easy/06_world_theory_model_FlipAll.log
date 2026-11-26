@@ -1,0 +1,13 @@
+[2026-11-25 04:05:32] evaluating world_theory_model on 100 episodes of ReacherEasyWM-FlipAll-v0
+[2026-11-25 04:05:44] evaluated 10/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 74.2
+[2026-11-25 04:05:48] evaluated 20/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 58.2
+[2026-11-25 04:05:53] evaluated 30/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 80.1
+[2026-11-25 04:05:56] evaluated 40/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 71.5
+[2026-11-25 04:06:00] evaluated 50/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 75.4
+[2026-11-25 04:06:03] evaluated 60/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 74.8
+[2026-11-25 04:06:06] evaluated 70/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 83.9
+[2026-11-25 04:06:09] evaluated 80/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 82.3
+[2026-11-25 04:06:12] evaluated 90/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 81.1
+[2026-11-25 04:06:14] evaluated 100/100 episodes in ReacherEasyWM-FlipAll-v0, mean return so far 82.2
+[2026-11-25 04:06:15] EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in ReacherEasyWM-FlipAll-v0: mean return 82.2 +- 109.3 over 100 episodes
+[2026-11-25 04:06:15] DONE

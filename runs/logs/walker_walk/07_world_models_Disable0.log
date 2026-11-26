@@ -1,0 +1,35 @@
+[2026-11-24 13:35:38] the world changed to Disable0 after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:35:59] evaluated 10/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 126.1
+[2026-11-24 13:36:05] evaluated 20/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 143.8
+[2026-11-24 13:36:17] evaluated 30/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 153.5
+[2026-11-24 13:36:33] evaluated 40/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 159.3
+[2026-11-24 13:36:47] evaluated 50/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 154.5
+[2026-11-24 13:36:47] ROUND n=0 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [], 69.2 s
+[2026-11-24 13:36:47] ROUND n=1 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:36:53] ROUND n=5 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [no_fine_tune], 6.1 s
+[2026-11-24 13:36:57] ROUND n=20 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [no_fine_tune], 3.8 s
+[2026-11-24 13:37:11] ROUND n=50 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [no_fine_tune], 7.4 s
+[2026-11-24 13:37:19] ROUND n=100 world_models Disable0: held-out 1-step error 0.6603, rollout error 1.2348, native error 1.01713, reward error 0.00034, real return 154.5 +- 77.2, edits [no_fine_tune], 6.3 s
+[2026-11-24 13:37:45] evaluated 10/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 129.0
+[2026-11-24 13:38:03] evaluated 20/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 138.1
+[2026-11-24 13:38:15] evaluated 30/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 157.2
+[2026-11-24 13:38:25] evaluated 40/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 163.5
+[2026-11-24 13:38:32] evaluated 50/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 155.7
+[2026-11-24 13:38:32] ROUND n=500 world_models Disable0: held-out 1-step error 1.0483, rollout error 1.6217, native error 1.39007, reward error 0.00039, real return 155.7 +- 71.6, edits [fine_tune:lr1e-05], 64.5 s
+[2026-11-24 13:39:44] evaluated 10/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 123.0
+[2026-11-24 13:39:58] evaluated 20/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 141.3
+[2026-11-24 13:40:05] evaluated 30/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 148.3
+[2026-11-24 13:40:11] evaluated 40/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 150.7
+[2026-11-24 13:40:26] evaluated 50/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 143.9
+[2026-11-24 13:40:27] ROUND n=2500 world_models Disable0: held-out 1-step error 0.8721, rollout error 1.4408, native error 1.23998, reward error 0.00037, real return 143.9 +- 65.1, edits [fine_tune:lr1e-05], 70.6 s
+[2026-11-24 13:43:03] evaluated 10/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 132.8
+[2026-11-24 13:43:15] evaluated 20/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 138.0
+[2026-11-24 13:43:22] evaluated 30/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 153.0
+[2026-11-24 13:43:31] evaluated 40/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 154.5
+[2026-11-24 13:43:45] evaluated 50/50 episodes in WalkerWalkWM-Disable0-v0, mean return so far 151.1
+[2026-11-24 13:43:46] ROUND n=10000 world_models Disable0: held-out 1-step error 0.7482, rollout error 1.3102, native error 1.10553, reward error 0.00038, real return 151.1 +- 65.0, edits [fine_tune:lr1e-05], 73.4 s
+[2026-11-24 13:43:46] DONE

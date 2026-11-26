@@ -1,0 +1,13 @@
+[2026-11-24 22:43:19] evaluating world_theory_model on 100 episodes of FingerSpinWM-v0
+[2026-11-24 22:43:35] evaluated 10/100 episodes in FingerSpinWM-v0, mean return so far 320.1
+[2026-11-24 22:43:41] evaluated 20/100 episodes in FingerSpinWM-v0, mean return so far 322.9
+[2026-11-24 22:43:46] evaluated 30/100 episodes in FingerSpinWM-v0, mean return so far 325.4
+[2026-11-24 22:43:53] evaluated 40/100 episodes in FingerSpinWM-v0, mean return so far 323.2
+[2026-11-24 22:43:56] evaluated 50/100 episodes in FingerSpinWM-v0, mean return so far 322.7
+[2026-11-24 22:44:04] evaluated 60/100 episodes in FingerSpinWM-v0, mean return so far 320.9
+[2026-11-24 22:44:06] evaluated 70/100 episodes in FingerSpinWM-v0, mean return so far 320.4
+[2026-11-24 22:44:14] evaluated 80/100 episodes in FingerSpinWM-v0, mean return so far 319.3
+[2026-11-24 22:44:19] evaluated 90/100 episodes in FingerSpinWM-v0, mean return so far 318.4
+[2026-11-24 22:44:23] evaluated 100/100 episodes in FingerSpinWM-v0, mean return so far 318.0
+[2026-11-24 22:44:25] EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in FingerSpinWM-v0: mean return 318.0 +- 41.3 over 100 episodes
+[2026-11-24 22:44:25] DONE

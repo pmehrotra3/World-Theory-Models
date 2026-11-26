@@ -1,0 +1,13 @@
+[2026-11-25 00:44:36] evaluating world_theory_model_aux on 100 episodes of FingerSpinWM-SwapSides-v0
+[2026-11-25 00:44:48] evaluated 10/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.9
+[2026-11-25 00:44:51] evaluated 20/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 00:44:56] evaluated 30/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.4
+[2026-11-25 00:45:03] evaluated 40/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 00:45:07] evaluated 50/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.1
+[2026-11-25 00:45:12] evaluated 60/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.1
+[2026-11-25 00:45:16] evaluated 70/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.1
+[2026-11-25 00:45:22] evaluated 80/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.4
+[2026-11-25 00:45:24] evaluated 90/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.4
+[2026-11-25 00:45:29] evaluated 100/100 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.4
+[2026-11-25 00:45:30] EVAL RESULT world_theory_model_aux policy.pt (memory.pt, mean actions) in FingerSpinWM-SwapSides-v0: mean return 1.4 +- 3.3 over 100 episodes
+[2026-11-25 00:45:30] DONE

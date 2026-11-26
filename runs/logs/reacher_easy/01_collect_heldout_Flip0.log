@@ -1,0 +1,4 @@
+[2026-11-24 16:51:58] collecting 20 episodes in ReacherEasyWM-Flip0-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/episodes_heldout_Flip0
+[2026-11-24 16:52:15] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.3 min
+[2026-11-24 16:52:16] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.3 min
+[2026-11-24 16:52:18] DONE

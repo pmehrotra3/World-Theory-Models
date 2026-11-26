@@ -1,0 +1,30 @@
+[2026-11-24 13:36:17] the world changed to Swap03 after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:36:44] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 478.2
+[2026-11-24 13:36:52] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 461.4
+[2026-11-24 13:37:08] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 471.2
+[2026-11-24 13:37:22] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 478.8
+[2026-11-24 13:37:34] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 479.0
+[2026-11-24 13:37:34] ROUND n=0 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [], 77.6 s
+[2026-11-24 13:37:35] ROUND n=1 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:37:39] ROUND n=5 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 4.6 s
+[2026-11-24 13:37:43] ROUND n=20 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 3.8 s
+[2026-11-24 13:37:46] ROUND n=50 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 3.0 s
+[2026-11-24 13:37:59] ROUND n=100 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 7.8 s
+[2026-11-24 13:38:27] ROUND n=500 world_models Swap03: held-out 1-step error 0.9003, rollout error 1.719, native error 1.41687, reward error 0.00071, real return 479.0 +- 73.7, edits [no_fine_tune], 4.0 s
+[2026-11-24 13:39:36] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 456.7
+[2026-11-24 13:39:49] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 453.6
+[2026-11-24 13:40:00] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 462.3
+[2026-11-24 13:40:06] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 468.7
+[2026-11-24 13:40:15] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 469.1
+[2026-11-24 13:40:16] ROUND n=2500 world_models Swap03: held-out 1-step error 1.1147, rollout error 2.0102, native error 1.69793, reward error 0.00113, real return 469.1 +- 57.2, edits [fine_tune:lr1e-05], 62.1 s
+[2026-11-24 13:44:05] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 480.7
+[2026-11-24 13:44:13] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 457.5
+[2026-11-24 13:44:29] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 456.2
+[2026-11-24 13:44:43] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 470.7
+[2026-11-24 13:44:56] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 475.2
+[2026-11-24 13:44:57] ROUND n=10000 world_models Swap03: held-out 1-step error 0.9519, rollout error 1.7431, native error 1.49153, reward error 0.00086, real return 475.2 +- 73.6, edits [fine_tune:lr1e-05], 77.9 s
+[2026-11-24 13:44:57] DONE

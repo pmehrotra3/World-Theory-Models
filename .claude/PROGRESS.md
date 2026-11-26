@@ -1,6 +1,9 @@
 # PROGRESS
 
-## RUNNING JOBS (faistos, 2026-11-24 10:57 CST) - READ FIRST
+## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- mild_cheetah.sh (PID 2828494, log runs/logs/mild_cheetah.log, end "ALL DONE (mild_cheetah)"): the paper's one-motor worlds Disable0,
+  Weak3, Swap03 (+relink-first), Flip0, LowFriction; WM and main WTM, fixed code; old mild results archived; then 11.
+- Older notes (finished chains):
 - USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
   if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
   DisableHalf (unlink), WeakAll (settings), SwapSides (re-link), FlipAll (new rules), HeavyGravity or HugeDamping
@@ -275,6 +278,364 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-26 16:55 CST - User: check more rules/codebooks, take ideas from the paper. FOUND: only 2 spare rule slots (FlipAll needs up to 6)
+  and new_rule_stage added at most ONE rule per repair (paper says repeat) -> FlipAll fell back to fine-tune. CODED on the laptop, NOT
+  synced (mild_cheetah is running and must keep one code version): spare slots added at repair time (spare_rules_at_repair: motors),
+  repeated new rules, joint settings edit (settings_try_all_rows); DEVIATIONS W28-W30. Plan after mild_cheetah: sync, tests, rerun WTM
+  in the 5 massive cheetah worlds as run world_theory_model_v3 (copy of the main memory/policy), 11 with --extra-runs. Also proposed:
+  the paper's planner (393 vs 135), which uses the repaired model with no controller retraining.
+- 2026-11-26 16:40 CST - User: wants graphs where WTM drops sharply and WM converges slowly, plus controller retraining after adaptation for
+  both (paper Algorithm 2). Told them: the paper's wins were on ONE-MOTOR changes; all worlds will be reported. Released reserve_11.bin
+  (disk 3.1 -> 11 GB). STARTED mild_cheetah (A). Planned B: dream controller retraining after each round, same budget both; C: a repair
+  edit that refits all motors' settings together (for WeakAll).
+- 2026-11-26 16:13 CST - tick: nothing running. Waiting for user's choice of the next step. Disk ~3.1 GB free.
+- 2026-11-26 15:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 15:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 15:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 14:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 14:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 14:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 13:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 13:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 13:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 12:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 12:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 12:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 11:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 11:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 11:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 10:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 10:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 10:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 09:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 09:33 CST - tick: nothing running. Waiting for user's choice of the next step. Disk 4.1 GB free, falling (other users).
+- 2026-11-26 09:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 08:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 08:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 08:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 07:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 07:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 07:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 06:53 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 06:33 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 06:13 CST - tick: nothing running. Waiting for user's choice of the next step.
+- 2026-11-26 05:53 CST - tick: nothing running. WAITING FOR USER: next step (paper Algorithm 2 controller retraining / wider training worlds /
+  other 4 tasks).
+- 2026-11-26 05:33 CST - SWEEP2 ALL DONE; nothing of ours running. Fair test, best vs best (WTM theta8 vs WM mix10), WTM lower in: n=100 3/5,
+  n=500 5/5, n=10000 3/5 (WeakAll and HeavyGravity to WM). Main WTM (theta2) vs WM mix10: 3/5, 4/5, 2/5. theta8 is not clearly better
+  than theta2 for adaptation (better at 100 in DisableHalf/SwapSides, at 500 FlipAll; worse at 20 DisableHalf, 100 WeakAll). Before data
+  (n=0) WTM still much worse in DisableHalf (7.2-7.5 vs 3.0) and WeakAll (6.8-7.0 vs 0.8). Normal scores: WM10 327, WTM 321, WTM8 285,
+  WM 277. Results copied to the laptop. Next: user decision on the paper's Algorithm 2 (controller retrained in the repaired model).
+- 2026-11-26 05:13 CST - tick: sweep2 adaptation ALL DONE (theta8 FlipAll n=10000 1.66, HeavyGravity 4.14, 07's own); 11 for all runs running
+  (DisableHalf, WeakAll done). Disk 4.7 GB.
+- 2026-11-26 04:53 CST - tick: sweep2 alive, no errors. theta8 relink-first done (0.60); FlipAll n=500 2.78, HeavyGravity n=2500 5.58. Then 11.
+  Disk 4.7 GB.
+- 2026-11-26 04:33 CST - tick: sweep2 alive, no errors. theta8 WTM FlipAll n=100 6.24, HeavyGravity n=100 8.58, relink-first n=50 already 0.60.
+  Disk 4.7 GB.
+- 2026-11-26 04:13 CST - tick: sweep2 alive, no errors. WM mix10 all 5 adapted (HeavyGravity n=10000 3.43). theta8 WTM SwapSides done (0.60);
+  FlipAll n=50 6.46, HeavyGravity n=20, relink-first started. Remaining ~2.5 h, then 11 for all runs. Disk 4.7 GB.
+- 2026-11-26 03:53 CST - tick: sweep2 alive, no errors. theta8 WTM DisableHalf and WeakAll done (07's own n=10000 0.30 / 0.28), SwapSides n=500
+  0.60, FlipAll started; WM mix10 FlipAll done (2.58), HeavyGravity n=50. Disk 4.9 GB (slowly falling).
+- 2026-11-26 03:33 CST - tick: sweep2 alive, no errors. theta8 WTM (07's own): DisableHalf n=2500 0.31, WeakAll n=500 0.52, SwapSides n=50 3.17.
+  WM mix10 FlipAll and HeavyGravity queued. Disk 5.0 GB.
+- 2026-11-26 03:13 CST - tick: sweep2 alive. WM mix10 scores (100 ep): normal 327 (main WM 277; WTM main 321, WTM theta8 285), DisableHalf 11,
+  WeakAll 6, SwapSides 7, FlipAll 8, HeavyGravity 61. WM mix10 adapted in WeakAll, DisableHalf, SwapSides; theta8 WTM adaptation running.
+  Disk 5.3 GB.
+- 2026-11-26 02:53 CST - CHEETAH_V2 ALL DONE (08:40 UTC). Fair test, 10-step error (accuracy), WM vs WTM at n=0/20/100/500/10000:
+  DisableHalf WM 2.91/2.69/2.91/2.51/1.02, WTM 7.54/2.12/1.81/1.32/0.88; WeakAll WM 0.81/0.81/0.58/0.54/0.17, WTM 7.04/2.10/0.76/0.49/0.32;
+  SwapSides WM 14.23/29.21/14.23/7.54/3.81, WTM 14.98/13.18/3.35/2.54/2.41 (relink-first 9.87 at 20, 2.52 at 100); FlipAll WM
+  29.27/45.72/25.54/10.29/4.36, WTM 29.12/22.74/12.83/8.40/4.33; HeavyGravity WM 17.70/12.68/10.91/6.27/2.64, WTM 18.11/20.17/9.57/7.29/3.00.
+  WTM lower than WM: n=100 4/5, n=500 4/5, n=10000 3/5; n=0 0/5 (much worse in DisableHalf and WeakAll). Results copied to laptop.
+  WM mix10 controller done; its adaptation running (sweep2).
+- 2026-11-26 02:33 CST - tick: cheetah_v2 adaptation ALL DONE (aux relink-first try 2 ok); 11 running, DisableHalf done. FAIR TEST DisableHalf,
+  10-step err (acc) at n=0/20/100/500/2500/10000: WM 2.91/2.69/2.91/2.51/1.54/1.02 (acc .27->.46); WTM 7.54/2.12/1.81/1.32/0.99/0.88
+  (acc .17->.52); aux 4.28/3.75/2.04/1.57/1.21/1.00. OLD WTM was 10.33/22.78/3.99/2.81/2.38/2.01. WTM beats WM from n=20 on, sharp drop
+  7.5 -> 2.1 at 20 transitions; still worse at n=0. WM mix10 controller EVAL 75 = 298. Disk 5.4 GB.
+- 2026-11-26 02:13 CST - tick: both alive, no new errors. aux relink-first try 2 at n=500 (4.64). WM mix10 controller EVAL 50 = 287
+  (main WM cheetah: normal score 277 over 100 episodes). Disk 5.4 GB.
+- 2026-11-26 01:53 CST - tick: both alive. cheetah_v2: aux FlipAll and HeavyGravity DONE (n=10000 3.23 / 6.22); only aux relink-first left
+  (try 2, n=100), then 11. sweep2: WM mix10 controller EVAL 25 = 258 (main WM 269 at 25), gen 38. Disk 5.4 GB.
+- 2026-11-26 01:33 CST - tick: WTM theta8 controller DONE (EVAL 75/100 = 296/291), 100 episodes: normal 285 (main WTM 321, WM 277),
+  DisableHalf 10, WeakAll 4, SwapSides 14, FlipAll 29, HeavyGravity 165. Better prediction did NOT give a better score. WM mix10 controller
+  running. cheetah_v2 aux relink-first try 1 FAILED (framebuffer again, same full GPU), try 2 at n=50; rerun by hand if it fails.
+  aux FlipAll n=2500 3.41, HeavyGravity n=500 6.62. Disk 5.4 GB.
+- 2026-11-26 01:13 CST - tick: both alive, no errors. WTM theta8 controller EVAL 75 = 296 (main WTM 301 at 75). cheetah_v2 aux FlipAll n=500 4.62,
+  HeavyGravity n=50 10.3, relink n=500 4.64. Disk 5.5 GB.
+- 2026-11-26 00:53 CST - tick: both alive, no errors. cheetah_v2 aux SwapSides done (n=10000 2.33); aux FlipAll n=50, HeavyGravity n=20 8.47,
+  relink n=100. sweep2 WTM theta8 controller EVAL 25/50 = 240/278 (main WTM had 249/280), gen 71. Disk 5.5 GB.
+- 2026-11-26 00:33 CST - tick: HeavyGravity rerun FINISHED (07's own 10-step n=10000 6.34; WM 4.17): removed from RUNNING JOBS; sweep2's 11
+  covers it. cheetah_v2: aux WeakAll and DisableHalf done (n=10000 0.26 / 0.50); aux FlipAll n=50, SwapSides n=2500, relink n=50; aux
+  HeavyGravity still to run. sweep2: WTM theta8 controller gen 46/100, pop mean 214. Disk 5.5 GB.
+- 2026-11-25 23:56 CST - SWEEP1 DONE (normal-world held-out, 1/10/30-step error): WM mix5 0.683/0.845/1.037, mix3 0.718/0.882/1.053,
+  mix10 0.634/0.788/0.977; WTM theta2 0.391/0.604/0.799, theta4 0.408/0.632/0.860, theta8 0.397/0.544/0.762. Winners: WM mix10, WTM theta8
+  (one training run each; theta4 < theta2 shows the noise). 11 got --extra-runs (default unchanged). STARTED sweep2 (PID 1552653).
+  cheetah_v2: aux WeakAll n=2500 0.26, aux SwapSides n=500 4.64; HeavyGravity rerun n=500 8.33. Disk 5.7 GB.
+- 2026-11-25 23:33 CST - tick: all 3 alive, no errors. aux WeakAll n=500 0.45, aux SwapSides n=50 5.79, HeavyGravity rerun n=100 8.03.
+  sweep1 WTM memories finishing (expected ~midnight CST), then the error table. Disk 5.7 GB.
+- 2026-11-25 23:13 CST - tick: all 3 alive, no new errors. WTM FlipAll DONE: n=10000 2.21 (WM 2.77, 07's own). aux DisableHalf n=500 0.66,
+  WeakAll n=50 0.39, SwapSides n=20. HeavyGravity rerun n=50 11.5. sweep1 WTM memories 3600/4000. Disk 5.7 GB.
+- 2026-11-25 22:53 CST - tick: all 3 alive. HeavyGravity rerun working (n=20, no framebuffer errors). aux DisableHalf n=50, aux WeakAll n=20;
+  WTM FlipAll in its n=10000 round. sweep1 WTM memories near 3300/4000. Disk 5.8 GB.
+- 2026-11-25 22:35 CST - tick: cheetah_v2 WTM HeavyGravity FAILED both tries (framebuffer, physical GPU 2 at 48/49 GB); the aux DisableHalf
+  retry works (n=50). Started the WTM HeavyGravity rerun by hand without EGL device 1 (PID 1451269); failed log kept as
+  07_world_theory_model_HeavyGravity_failed_try2.log. WTM FlipAll n=2500 2.53. sweep1 3000-3100/4000. Disk 5.8 GB.
+- 2026-11-25 22:14 CST - tick: cheetah_v2 aux DisableHalf try 1 FAILED at 04:02 UTC: mujoco "Offscreen framebuffer is not complete" in an
+  evaluation worker (GPU memory nearly full: physical GPU 2 48.2/49.1 GB, others 31-41 GB, mostly other users). Try 2 is running (n=5).
+  If it fails again the chain skips it: rerun by hand with RENDER_DEVICES set to the EGL ids of the GPUs with room (EGL 0=GPU3, 1=GPU2,
+  2=GPU1, 3=GPU0). WTM HeavyGravity n=100 8.03, FlipAll n=500 3.90, relink-first done (n=10000 0.70). sweep1 2700-2800/4000. Disk 5.8 GB.
+- 2026-11-25 21:53 CST - tick: both alive, no errors. cheetah_v2 WTM HeavyGravity n=50 11.5, relink-first n=2500 0.69, FlipAll n=100 4.91.
+  sweep1 WTM theta4 2500/4000 (held-out 0.477), theta8 2400/4000. Disk 6.0 GB.
+- 2026-11-25 21:33 CST - tick: both alive, no errors. cheetah_v2 WTM SwapSides DONE: n=10000 0.70 (WM 2.04, 07's own). FlipAll n=100 4.91,
+  HeavyGravity n=20 14.0 (from 16.9), relink-first n=500 0.69. sweep1 WTM memories 2100-2200/4000. Disk 6.0 GB.
+- 2026-11-25 21:13 CST - tick: both alive, no errors. Read the paper notes: biggest gap = paper Algorithm 2 (retrain the policy in the repaired
+  model) is off (W22); added the paper's accuracy to 11 (synced, W27); DEVIATIONS W23-W27 written. cheetah_v2 WTM: SwapSides relink-first n=50
+  0.69, FlipAll n=50 5.25 (from 11.2). sweep1 WTM memories 1800/4000. Disk 6.0 GB.
+- 2026-11-25 20:53 CST - tick: both alive, no errors. cheetah_v2: WTM WeakAll and DisableHalf DONE (07's own 10-step at n=10000: 0.16 / 0.28;
+  WM 0.13 / 0.48); WTM SwapSides n=2500, relink-first n=20 (4.48), FlipAll n=20 (8.52 from 11.2), HeavyGravity next, then aux x6.
+  Each WTM world takes ~2.2 h, 3 at a time -> cheetah_v2 ends about 3-4 AM CST (later than said). sweep1 WTM memories at 1500/4000.
+- 2026-11-25 20:33 CST - tick: both alive, no errors. sweep1 WTM theta4 1200/4000, theta8 1100/4000. cheetah_v2 WTM first 3 worlds at
+  n=2500-10000 (no new rounds in 20 min; rounds are slow, not stalled: logs updated in the last 40 min). Disk 6.3 GB.
+- 2026-11-25 20:13 CST - tick: both alive, no errors. sweep1 WTM theta4/theta8 at 800/4000 (~3.4 h total, done ~22:55 CST).
+  cheetah_v2 WTM (07's own 10-step): DisableHalf n=2500 0.30, WeakAll 0.47, SwapSides n=500 0.70. Disk 6.3 GB.
+- 2026-11-25 19:53 CST - tick: both alive, no errors/NaN. sweep1: WM mix3 and mix10 DONE (WM trains in minutes); WTM theta4 at 500/4000,
+  theta8 at 400/4000 (~2.5 h more). cheetah_v2: WTM DisableHalf n=500 0.64 (07's own). Disk 6.3 GB.
+- 2026-11-25 19:33 CST - tick: both jobs alive, no errors. sweep1: all 4 memories training (WTM theta4 at 100/4000, 4 min per 100 steps ->
+  ~2.7 h; WM mix3 600/4000, mix10 100/4000). cheetah_v2 WTM at n=100: DisableHalf 1.29, WeakAll 0.50, SwapSides 1.12. Disk 6.4 GB.
+- 2026-11-25 19:28 CST - user said "start" on: bigger settings + choose hand-set numbers by test. STARTED sweep1 (PID 1279047): new cheetah
+  memories WTM theta_size 4 and 8 (main 2), WM num_mixture 3 and 10 (main 5), same number of trials each; choice ONLY by normal-world
+  held-out error. Plan after: winner -> controller -> adaptation; repair thresholds tuned on the MILD worlds (Weak3, Disable0, Swap03,
+  Flip0, LowFriction), massive worlds stay the untouched test. Found: training worlds never vary gravity and every massive change is outside
+  the training ranges (strength 0.3-1.3, damping 0.5-2, friction 0.5-1.5) -> option 3 (wider training worlds) if gravity stays the gap.
+- 2026-11-25 19:13 CST - tick: cheetah_v2 alive (50 min), no errors. WTM at n=50 (07's own 10-step): DisableHalf 1.14, WeakAll 0.69,
+  SwapSides 1.12 (WM at n=50: 0.92 / -- / 5.46). WTM rounds n=100+ are slow (~15 min each). Disk 6.5 GB.
+- 2026-11-25 18:53 CST - tick: cheetah_v2 alive, no errors. WM all 5 worlds adapted. NEW REPAIR WORKS ON SMALL n (07's own 10-step, new vs old
+  fix B): DisableHalf n=5 1.41 vs 9.93, n=20 1.52 vs 21.9, n=50 1.14 vs 8.17 (correct edits: settings of motors 0,1,2); WeakAll n=20 0.82 vs
+  18.4; SwapSides n=5 6.73 vs 14.5, n=20 5.86 vs 24.9. No more jump up at 5-20. WM at the same n on DisableHalf: 1.09 / 0.89 (still
+  lower there). Disk 6.5 GB. Next: wait for the matched test.
+- 2026-11-25 18:33 CST - tick: cheetah_v2 alive (10 min), no errors. WM done in DisableHalf/SwapSides/WeakAll (07's own 10-step at n=10000:
+  0.48 / 2.04 / 0.13, all with continue_previous); WM FlipAll n=100, HeavyGravity n=50; WTM DisableHalf n=1. Disk 6.8 GB.
+  Laptop (not synced): README rewritten, requirements adds mujoco, 16 config comments fixed, 3 test headers fixed.
+- 2026-11-25 18:33 CST - User asked: deleted ~/llm-training, ~/neo_hrl, ~/.cache on faistos (checked first: not git, no processes; user
+  confirmed after being told neo_hrl results would be lost). Home 166 -> 89 GB. User then chose to hold the freed space: ~/disk_reserve has
+  11 x 7 GB placeholder files (fallocate). Disk 6.8 GB free. RULE: if free < 3 GB, rm one reserve file and log it. Python env still works.
+  cheetah_v2: tests 35 passed; WM DisableHalf and SwapSides adapted (n=10000 10-step 0.48 / 2.04 on 07's own set).
+- 2026-11-25 18:24 CST - VPN back. Code synced (md5 of repair.py, adapt.py, 07, cheetah WTM config match the laptop). STARTED cheetah_v2
+  (PID 1195907, pinned 0-99): old cheetah phase2/matched and the change-mode WTMs archived, direct runs renamed (memory configs say
+  prediction: direct). Tests running first. Disk 6.7 GB free (LOW; 07 writes ~1 GB). Next: read the pytest result.
+- 2026-11-25 17:53 CST - tick: faistos unreachable (no VPN). cheetah_v2 not started. Waiting for the VPN.
+- 2026-11-25 17:33 CST - tick: faistos unreachable (no VPN). cheetah_v2 not started. Waiting for the VPN.
+- 2026-11-25 17:13 CST - tick: faistos unreachable (no VPN). Nothing of ours running. cheetah_v2 ready but NOT started; code changes not
+  synced. Next: on reconnect rsync code (algorithms, scripts, configs, tests, envs, .claude/jobs), start cheetah_v2 pinned to cores 0-99.
+- 2026-11-25 17:10 CST - USER GOALS (memory wtm-rerun-goals): WTM must hold its own on returns, beat WM at prediction (normal and broken)
+  and after adaptation, error must drop sharply, controller must use the model; repo concise and correct. User chose fix B as main WTM,
+  cheetah first. Three read-only reviews done (WTM code, fairness, repo). FIXED on the laptop (not yet synced): repair held-out check
+  rebuilds the memory with the candidate model and needs a 2% drop, reference updated after every kept edit, fine-tune passes the outer
+  check, E0 floor (min_excess_fraction 0.1); WM adapt: same lr list as WTM [1e-5,1e-4,3e-4,1e-3], chosen by mean error in change_scale
+  units, 5% margin, keeps the checked 80% model, trains on latent means; both may continue from the previous round (keep the better on
+  held-out); shared random warm-up; reseed before held-out batch; direct-mode dream bug; 05 default cmaes; cheetah WTM configs
+  prediction: direct. Job .claude/jobs/cheetah_v2.sh written (archives old cheetah results, renames *_direct runs to the main names,
+  runs tests, 07 for 3 algos x 5 worlds, 11). NOT STARTED: faistos unreachable (VPN). Repo cleanup waits until no job runs.
+- 2026-11-25 16:33 CST - tick: faistos reachable again (VPN on). 0 of our jobs running. Disk 8.1 GB free (was 8.5; not ours, nothing of ours ran).
+  Waiting for user: WM fairness rerun (finger, reacher); walker WTM second seed + fix A; push to GitHub.
+- 2026-11-25 16:13 CST - tick: faistos unreachable (no VPN). Nothing running at last check (15:14). Nothing changed. Waiting for user.
+- 2026-11-25 15:53 CST - tick: faistos unreachable again (SSH timeout, route via en0 172.16.0.1, no VPN tunnel). No jobs were running when last
+  checked at 15:14, and all results are on the laptop. Nothing was changed or started.
+  WAITING FOR USER: WM fairness rerun (finger, reacher); walker WTM second seed + fix A; push to GitHub. Needs the VPN for any run.
+- 2026-11-25 15:33 CST - tick: nothing running. All of faistos runs/ copied to the laptop (12,409 files, 9.9 GB, names+sizes match; 3,127 result and
+  model files match by md5); .claude/archive completed (1,255 files, 280 MB). Nothing pushed. Built reports/multi_task_report.html (template
+  reports/multi_task_template.html, data and film strips from .claude/jobs/report_assets.py on faistos, assembled by build_report.py).
+  Reacher normal scores have a spread of ~300, so the three models cannot be told apart there.
+  WAITING FOR USER: WM fine-tune fairness rerun (finger, reacher); walker WTM second seed + fix A; push to GitHub; disk 8.5 GB.
+- 2026-11-25 15:14 CST - tick: faistos back (VPN reconnected 15:09; the outage was the VPN). No reboot (up 4 d 21 h). ALL FOUR CHAINS DONE (controller2
+  08:08, adapt2 10:03, retrain_test 03:04, variants2 07:07 UTC 11-25), no tracebacks. Nothing is running now. Disk 8.5 GB free. csv/txt/log/
+  png/yaml/json results rsynced to laptop runs/ (no checkpoints, not pushed). The pytest rerun after this was stopped by the user; result unknown.
+  NORMAL: reacher WM 178 / WTM 165 / aux 197; finger 278/318/289; cheetah aux+A 309, aux+B 302. MATCHED 10-step error, 25 massive worlds, WTM lower
+  than WM in 5/15/18/19 at n=0/100/500/10000; below the nothing-changes baseline WTM 2/10/14/20, WM 10/8/10/9. Per task at n=100: cheetah 2/5,
+  walker 0/5, hopper 3/5, finger 5/5, reacher 5/5. Retraining (10 gens) does nothing on walker/hopper/finger; cheetah improves.
+  OPEN FAIRNESS ISSUE: WM adaptation picks the learning rate (1e-5,1e-4,1e-3) by held-out MDN NLL, but the score is the mixture-MEAN error; on
+  finger/reacher that error gets worse (reacher DisableHalf matched 20.7 -> 122.6 at n=10000, lr 1e-4). WM starts above the
+  baseline there (20.7 vs 7.5). Do not claim those wins before checking. Walker seed/fix-A offer unanswered. Next: final report.
+- 2026-11-25 14:53 CST - tick: faistos and obsidian STILL unreachable from UWNet (gateway 10.140.0.1, no VPN route). Job state unknown since
+  20:13 CST 11-24. Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 14:34 CST - tick: laptop is now on UWNet (uwnet.wisc.edu, gateway 10.140.0.1), no VPN address. faistos and obsidian port 22 STILL do
+  not answer; best-tux, www.ece.wisc.edu and github do. So being off campus is not enough to explain it: either ECE research hosts also need
+  the VPN from UWNet, or ECE/both servers are down. Job state unknown since 20:13 CST 11-24. Nothing was changed or restarted.
+  Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 14:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 13:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 13:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 13:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 12:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 12:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  User asked for status at 12:20 and was told to reconnect GlobalProtect. Nothing was changed or restarted.
+  Next: retry; on reconnect check uptime and disk first, then the four chains.
+- 2026-11-25 12:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 11:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 11:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 11:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 10:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 10:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 10:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 09:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 09:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 09:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 08:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 08:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 08:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 07:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 07:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 07:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 06:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 06:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 06:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 05:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 05:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 05:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 04:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 04:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 04:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 03:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 03:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 03:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 02:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 02:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 02:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 01:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 01:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 01:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 00:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 00:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-25 00:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13 CST 11-24.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 23:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 23:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 22:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 22:33 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 22:13 CST - tick: faistos STILL unreachable (SSH timeout; route via en0, no VPN tunnel). Job state unknown since 20:13.
+  Nothing was changed or restarted. Next: retry; on reconnect check uptime, then the four chains.
+- 2026-11-24 21:53 CST - tick: faistos STILL unreachable (SSH timeout; route via en0 / 192.168.0.1, no VPN tunnel). Job state unknown since 20:13.
+  Likely GlobalProtect is disconnected; user asked to reconnect. Nothing was changed or restarted.
+  Next: retry; on reconnect check uptime first (reboot?), then the four chains, then log results.
+- 2026-11-24 21:36 CST - tick: CANNOT REACH faistos (port 22 times out, ping 100% loss) since some time after 20:13 CST. Laptop internet works,
+  www.wisc.edu and www.ece.wisc.edu and best-tux answer, obsidian.ece.wisc.edu does not either, laptop gateway is 192.168.0.1. Two ECE
+  servers at once suggests this laptop is off the campus network/VPN, or an ECE network outage; NOT shown to be a faistos crash. Not the
+  Saturday reboot. Job state UNKNOWN; jobs are nohup and should continue if the server is up. Next: retry every tick, then read all logs.
+- 2026-11-24 20:13 CST - tick: 4 chains alive, no errors/NaN/stalls/FAILED. walker_relink DONE (WTM and aux, outputs in phase2/SwapHipKnee_relink_first).
+  Relink-first gives the WTM the SAME 10-step numbers as settings-first (4.14 n=500, 5.34 n=2500, 4.10 n=10000); aux stays at its n=0 5.13 at
+  n=2500/10000. Walker WTM FlipAll at n=10000 10-step 3.09 vs 2.84 (n=0), HeavyGravity 0.51 at n=500 but 0.89 at n=2500 (n=0 0.91); aux
+  DisableHalf done 1.18 -> 0.96. WM retrain DisableHalf original 7 -> 58 over 20 gens, r500 gen 16. Reacher WM gen 79 mean 167; cheetah aux
+  variants gen 30-33. CPU 81, disk 13 GB. Removed the relink job from RUNNING JOBS. Walker seed/fix-A offer unanswered.
+- 2026-11-24 19:34 CST - tick: 4 chains + walker_relink alive, no errors/NaN/stalls/FAILED. EXPLAINED: each 07 round restarts from the
+  unchanged model and repair() may accept no edit (edits [], two acceptance conditions, held-out check); walker WTM SwapHipKnee and FlipAll at n=2500 accepted none, so
+  the error equals n=0 (not a bug); at n=10000 SwapHipKnee found the correct re-link (dim0<->1, dim3<->4). Cheetah edits are always found
+  at 2500/10000. Walker re-link-first at n=100 (WTM) and n=500 (aux, at n=0 error). Reacher WM gen 43 mean 188; cheetah aux variants
+  gen 14-16, mean 147-152; WM retrain DisableHalf original gen 18 mean 41. CPU 56, disk 14 GB. Seed/fix-A walker offer unanswered.
+- 2026-11-24 19:13 CST - tick: 4 chains + walker_relink alive, no errors/NaN/stalls/FAILED. CHEETAH VARIANTS zero-shot massive worlds done
+  (DisableHalf/WeakAll/SwapSides/FlipAll/HeavyGravity): WTM+A 21/8/7/13/171, WTM+B 36/4/11/14/190, plain WTM 35/5/33/15/35, aux
+  13/4/7/8/139, WM 6/9/4/7/201, WM+A 19/6/4/7/181. A and B raise HeavyGravity (35 -> 171/190) but lower SwapSides (33 -> 7/11); one run.
+  Walker WTM FlipAll 10-step 2.84 (n=0..100) -> 2.54 (n=500); HeavyGravity n=50 worse than n=0 (0.91 -> 2.02), WTM aux DisableHalf n=50
+  0.98 (n=0 1.18). Aux variants of cheetah gen 6-7; reacher WM gen 25 mean 167; WM retrain DisableHalf original gen 9 mean 21.
+  CPU 61, disk 14 GB. Seed/fix-A walker offer unanswered.
+- 2026-11-24 18:57 CST - tick: 4 chains alive, no errors/NaN/stalls/FAILED. FINGER AUX 289 (WM 278, WTM 318). CHEETAH normal: WTM+A 374.0
+  (plain WTM 374.4: different files, coincidence), WTM+B 321: A changes nothing, B is lower on return; both one run. Massive
+  DisableHalf/WeakAll/SwapSides: WTM+A 21/8/7, WTM+B 36/4/11, plain 35/5/33. Retrain DisableHalf WTM r2500 ended 75 (started 20;
+  original 38->71, r500 39->74): all end the same, the adapted memory starts lower and catches up. WM DisableHalf retraining started.
+  Walker WTM DisableHalf/SwapHipKnee/WeakAll adapted; SwapHipKnee 10-step at n=10000 4.10 (n=0 5.34).
+  STARTED walker_relink.sh (SwapHipKnee --relink-first, WTM and aux, log runs/logs/walker_relink.log, ends "ALL DONE (walker_relink)");
+  must finish before adapt2 reaches walker's matched retest. CPU 64 before this start, disk 14 GB. Seed/fix-A offer unanswered.
+- 2026-11-24 18:34 CST - tick: 4 chains alive, no errors/NaN/stalls/FAILED. Walker WTM DisableHalf adaptation DONE (identical errors at
+  n=2500 and n=10000). Walker WTM SwapHipKnee got worse 4.14 -> 5.34 (n=500 -> 2500, biased held-out); FlipAll at n=20.
+  CORRECTION to 17:54: baselines are the n=0 rows, 10-step DisableHalf 1.32, WeakAll 0.93, SwapHipKnee 5.34. Versus n=0: DisableHalf 1.32
+  -> 0.76, WeakAll 0.93 -> 0.21 (n=500), SwapHipKnee 5.34 -> 4.14 (n=500) and back to exactly n=0 at n=2500 (no edit accepted, see 19:34).
+  Retrain DisableHalf WTM r2500 is much lower than original/r500 at gen 1 (pop mean 18 vs 35/38). Finger aux gen 92 mean 229; WTM+A gen 93
+  mean 330; WTM+B gen 94 mean 295. CPU 85, disk 14 GB. Walker seed/fix-A offer unanswered.
+- 2026-11-24 18:14 CST - tick: 4 chains alive, no errors/NaN/stalls/FAILED. Retrain DisableHalf WTM r500 done: EVAL 39 -> 74 over 20 gens
+  (original 38 -> 71), a 3-point difference in one run = no real effect; r2500 at gen 1. Walker WTM (biased held-out), 10-step: WeakAll
+  0.98 (n=100) -> 0.21 (n=500); DisableHalf 0.75 -> 0.76 (n=500 -> 2500, flat); SwapHipKnee 4.14 (n=500).
+  Finger aux gen 74 mean 185; WTM+A gen 84 mean 313; WTM+B gen 84 mean 268. CPU 92, disk 14 GB. Walker seed/fix-A offer unanswered.
+- 2026-11-24 17:54 CST - tick: 4 chains alive, no errors/NaN/stalls/FAILED. Walker WTM (07's own held-out, biased): DisableHalf 10-step
+  error 1.54 (n=5) -> 0.75 (n=500), WeakAll 1.68 (n=5) -> 0.98 (n=100); returns flat. Finger aux gen 55 mean 165; WTM+A gen 75 mean 305,
+  WTM+B gen 76 mean 260; retrain DisableHalf r500 gen 12 mean 55 (original was 54 at gen 12). CPU 94, disk 14 GB.
+  User asked why WTM is down on walker: told them not proven (one seed; WTM CMA-ES stalls from gen 50; velocity probe equal; aux changes
+  two things). OFFERED, waiting for user's answer: walker WTM second seed + walker WTM with fix A after reacher controllers.
+- 2026-11-24 17:38 CST - tick: 4 chains alive, no errors/NaN/stalls. Tests: 35 passed (512 s, runs/logs/pytest_tick.log), so the 17:22
+  timeout was only the time limit. Retrain DisableHalf WTM original done: 38 -> 71 over 20 gens; r500 at gen 3 mean 39. WTM+A gen 67 mean
+  305, WTM+B gen 67 mean 253, finger aux gen 37 mean 121. Walker WTM: DisableHalf n=100, SwapHipKnee n=50, WeakAll n=50.
+  ETA CORRECTED: cheetah adaptation took 5 h 20 min, walker WTM is slower at the same rounds, so adapt2 ends about Wed 2-5 PM CST (not
+  6 AM-noon). CPU 94 (limit 100), disk 14 GB. Next: SwapHipKnee --relink-first by hand when walker finishes.
+- 2026-11-24 17:22 CST - tick: 4 chains alive, no errors/NaN/stalls in recent logs. Walker WM massive adaptation finished (5/5 worlds,
+  outputs present); walker WTM running (DisableHalf n=50, WeakAll n=5, SwapHipKnee n=5). 07's OWN held-out (biased, not for claims):
+  WM never below its n=0 1-step error in any walker world; at n=10000 it rises in 4/5 (DisableHalf 0.50 -> 2.68); returns flat.
+  Wait for the matched retest (11). WTM+A gen 58 mean 279, WTM+B gen 58 mean 240, finger aux gen 18 mean 56, retrain DisableHalf
+  WTM original gen 14 mean 54. Pytest hit the 500 s limit at 22 dots (machine load 219): NOT a pass; rerun in background,
+  runs/logs/pytest_tick.log (PID 2371786). CPU 63, disk 14 GB. Next: read pytest_tick.log.
+- 2026-11-24 16:55 CST - tick: no errors. FINGER WTM 318 vs WM 278 (normal, 100 ep); massive worlds 0-6 for both. Finger aux
+  controller started. Walker massive: WM DisableHalf/WeakAll/SwapHipKnee adapted. Retrain WM SwapSides original/r500/r2500 at
+  gen 20 = 18/7.5/6.5 (repaired memory worse for WM); WTM DisableHalf original gen 6 mean 41. WTM+A gen 49 mean 249,
+  WTM+B gen 48 mean 222. CPU 56, disk 14 GB.
+- 2026-11-24 16:38 CST - tick: no errors. CHEETAH MASSIVE MATCHED RETEST DONE (runs/cheetah_run/matched/*.csv). 10-step, n = 0
+  / 100 / 500 / 10000: SwapSides WM 14.2/27.9/15.9/7.5, WTM relink-first 19.4/5.9/5.9/5.9, aux 18.2/16.5/13.7/8.3;
+  DisableHalf WM 2.9/3.8/3.1/3.0, WTM 10.3/4.0/2.8/2.0, aux 7.7/7.3/3.2/1.8; WeakAll WM 0.8/1.7/1.2/1.7, WTM
+  9.0/3.1/2.0/1.8 (baseline 1.4), aux 5.2/3.6/0.8/0.9; FlipAll WM 29/46/36/9.4, WTM 40/23/17/10.3, aux 39/24/20/10.6;
+  HeavyGravity WM 17.7/8.7/7.3/4.5, WTM 19.0/17.2/12.5/7.4, aux 19.5/23.3/10.7/5.5. Walker massive adaptation running (WM
+  at n=2500). Finger WTM gen 94, EVAL 75 = 300. WTM+A gen 41 mean 249, WTM+B gen 41 mean 215. CPU 87, disk 14 GB.
+- 2026-11-24 16:14 CST - tick: no errors. Cheetah massive adaptation ALL DONE (WM, WTM, aux); matched retest next. Retrain
+  SwapSides WM r500 EVAL 20 = 7.5 (original 18): repaired memory did not help WM either. WTM+A EVAL 25 = 257, WTM+B 249
+  (original WTM 197 at 25, aux 254). Finger WTM EVAL 25/50 = 218/279 (WM 122/...). CPU 96, disk 14 GB.
+- 2026-11-24 15:55 CST - tick: no errors. WM+A evaluated in all massive worlds (318; DisableHalf 19, WeakAll 6, SwapSides 4,
+  FlipAll 7, HeavyGravity 181). WTM+A gen 22 mean 171, WTM+B gen 22 mean 152. Finger WTM gen 52 mean 250. Aux FlipAll
+  n=2500 10-step 8.6, HeavyGravity evaluating. Retrain WM SwapSides r500 gen 16 mean 6. CPU 96, disk 14 GB.
+- 2026-11-24 15:35 CST - tick: no errors. CHEETAH WM + FIX A: 318 +- ? (WM 277, WTM 374). Variants WTM+A gen 13 mean 147,
+  WTM+B gen 13 mean 129 (~3 min/gen). Retrain SwapSides WM original done: EVAL 20 = 18 (WTM original 58); WM r500 gen 6 mean 5.
+  Finger WTM gen 32 mean 195. Aux FlipAll/HeavyGravity n=500 (11.7 / 8.2). CPU 85, disk 14 GB.
+- 2026-11-24 15:15 CST - tick: no errors. FINGER WM 278 (massive 0-2). Controllers: WM rollout gen 95 mean 289; WTM direct
+  gen 5; WTM rollout gen 5 (~140 s/gen, ~4 h each); finger WTM gen 16 mean 134. Retrain test now on WM SwapSides original
+  (gen 17, mean 13). Cheetah aux adaptation FlipAll/HeavyGravity at n=100. CPU 58, disk 14 GB.
 - 2026-11-24 14:58 CST - tick: FIX A AND B BOTH WORK (cheetah, normal world, fair error 1 / 10 / 30 steps): WM
   0.683/0.845/1.037, WM+A 0.533/0.786/0.994, WTM 0.344/1.361/2.238, WTM+B direct 0.391/0.604/0.799, aux
   0.320/1.086/2.029, aux+A 0.326/0.683/0.882, aux+B 0.390/0.618/0.930 (WTM+A finishing). So the 10-step weakness WAS the

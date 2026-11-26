@@ -1,0 +1,4 @@
+[2026-11-24 17:33:46] collecting 20 episodes in WalkerWalkWM-SwapHipKnee-v0 with 8 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/walker_walk/shared/0/episodes_heldout_SwapHipKnee
+[2026-11-24 17:34:05] collected 10/20 episodes, 5000 new frames, last return 30.7, 0.3 min
+[2026-11-24 17:34:14] collected 20/20 episodes, 10000 new frames, last return 23.2, 0.5 min
+[2026-11-24 17:34:15] DONE

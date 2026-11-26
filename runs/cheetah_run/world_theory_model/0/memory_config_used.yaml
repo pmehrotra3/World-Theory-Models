@@ -8,16 +8,11 @@ experiment:
     action_mapping: identity
     probe_state_index: 9
     evaluation_changes:
-    - Disable0
-    - Disable1
-    - Disable2
-    - Disable3
-    - Disable4
-    - Disable5
-    - Weak3
-    - Swap03
-    - Flip0
-    - LowFriction
+    - DisableHalf
+    - WeakAll
+    - SwapSides
+    - FlipAll
+    - HeavyGravity
   seeds:
   - 0
   compute:
@@ -67,11 +62,11 @@ experiment:
     episodes_per_cut: 100
   phase2:
     changes:
-    - Disable0
-    - Weak3
-    - Swap03
-    - Flip0
-    - LowFriction
+    - DisableHalf
+    - WeakAll
+    - SwapSides
+    - FlipAll
+    - HeavyGravity
     warmup_steps: 60
     episode_seed: 700000
     rounds:
@@ -111,6 +106,7 @@ experiment:
     wm_finetune_num_steps: 200
     wm_finetune_min_transitions: 5
 model:
+  prediction: direct
   z_size: 32
   action_size: 6
   rnn_size: 256

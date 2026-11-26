@@ -1,0 +1,4 @@
+[2026-11-24 17:03:16] collecting 20 episodes in HopperStandWM-HeavyGravity-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/hopper_stand/shared/0/episodes_heldout_HeavyGravity
+[2026-11-24 17:03:28] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.2 min
+[2026-11-24 17:03:29] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.2 min
+[2026-11-24 17:03:30] DONE

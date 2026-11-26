@@ -1,0 +1,41 @@
+[2026-11-24 22:47:17] the world changed to DisableHalf after 60 warm-up steps
+[2026-11-24 22:47:51] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 75.4
+[2026-11-24 22:48:03] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 69.2
+[2026-11-24 22:48:13] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 68.3
+[2026-11-24 22:48:22] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 67.7
+[2026-11-24 22:48:37] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 69.1
+[2026-11-24 22:48:38] ROUND n=0 world_theory_model DisableHalf: held-out 1-step error 0.2682, rollout error 1.3228, native error 0.53152, reward error 0.00067, real return 69.1 +- 10.8, edits [], 81.3 s
+[2026-11-24 22:48:44] ROUND n=1 world_theory_model DisableHalf: held-out 1-step error 0.2682, rollout error 1.3228, native error 0.53152, reward error 0.00067, real return 69.1 +- 10.8, edits [], 6.0 s
+[2026-11-24 22:50:13] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 76.9
+[2026-11-24 22:50:26] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.5
+[2026-11-24 22:50:36] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 81.4
+[2026-11-24 22:50:45] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.2
+[2026-11-24 22:51:09] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.8
+[2026-11-24 22:51:11] ROUND n=5 world_theory_model DisableHalf: held-out 1-step error 0.2889, rollout error 1.5434, native error 0.66707, reward error 0.00068, real return 80.8 +- 16.4, edits [settings:dim-1->rulebackground;settings:dim0->rule0], 146.5 s
+[2026-11-24 22:55:41] ROUND n=20 world_theory_model DisableHalf: held-out 1-step error 0.2682, rollout error 1.3228, native error 0.53152, reward error 0.00067, real return 69.1 +- 10.8, edits [], 262.6 s
+[2026-11-24 23:09:34] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 78.6
+[2026-11-24 23:09:47] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 81.3
+[2026-11-24 23:10:09] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 78.7
+[2026-11-24 23:10:29] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 77.1
+[2026-11-24 23:10:38] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 75.2
+[2026-11-24 23:10:38] ROUND n=50 world_theory_model DisableHalf: held-out 1-step error 0.2666, rollout error 1.7618, native error 0.56128, reward error 0.0006, real return 75.2 +- 14.3, edits [settings:dim1->rule1;fine_tune:dim-1->rulelr 0.0003], 882.8 s
+[2026-11-24 23:31:02] ROUND n=100 world_theory_model DisableHalf: held-out 1-step error 0.2682, rollout error 1.3228, native error 0.53152, reward error 0.00067, real return 69.1 +- 10.8, edits [], 1223.5 s
+[2026-11-24 23:44:27] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 81.8
+[2026-11-24 23:44:47] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 77.5
+[2026-11-24 23:44:58] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 77.3
+[2026-11-24 23:45:08] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 76.6
+[2026-11-24 23:45:20] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 78.4
+[2026-11-24 23:45:21] ROUND n=500 world_theory_model DisableHalf: held-out 1-step error 0.1811, rollout error 0.7529, native error 0.39883, reward error 0.00066, real return 78.4 +- 11.2, edits [settings:dim0->rule0;relink:dim0->rule-1;relink:dim1->rule-1;new_rule:dim2->rule0], 807.4 s
+[2026-11-24 23:59:32] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 82.5
+[2026-11-24 23:59:45] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 81.1
+[2026-11-24 23:59:55] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.9
+[2026-11-25 00:00:08] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.7
+[2026-11-25 00:00:30] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.3
+[2026-11-25 00:00:31] ROUND n=2500 world_theory_model DisableHalf: held-out 1-step error 0.1805, rollout error 0.7559, native error 0.40743, reward error 0.00066, real return 80.3 +- 12.1, edits [settings:dim0->rule0;relink:dim1->rule-1;relink:dim0->rule-1], 807.6 s
+[2026-11-25 00:20:35] evaluated 10/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 78.6
+[2026-11-25 00:20:57] evaluated 20/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 81.6
+[2026-11-25 00:21:15] evaluated 30/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.6
+[2026-11-25 00:21:27] evaluated 40/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.7
+[2026-11-25 00:21:39] evaluated 50/50 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 80.3
+[2026-11-25 00:21:40] ROUND n=10000 world_theory_model DisableHalf: held-out 1-step error 0.1805, rollout error 0.7559, native error 0.40743, reward error 0.00066, real return 80.3 +- 12.1, edits [settings:dim0->rule0;relink:dim1->rule-1;relink:dim0->rule-1], 834.7 s
+[2026-11-25 00:21:40] DONE

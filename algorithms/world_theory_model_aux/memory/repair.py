@@ -62,22 +62,43 @@ def accept_edit(new_error, base_error, limits):
 
 
 # What it does:
-#   The held-out check of an edit: with the edit applied to the model, the error on the last part of the
-#   buffer (not used for fitting) must not rise. Guards against edits that only fit the first transitions.
+#   The error of a model on the held-out last part of the buffer. The memory at the start of that part is
+#   rebuilt by THIS model reading the first part, because an edit also changes the memory it would have.
+# Inputs:
+#   model: the model to measure.   limits: dictionary; limits["holdout"] has "full_data" (all repair data) and
+#   "num_heldout" (how many of the last transitions are held out).
+# Returns:
+#   The held-out error, a float.
+def holdout_error(model, limits):
+    unused_fit_data, heldout_data = split_data(model, limits["holdout"]["full_data"], limits["holdout"]["num_heldout"])
+    return measure_error(model, heldout_data)
+
+
+# What it does:
+#   The held-out check of an edit: with the edit applied, the error on the last part of the buffer (never used
+#   for fitting) must DROP by at least a small share. Guards against edits that only fit the first transitions.
 # Inputs:
 #   model: the model WITH the candidate edit applied.   limits: dictionary; limits["holdout"] is None (no check)
-#   or a dictionary with "data" (the held-out repair data) and "error" (the held-out error before the edit).
-#   repair_config: the "repair" config section ("holdout_tolerance": allowed relative rise).
+#   or a dictionary with "full_data", "num_heldout" and "error" (the held-out error of the model as it is now).
+#   repair_config: the "repair" config section ("holdout_min_improvement": the share the error must drop).
 # Returns:
 #   True if the edit passes (or no check is active), else False.
 def passes_holdout(model, limits, repair_config):
     # No held-out part (too few transitions, or the check is switched off): the edit passes.
     if limits["holdout"] is None:
         return True
-    # The held-out error with the edit applied; the memory is rolled through the fit part by the edited model.
-    error_after = measure_error(model, limits["holdout"]["data"])
-    # Pass if the held-out error did not rise by more than the tolerance.
-    return error_after <= limits["holdout"]["error"] * (1.0 + repair_config["holdout_tolerance"])
+    # Pass only if the held-out error dropped by at least the configured share.
+    return holdout_error(model, limits) <= limits["holdout"]["error"] * (1.0 - repair_config["holdout_min_improvement"])
+
+
+# What it does:
+#   After an edit is kept, the next edit must beat the model WITH that edit: store its held-out error.
+# Inputs:
+#   model: the model after the kept edit.   limits: dictionary (see passes_holdout).
+# Returns: nothing (limits is updated in place).
+def update_holdout(model, limits):
+    if limits["holdout"] is not None:
+        limits["holdout"]["error"] = holdout_error(model, limits)
 
 
 # What it does:
@@ -185,6 +206,7 @@ def relink_stage(model, data, limits, repair_config, edits):
             model.theta = saved_theta
             if refit_error < best["error"] and accept_edit(refit_error, base_error, limits) and refit_passes:
                 model.theta = fitted_theta
+                update_holdout(model, limits)
                 edits.append({"type": "settings", "action_dimension": dimension, "rule": rule,
                               "error_before": base_error, "error_after": refit_error})
                 continue
@@ -200,7 +222,8 @@ def relink_stage(model, data, limits, repair_config, edits):
             # The re-link fits the first transitions but not the later ones: undo it and stop re-linking.
             model.link.copy_(old_links)
             break
-        # neotm.py line 582 — the re-link is kept; log it.
+        # neotm.py line 582 — the re-link is kept; the next edit must beat it. Log it.
+        update_holdout(model, limits)
         edits.append({"type": "relink", "action_dimension": best["dimension"], "rule": best["rule"],
                       "error_before": base_error, "error_after": best["error"]})
         # A swap also moved the second dimension; log it as a second re-link of the same edit.
@@ -249,6 +272,18 @@ def settings_stage(model, data, limits, repair_config, edits):
             # neotm.py lines 620-621 — keep it if it is the lowest error so far.
             if best is None or error < best["error"]:
                 best = {"error": error, "row": row, "theta": fitted_theta}
+        # Ours: also try refitting every rule in use and the background TOGETHER as one edit (for example, every motor
+        # weaker at once), once per stage. One row at a time, each refit alone may explain too little to be kept.
+        if round_index == 0 and repair_config["settings_try_all_rows"]:
+            all_rows = rows_in_use + [model.num_slots]
+            fitted_theta = fit_theta(model, data["batch"], all_rows, repair_config["theta_fit_steps"],
+                                     repair_config["theta_fit_learning_rate"], data["state"])
+            saved_theta = model.theta
+            model.theta = fitted_theta
+            error = measure_error(model, data)
+            model.theta = saved_theta
+            if best is None or error < best["error"]:
+                best = {"error": error, "row": "all", "rows": all_rows, "theta": fitted_theta}
         # neotm.py lines 623-624 — stop if nothing was tried or the best refit does not clearly help.
         if best is None or not accept_edit(best["error"], base_error, limits):
             break
@@ -258,7 +293,13 @@ def settings_stage(model, data, limits, repair_config, edits):
         if not passes_holdout(model, limits, repair_config):
             model.theta = saved_theta
             break
-        # neotm.py lines 626-627 — the refit is kept; mark the row as done.
+        # neotm.py lines 626-627 — the refit is kept (the next edit must beat it); mark the row(s) as done.
+        update_holdout(model, limits)
+        if best["row"] == "all":
+            fitted_rows.extend(best["rows"])
+            edits.append({"type": "settings", "action_dimension": -1, "rule": "all",
+                          "error_before": base_error, "error_after": best["error"]})
+            continue
         fitted_rows.append(best["row"])
         # Log the edit. The background row is logged with rule = "background" and no action dimension.
         if best["row"] == model.num_slots:
@@ -324,6 +365,19 @@ def train_new_rule(model, data, dimension, new_slot, repair_config):
 # Returns:
 #   The repaired model (a new object if a rule was added, else the same model).
 def new_rule_stage(model, data, limits, repair_config, edits):
+    # Paper, Algorithm 1: repeat the new-rule edit until none passes (neotm.py added at most one rule per repair).
+    for round_index in range(model.action_size):
+        new_model = add_one_new_rule(model, data, limits, repair_config, edits)
+        if new_model is model:
+            break
+        model = new_model
+    return model
+
+
+# What it does:
+#   Tries to add ONE new rule (see new_rule_stage).
+# Inputs and returns: as new_rule_stage; the same model object comes back if no new rule was kept.
+def add_one_new_rule(model, data, limits, repair_config, edits):
     # neotm.py line 648 — the current error.
     base_error = measure_error(model, data)
     # neotm.py lines 652-653 — if less than 20% of the original excess is left, there is nothing to add.
@@ -353,6 +407,7 @@ def new_rule_stage(model, data, limits, repair_config, edits):
     if best is not None and accept_edit(best["error"], base_error, limits) and passes_holdout(best["trial"], limits, repair_config):
         edits.append({"type": "new_rule", "action_dimension": best["dimension"], "rule": free_slots[0],
                       "error_before": base_error, "error_after": best["error"]})
+        update_holdout(best["trial"], limits)
         return best["trial"]
     # neotm.py line 708 — otherwise return the model unchanged.
     return model
@@ -422,11 +477,11 @@ def fine_tune(model, data, learning_rate, num_steps):
 #   The fine-tune edit (last resort): fine-tune on the first 80% of the data, check on the last 20%, and
 #   keep the result only if the held-out error clearly drops.
 # Inputs:
-#   model: the model being repaired.   data: the repair data.   repair_config: the "repair" config section.
-#   edits: list that collects the kept edits.
+#   model: the model being repaired.   data: the repair data.   limits: dictionary for passes_holdout.
+#   repair_config: the "repair" config section.   edits: list that collects the kept edits.
 # Returns:
 #   The repaired model (a fine-tuned copy if it helped, else the same model).
-def fine_tune_stage(model, data, repair_config, edits):
+def fine_tune_stage(model, data, limits, repair_config, edits):
     # neotm.py lines 745-746 — too little data to hold any out: skip.
     if data["count"] < repair_config["min_transitions_fine_tune"]:
         return model
@@ -451,8 +506,13 @@ def fine_tune_stage(model, data, repair_config, edits):
             best_model = tuned
             best_error = error
             best_learning_rate = learning_rate
+    # The chosen fine-tune must also lower the error on the outer held-out part, which it never saw.
+    if best_learning_rate is not None and not passes_holdout(best_model, limits, repair_config):
+        best_model = model
+        best_learning_rate = None
     # Log the edit if fine-tuning was kept.
     if best_learning_rate is not None:
+        update_holdout(best_model, limits)
         edits.append({"type": "fine_tune", "action_dimension": -1, "rule": "lr " + str(best_learning_rate),
                       "error_before": start_error, "error_after": best_error})
     # Give the best model back.
@@ -485,23 +545,58 @@ def run_stage(edit_type, model, data, limits, repair_config, edits):
             model = new_rule_stage(model, data, limits, repair_config, edits)
     else:
         # neotm.py line 803 — fine-tuning checks its own minimum (5 transitions).
-        model = fine_tune_stage(model, data, repair_config, edits)
+        model = fine_tune_stage(model, data, limits, repair_config, edits)
     # Give the model back.
     return model
 
 
 # What it does:
+#   Gives a copy of the model more spare rule slots, so that every action dimension can get a new rule. Spare slots
+#   get no gradient in training (paper 4.3), so adding them after training changes nothing the model has learned: the
+#   new slots start with zero codes and zero settings, and a new rule copies its code from the old rule when used.
+# Inputs:
+#   model: a WorldTheoryModel.   spare_rules: "motors" (as many spare slots as action dimensions) or a whole number.
+# Returns:
+#   A copy with at least that many spare slots (the background setting stays the last row of the settings).
+def add_spare_slots(model, spare_rules):
+    wanted = model.action_size if spare_rules == "motors" else int(spare_rules)
+    extra = wanted - (model.num_slots - model.action_size)
+    bigger = copy.deepcopy(model)
+    if extra <= 0:
+        return bigger
+    device = bigger.codes.device
+    old_slots = bigger.num_slots
+    bigger.codes = torch.nn.Parameter(torch.cat([bigger.codes.data, torch.zeros(extra, bigger.codes.shape[1], device=device)]),
+                                      requires_grad=False)
+    # Insert zero rows for the new slots before the background row (the last row) of every settings table.
+    zeros = torch.zeros(extra, bigger.theta_size, device=device)
+    bigger.theta = torch.cat([bigger.theta[:old_slots], zeros, bigger.theta[old_slots:]])
+    per_episode = bigger.theta_per_episode.data
+    zeros_per_episode = torch.zeros(per_episode.shape[0], extra, bigger.theta_size, device=device)
+    bigger.theta_per_episode = torch.nn.Parameter(torch.cat([per_episode[:, :old_slots], zeros_per_episode,
+                                                             per_episode[:, old_slots:]], dim=1), requires_grad=False)
+    bigger.num_slots = old_slots + extra
+    bigger.config = dict(bigger.config)
+    bigger.config["num_spare_codes"] = bigger.num_slots - bigger.action_size
+    return bigger
+
+
+# What it does:
 #   Repairs the model on transitions from the changed world (Algorithm 1 of the paper).
 # Inputs:
-#   model: the pre-change WorldTheoryModel (never changed; every repair starts from it).
+#   model: the pre-change WorldTheoryModel (never changed).
 #   data: the repair data (see the top of this file).   repair_config: the "repair" config section.
+#   start_model: None (start from the pre-change model) or an already repaired model to continue from
+#   (the previous round's result).
 # Returns:
 #   repaired: the repaired model (a copy).
 #   edits: list of dictionaries, one per kept edit: "type", "action_dimension", "rule", "error_before",
 #   "error_after".
-def repair(model, data, repair_config):
+def repair(model, data, repair_config, start_model=None):
     # neotm.py lines 775-778 — work on a full copy with every parameter frozen.
-    repaired = copy.deepcopy(model)
+    if start_model is None:
+        start_model = model
+    repaired = add_spare_slots(start_model, repair_config["spare_rules_at_repair"])
     freeze_model(repaired)
     # The list of kept edits.
     edits = []
@@ -517,23 +612,44 @@ def repair(model, data, repair_config):
     if repair_config["holdout_check"] and data["count"] >= repair_config["holdout_min_transitions"]:
         num_heldout = max(1, int(data["count"] * repair_config["holdout_fraction"]))
         fit_data, holdout_data = split_data(repaired, data, num_heldout)
-        holdout = {"data": holdout_data, "error": measure_error(repaired, holdout_data)}
+        holdout = {"full_data": data, "num_heldout": num_heldout, "error": measure_error(repaired, holdout_data)}
     # neotm.py lines 782-783 / Algorithm 1 line 1 — E0: how much the change raised the error above the floor.
-    excess_before = max(measure_error(repaired, fit_data) - epsilon_0, 1e-9)
+    # Ours: at least a share of the error itself. The repair window starts mid-episode with a warm memory, so
+    # its error can fall below epsilon_0 (measured from a zero memory); E0 near 0 would let any edit pass.
+    fit_error = measure_error(repaired, fit_data)
+    excess_before = max(fit_error - epsilon_0, repair_config["min_excess_fraction"] * fit_error, 1e-9)
     limits = {"epsilon_0": epsilon_0, "E0": excess_before, "alpha": repair_config["alpha"], "beta": repair_config["beta"],
               "holdout": holdout}
     # Algorithm 1 line 2 — try the kinds of edit in the configured order.
     for edit_type in repair_config["edit_order"]:
         repaired = run_stage(edit_type, repaired, fit_data, limits, repair_config, edits)
-        # The held-out part is replayed by the edited model from the memory after the fit part: refresh its start
-        # state and its reference error after each stage.
-        if holdout is not None:
-            fit_data, holdout_data = split_data(repaired, data, num_heldout)
-            holdout["data"] = holdout_data
-            holdout["error"] = measure_error(repaired, holdout_data)
+        # The next stage must beat the model as it is now on the held-out part.
+        update_holdout(repaired, limits)
         # Algorithm 1 lines 7-8 — stop as soon as less than 20% of the original excess error remains.
         remaining_excess = measure_error(repaired, fit_data) - epsilon_0
         if remaining_excess < repair_config["stop_fraction"] * excess_before:
             break
     # Give the repaired model and the edit log back.
+    return repaired, edits
+
+
+# What it does:
+#   Repairs twice: from the pre-change model, and from the previous round's repaired model. The one with the lower
+#   error on the held-out last part of the buffer is kept. (World Models' adaptation gets the same two starts.)
+#   Starting over each round let wrong early edits come and go; continuing lets a good repair be kept.
+# Inputs:
+#   model: the pre-change model.   data: the repair data.   repair_config: the "repair" config section.
+#   previous: None, or the previous round's repaired model.
+# Returns:
+#   repaired: the kept model.   edits: its edit log ("continue_previous" first if it continued).
+def repair_with_previous(model, data, repair_config, previous=None):
+    repaired, edits = repair(model, data, repair_config)
+    # Without a previous model, or too few transitions to hold any out, the fresh repair is kept.
+    if previous is None or not repair_config["holdout_check"] or data["count"] < repair_config["holdout_min_transitions"]:
+        return repaired, edits
+    continued, continued_edits = repair(model, data, repair_config, start_model=previous)
+    num_heldout = max(1, int(data["count"] * repair_config["holdout_fraction"]))
+    limits = {"holdout": {"full_data": data, "num_heldout": num_heldout}}
+    if holdout_error(continued, limits) < holdout_error(repaired, limits):
+        return continued, [{"type": "continue_previous"}] + continued_edits
     return repaired, edits

@@ -34,7 +34,7 @@ mdn_rnn:
   batch_size: 100
   # Number of gradient steps (rnn_train.py line 38).
   num_steps: 4000
-  # Transitions per sequence: inputs t=0..998, targets t=1..999 (rnn_train.py line 39).
+  # Transitions per sequence: inputs t=0..498, targets t=1..499 (rnn_train.py line 39 uses 999 for CarRacing).
   sequence_length: 499
   # Adam learning rate, no decay because decay_rate is 1.0 (rnn_train.py lines 46-47).
   learning_rate: 0.001
@@ -76,7 +76,7 @@ cmaes:
   eval_episodes: 64
   # Stop after this many generations (ours: the official code runs until stopped by hand).
   max_generations: 100
-  # Most steps per real episode (CarRacing's own limit is 1000).
+  # Most steps per real episode (500 actions with action repeat 2 = one DMC episode).
   max_episode_steps: 500
 
 # Data collection with a random policy (official: extract.py).

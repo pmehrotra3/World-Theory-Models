@@ -1,0 +1,51 @@
+[2026-11-25 05:09:28] the world changed to SwapSides after 60 warm-up steps
+[2026-11-25 05:09:41] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 11.0
+[2026-11-25 05:09:45] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 8.2
+[2026-11-25 05:09:52] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 6.7
+[2026-11-25 05:09:59] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.2
+[2026-11-25 05:10:04] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.6
+[2026-11-25 05:10:05] ROUND n=0 world_theory_model SwapSides: held-out 1-step error 1.0907, rollout error 5.7169, native error 1.20057, reward error 0.00107, real return 4.6 +- 12.5, edits [], 36.4 s
+[2026-11-25 05:10:08] ROUND n=1 world_theory_model SwapSides: held-out 1-step error 1.0907, rollout error 5.7169, native error 1.20057, reward error 0.00107, real return 4.6 +- 12.5, edits [], 3.7 s
+[2026-11-25 05:10:48] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 12.8
+[2026-11-25 05:10:54] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 10.8
+[2026-11-25 05:10:59] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.5
+[2026-11-25 05:11:04] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.8
+[2026-11-25 05:11:12] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.1
+[2026-11-25 05:11:13] ROUND n=5 world_theory_model SwapSides: held-out 1-step error 1.2425, rollout error 6.3071, native error 1.29058, reward error 0.00297, real return 5.1 +- 14.6, edits [settings:dim1->rule1;settings:dim2->rule2], 64.3 s
+[2026-11-25 05:13:14] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 8.6
+[2026-11-25 05:13:26] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:13:34] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:13:39] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.3
+[2026-11-25 05:13:49] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 3.6
+[2026-11-25 05:13:50] ROUND n=20 world_theory_model SwapSides: held-out 1-step error 1.0565, rollout error 5.2246, native error 1.15889, reward error 0.00199, real return 3.6 +- 9.9, edits [settings:dim1->rule1;new_rule:dim1->rule4], 156.8 s
+[2026-11-25 05:18:41] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 14.0
+[2026-11-25 05:18:55] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 8.8
+[2026-11-25 05:19:04] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.3
+[2026-11-25 05:19:10] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.5
+[2026-11-25 05:19:17] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:19:18] ROUND n=50 world_theory_model SwapSides: held-out 1-step error 0.6453, rollout error 2.7714, native error 0.82448, reward error 0.00099, real return 4.8 +- 13.7, edits [relink:dim1->rule3;relink:dim3->rule1;relink:dim0->rule2;relink:dim2->rule0], 327.3 s
+[2026-11-25 05:29:05] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 14.0
+[2026-11-25 05:29:10] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 9.0
+[2026-11-25 05:29:19] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.3
+[2026-11-25 05:29:29] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.5
+[2026-11-25 05:29:39] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:29:39] ROUND n=100 world_theory_model SwapSides: held-out 1-step error 0.6453, rollout error 2.7714, native error 0.82448, reward error 0.00099, real return 4.8 +- 13.7, edits [relink:dim1->rule3;relink:dim3->rule1;relink:dim0->rule2;relink:dim2->rule0], 620.5 s
+[2026-11-25 05:34:28] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 14.8
+[2026-11-25 05:34:38] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 9.2
+[2026-11-25 05:34:48] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.3
+[2026-11-25 05:34:54] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.6
+[2026-11-25 05:35:02] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.6
+[2026-11-25 05:35:02] ROUND n=500 world_theory_model SwapSides: held-out 1-step error 0.8925, rollout error 3.5376, native error 0.96166, reward error 0.0017, real return 4.6 +- 14.5, edits [relink:dim0->rule2;relink:dim2->rule0;relink:dim1->rule3], 313.2 s
+[2026-11-25 05:40:30] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 14.0
+[2026-11-25 05:40:38] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 8.8
+[2026-11-25 05:40:50] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.3
+[2026-11-25 05:40:57] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.5
+[2026-11-25 05:41:02] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:41:02] ROUND n=2500 world_theory_model SwapSides: held-out 1-step error 0.6453, rollout error 2.7714, native error 0.82448, reward error 0.00099, real return 4.8 +- 13.7, edits [relink:dim1->rule3;relink:dim3->rule1;relink:dim0->rule2;relink:dim2->rule0], 334.7 s
+[2026-11-25 05:47:58] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 14.0
+[2026-11-25 05:48:04] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 8.8
+[2026-11-25 05:48:08] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 7.3
+[2026-11-25 05:48:18] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 5.5
+[2026-11-25 05:48:31] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 05:48:32] ROUND n=10000 world_theory_model SwapSides: held-out 1-step error 0.6453, rollout error 2.7714, native error 0.82448, reward error 0.00099, real return 4.8 +- 13.7, edits [relink:dim1->rule3;relink:dim3->rule1;relink:dim0->rule2;relink:dim2->rule0], 340.7 s
+[2026-11-25 05:48:32] DONE

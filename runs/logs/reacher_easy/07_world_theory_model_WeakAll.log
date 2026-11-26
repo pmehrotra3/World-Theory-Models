@@ -1,0 +1,51 @@
+[2026-11-25 08:55:29] the world changed to WeakAll after 60 warm-up steps
+[2026-11-25 08:55:40] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 145.2
+[2026-11-25 08:55:42] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 191.9
+[2026-11-25 08:55:46] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 187.2
+[2026-11-25 08:55:50] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 146.7
+[2026-11-25 08:55:54] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 170.3
+[2026-11-25 08:55:54] ROUND n=0 world_theory_model WeakAll: held-out 1-step error 0.2849, rollout error 2.9228, native error 0.29021, reward error 0.03622, real return 170.3 +- 271.8, edits [], 25.1 s
+[2026-11-25 08:55:57] ROUND n=1 world_theory_model WeakAll: held-out 1-step error 0.2849, rollout error 2.9228, native error 0.29021, reward error 0.03622, real return 170.3 +- 271.8, edits [], 3.1 s
+[2026-11-25 08:56:17] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 40.4
+[2026-11-25 08:56:20] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 80.0
+[2026-11-25 08:56:24] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 143.4
+[2026-11-25 08:56:26] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 120.0
+[2026-11-25 08:56:29] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 126.3
+[2026-11-25 08:56:30] ROUND n=5 world_theory_model WeakAll: held-out 1-step error 0.0597, rollout error 0.6281, native error 0.06346, reward error 0.00926, real return 126.3 +- 240.7, edits [settings:dim1->rule1;settings:dim0->rule0], 32.3 s
+[2026-11-25 08:56:58] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 72.9
+[2026-11-25 08:57:00] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 96.6
+[2026-11-25 08:57:04] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 163.2
+[2026-11-25 08:57:06] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 127.2
+[2026-11-25 08:57:09] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 132.0
+[2026-11-25 08:57:10] ROUND n=20 world_theory_model WeakAll: held-out 1-step error 0.0571, rollout error 0.5829, native error 0.06368, reward error 0.0106, real return 132.0 +- 258.6, edits [settings:dim0->rule0;settings:dim1->rule1], 40.1 s
+[2026-11-25 08:58:07] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 121.8
+[2026-11-25 08:58:11] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 119.1
+[2026-11-25 08:58:14] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 180.9
+[2026-11-25 08:58:18] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 150.9
+[2026-11-25 08:58:21] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 154.1
+[2026-11-25 08:58:21] ROUND n=50 world_theory_model WeakAll: held-out 1-step error 0.0451, rollout error 0.4304, native error 0.04956, reward error 0.0098, real return 154.1 +- 275.8, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 71.4 s
+[2026-11-25 09:00:08] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 85.0
+[2026-11-25 09:00:10] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 94.2
+[2026-11-25 09:00:13] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 167.9
+[2026-11-25 09:00:16] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 148.3
+[2026-11-25 09:00:19] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 152.4
+[2026-11-25 09:00:19] ROUND n=100 world_theory_model WeakAll: held-out 1-step error 0.0497, rollout error 0.552, native error 0.05386, reward error 0.00867, real return 152.4 +- 284.0, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 117.9 s
+[2026-11-25 09:01:18] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 93.2
+[2026-11-25 09:01:21] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 107.2
+[2026-11-25 09:01:24] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 142.3
+[2026-11-25 09:01:27] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 144.1
+[2026-11-25 09:01:30] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 141.2
+[2026-11-25 09:01:30] ROUND n=500 world_theory_model WeakAll: held-out 1-step error 0.0472, rollout error 0.503, native error 0.05064, reward error 0.00869, real return 141.2 +- 279.1, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 69.2 s
+[2026-11-25 09:02:39] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 82.8
+[2026-11-25 09:02:42] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 101.6
+[2026-11-25 09:02:45] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 167.3
+[2026-11-25 09:02:48] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 143.8
+[2026-11-25 09:02:51] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 143.5
+[2026-11-25 09:02:52] ROUND n=2500 world_theory_model WeakAll: held-out 1-step error 0.0472, rollout error 0.5122, native error 0.05071, reward error 0.00873, real return 143.5 +- 273.7, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 74.0 s
+[2026-11-25 09:04:25] evaluated 10/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 90.0
+[2026-11-25 09:04:28] evaluated 20/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 102.0
+[2026-11-25 09:04:31] evaluated 30/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 169.1
+[2026-11-25 09:04:36] evaluated 40/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 142.9
+[2026-11-25 09:04:38] evaluated 50/50 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 150.5
+[2026-11-25 09:04:39] ROUND n=10000 world_theory_model WeakAll: held-out 1-step error 0.0484, rollout error 0.5428, native error 0.05211, reward error 0.00863, real return 150.5 +- 280.5, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 77.9 s
+[2026-11-25 09:04:39] DONE

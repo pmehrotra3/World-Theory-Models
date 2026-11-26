@@ -1,0 +1,83 @@
+# SEARCH: World Models with 3 mixture components instead of 5.
+# Every number of the World Models algorithm (Ha & Schmidhuber), taken from the official code
+# https://github.com/hardmaru/WorldModelsExperiments/tree/master/carracing
+# Each value names the official file and line it comes from.
+
+# V: the convolutional VAE (official: vae/vae.py and vae_train.py).
+vae:
+  # Number of latent numbers per frame (vae_train.py line 17).
+  z_size: 32
+  # Images per training batch (vae_train.py line 18).
+  batch_size: 100
+  # Adam learning rate (vae_train.py line 19).
+  learning_rate: 0.0001
+  # The KL of one image may not go below kl_tolerance * z_size = 16 (vae_train.py line 20, vae.py line 76).
+  kl_tolerance: 0.5
+  # Passes over the whole dataset (vae_train.py line 23).
+  num_epochs: 10
+
+# M: the MDN-RNN (official: rnn/rnn.py and rnn_train.py).
+mdn_rnn:
+  # Size of the latent vector z (rnn_train.py line 41).
+  z_size: 32
+  # Size of the action: one number per motor.
+  action_size: 6
+  # Number of LSTM units (rnn_train.py line 42).
+  rnn_size: 256
+  # Gaussians per latent dimension (rnn_train.py line 45).
+  num_mixture: 3
+  # Episodes per training batch (rnn_train.py line 43).
+  batch_size: 100
+  # Number of gradient steps (rnn_train.py line 38).
+  num_steps: 4000
+  # Transitions per sequence: inputs t=0..498, targets t=1..499 (rnn_train.py line 39 uses 999 for CarRacing).
+  sequence_length: 499
+  # Adam learning rate, no decay because decay_rate is 1.0 (rnn_train.py lines 46-47).
+  learning_rate: 0.001
+  # Each gradient element is clipped to [-grad_clip, grad_clip] (rnn_train.py line 44, rnn.py line 167).
+  grad_clip: 1.0
+  # Value added to the forget gate (TensorFlow LayerNormBasicLSTMCell default forget_bias=1.0).
+  forget_bias: 1.0
+  # Reward head: OFF for the faithful port, ON for the controlled comparison (not in the official code).
+  use_reward_head: false
+  # Which real next latent the reward head is trained on: "sampled" (z, what the dream gives it) or "mean" (mu).
+  reward_head_next_latent: sampled
+  # Hidden units of the reward head MLP (ours).
+  reward_head_hidden_size: 256
+  # Temperature used when the dream samples the mixture (official dream_env.py line 49 uses 0.7; ours 1.0).
+  dream_temperature: 1.0
+
+# C: the linear controller (official: model.py) and its CMA-ES training (official: train.py, es.py).
+controller:
+  # Controller input: z (32) and LSTM hidden state h (256) (model.py line 22: MODE_ZH).
+  input_size: 288
+  # Controller output: one number per motor.
+  action_size: 6
+  # How the controller's numbers in [-1, 1] become actions (see algorithms/*/controller/linear.py).
+  action_mapping: identity
+
+cmaes:
+  # Number of candidates per generation (log file name carracing.cma.16.64: population 64).
+  population_size: 64
+  # Real episodes per candidate, fitness = mean return. OFFICIAL: 16 (log file name carracing.cma.16.64).
+  # Here: 4, to fit the compute budget. Both algorithms use the same value.
+  episodes_per_candidate: 4
+  # Initial standard deviation of the search (train.py line 62).
+  sigma_init: 0.1
+  # L2 penalty on the parameters (es.py line 91).
+  weight_decay: 0.01
+  # Evaluate the current mean every this many generations (train.py line 28).
+  eval_every_generations: 25
+  # Number of real episodes in that evaluation (train.py: one per population member = 64).
+  eval_episodes: 64
+  # Stop after this many generations (ours: the official code runs until stopped by hand).
+  max_generations: 100
+  # Most steps per real episode (500 actions with action repeat 2 = one DMC episode).
+  max_episode_steps: 500
+
+# Data collection with a random policy (official: extract.py).
+collect:
+  # Frames per episode (extract.py line 12).
+  max_frames: 500
+  # Random weights are standard_cauchy * stdev with stdev ~ U(0, this value) (extract.py line 36).
+  random_stdev_max: 0.01

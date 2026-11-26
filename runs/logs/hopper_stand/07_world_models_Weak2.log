@@ -1,0 +1,25 @@
+[2026-11-24 16:49:08] the world changed to Weak2 after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:49:37] evaluated 10/50 episodes in HopperStandWM-Weak2-v0, mean return so far 19.7
+[2026-11-24 16:49:55] evaluated 20/50 episodes in HopperStandWM-Weak2-v0, mean return so far 15.5
+[2026-11-24 16:50:01] evaluated 30/50 episodes in HopperStandWM-Weak2-v0, mean return so far 14.2
+[2026-11-24 16:50:15] evaluated 40/50 episodes in HopperStandWM-Weak2-v0, mean return so far 12.4
+[2026-11-24 16:50:35] evaluated 50/50 episodes in HopperStandWM-Weak2-v0, mean return so far 11.8
+[2026-11-24 16:50:36] ROUND n=0 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [], 88.2 s
+[2026-11-24 16:50:36] ROUND n=1 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 0.3 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:50:45] ROUND n=5 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 8.2 s
+[2026-11-24 16:50:47] ROUND n=20 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 2.6 s
+[2026-11-24 16:50:50] ROUND n=50 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 2.4 s
+[2026-11-24 16:50:53] ROUND n=100 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 2.4 s
+[2026-11-24 16:51:03] ROUND n=500 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 5.9 s
+[2026-11-24 16:51:37] ROUND n=2500 world_models Weak2: held-out 1-step error 1.9208, rollout error 2.6701, native error 2.80175, reward error 0.00299, real return 11.8 +- 11.5, edits [no_fine_tune], 3.1 s
+[2026-11-24 16:54:04] evaluated 10/50 episodes in HopperStandWM-Weak2-v0, mean return so far 22.5
+[2026-11-24 16:54:14] evaluated 20/50 episodes in HopperStandWM-Weak2-v0, mean return so far 19.1
+[2026-11-24 16:54:21] evaluated 30/50 episodes in HopperStandWM-Weak2-v0, mean return so far 16.9
+[2026-11-24 16:54:26] evaluated 40/50 episodes in HopperStandWM-Weak2-v0, mean return so far 14.6
+[2026-11-24 16:54:31] evaluated 50/50 episodes in HopperStandWM-Weak2-v0, mean return so far 13.1
+[2026-11-24 16:54:32] ROUND n=10000 world_models Weak2: held-out 1-step error 2.4854, rollout error 3.2471, native error 3.36407, reward error 0.00286, real return 13.1 +- 15.0, edits [fine_tune:lr1e-05], 52.3 s
+[2026-11-24 16:54:32] DONE

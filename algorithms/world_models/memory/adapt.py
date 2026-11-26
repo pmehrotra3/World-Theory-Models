@@ -61,8 +61,9 @@ def fine_tune(model, data, learning_rate, num_steps):
     optimizer = torch.optim.Adam(parameters, lr=learning_rate)
     # Every step uses the whole segment, starting from the stored memory of its first transition.
     for step_index in range(num_steps):
-        # Official: rnn/rnn.py lines 158-160 — the MDN loss (plus the reward-head loss).
-        losses = tuned.sequence_loss(data["batch"], data["state"])
+        # Official: rnn/rnn.py lines 158-160 — the MDN loss (plus the reward-head loss), here on the latent MEANS,
+        # the same clean targets the World Theory Model adapts on.
+        losses = tuned.sequence_loss(data["batch"], data["state"], target_latent="mean")
         optimizer.zero_grad()
         losses["loss"].backward()
         # Official: rnn/rnn.py line 167 — clip each gradient element to [-grad_clip, grad_clip].
@@ -100,63 +101,90 @@ def split_data(model, data, num_heldout):
 
 
 # What it does:
-#   Chooses the fine-tuning learning rate on a held-out 20% of the transitions.
+#   The error used to choose between adapted models: squared error of the predicted next latent MEAN (the
+#   mixture mean) against the real next mean, divided by the typical one-step change. This is the same quantity
+#   the World Theory Model's repair measures, and the same kind of error the results report.
 # Inputs:
-#   model: the pre-change MDNRNN.   data: the adaptation data.   phase2_config: the "phase2" config section.
+#   model: an MDNRNN.   data: adaptation data.   change_scale: tensor (32,).
 # Returns:
-#   best_learning_rate: float, or None if no learning rate beats the model without fine-tuning.
-def choose_learning_rate(model, data, phase2_config):
-    # Hold out the last 20% of the transitions (at least 1).
-    num_heldout = max(1, int(data["count"] * 0.2))
-    train_data, heldout_data = split_data(model, data, num_heldout)
-    # The held-out loss without any fine-tuning: the number to beat.
+#   The error, a float.
+def mean_error(model, data, change_scale):
     with torch.no_grad():
-        best_loss = model.sequence_loss(heldout_data["batch"], heldout_data["state"])["state_loss"].item()
-    best_learning_rate = None
-    # Try every learning rate of the config.
-    for learning_rate in phase2_config["wm_finetune_learning_rates"]:
-        # Fine-tune a copy on the first 80%.
-        tuned = fine_tune(model, train_data, learning_rate, phase2_config["wm_finetune_num_steps"])
-        # Its loss on the last 20% (memory rolled through the first part with the tuned model).
-        tuned_train_data, tuned_heldout_data = split_data(tuned, data, num_heldout)
-        with torch.no_grad():
-            loss = tuned.sequence_loss(tuned_heldout_data["batch"], tuned_heldout_data["state"])["state_loss"].item()
-        # Keep the learning rate with the lowest held-out loss.
-        if loss < best_loss:
-            best_loss = loss
-            best_learning_rate = learning_rate
-    # Give the chosen learning rate back.
-    return best_learning_rate
+        lstm_output, final_state = model.run_lstm(data["batch"]["z"][:, :-1], data["batch"]["action"][:, :-1], data["state"])
+        logmix, mean, logstd = model.mixture_parameters(lstm_output)
+        predicted_mean = (torch.exp(logmix) * mean).sum(dim=-1)
+        normalized_error = (predicted_mean - data["batch"]["mu"][:, 1:]) / change_scale
+    return (normalized_error ** 2).mean().item()
 
 
 # What it does:
-#   Adapts the MDN-RNN to the changed world by fine-tuning on all transitions since the change.
-#   Every adaptation starts from the pre-change model.
+#   The held-out error of a model: the memory is rolled through the first part by THIS model.
+# Inputs:
+#   model: an MDNRNN.   data: all adaptation data.   num_heldout: whole number.   change_scale: tensor (32,).
+# Returns:
+#   The error on the last num_heldout transitions, a float.
+def heldout_error(model, data, num_heldout, change_scale):
+    unused_train_data, heldout_data = split_data(model, data, num_heldout)
+    return mean_error(model, heldout_data, change_scale)
+
+
+# What it does:
+#   Fine-tunes a start model with every learning rate of the config on the first 80% of the data and keeps the
+#   best copy if it lowers the held-out error by the required share (the same rule as the World Theory Model's
+#   fine-tune edit). The kept copy is the one that was checked: it is NOT retrained on all the data.
+# Inputs:
+#   start: the MDNRNN to start from.   data: the adaptation data.   num_heldout: whole number.
+#   change_scale: tensor (32,).   phase2_config: the "phase2" config section.
+# Returns:
+#   model: the best model (start itself if no fine-tune helped enough).   error: its held-out error.
+#   learning_rate: the kept learning rate, or None.
+def best_fine_tune(start, data, num_heldout, change_scale, phase2_config):
+    train_data, unused_heldout_data = split_data(start, data, num_heldout)
+    start_error = heldout_error(start, data, num_heldout, change_scale)
+    best = {"model": start, "error": start_error, "learning_rate": None}
+    for learning_rate in phase2_config["finetune_learning_rates"]:
+        tuned = fine_tune(start, train_data, learning_rate, phase2_config["wm_finetune_num_steps"])
+        error = heldout_error(tuned, data, num_heldout, change_scale)
+        if error < best["error"] and error < (1.0 - phase2_config["finetune_min_improvement"]) * start_error:
+            best = {"model": tuned, "error": error, "learning_rate": learning_rate}
+    return best["model"], best["error"], best["learning_rate"]
+
+
+# What it does:
+#   Adapts the MDN-RNN to the changed world. Two starts are tried: the pre-change model and the previous round's
+#   adapted model (the World Theory Model's repair gets the same two starts). The one with the lower held-out
+#   error is kept.
 # Inputs:
 #   model: the pre-change MDNRNN (never changed).   data: the adaptation data.
-#   phase2_config: the "phase2" config section.
+#   phase2_config: the "phase2" config section.   change_scale: tensor (32,).
+#   previous: None, or the previous round's adapted MDNRNN.
 # Returns:
 #   adapted: the adapted model (a copy).
 #   edits: list with one dictionary describing what was done (so the CSV has the same column as the WTM).
-def adapt(model, data, phase2_config):
-    # With no transitions there is nothing to adapt to.
-    if data["count"] == 0:
-        return copy.deepcopy(model), []
-    # With fewer than 5 transitions none can be held out to choose a learning rate, and fine-tuning on so
-    # few transitions destroys the model (tried: 1 transition raised the held-out error from 2.9 to 6239).
-    # So below the minimum we keep the pre-change model. This is the same minimum the World Theory Model's
-    # fine-tune edit has, which keeps the comparison fair.
+def adapt(model, data, phase2_config, change_scale, previous=None):
+    # With too few transitions none can be held out to choose a learning rate, and fine-tuning on so few
+    # transitions destroys the model, so the pre-change model is kept. The World Theory Model's fine-tune edit
+    # has the same minimum.
     if data["count"] < phase2_config["wm_finetune_min_transitions"]:
         return copy.deepcopy(model), [{"type": "no_fine_tune"}]
-    # Choose the learning rate on a held-out 20% of the transitions.
-    learning_rate = choose_learning_rate(model, data, phase2_config)
-    # If no learning rate helped on the held-out part, keep the pre-change model.
-    if learning_rate is None:
-        return copy.deepcopy(model), [{"type": "no_fine_tune"}]
-    # Fine-tune on ALL transitions since the change with the chosen learning rate.
-    adapted = fine_tune(model, data, learning_rate, phase2_config["wm_finetune_num_steps"])
-    # Give the adapted model and a one-line description back.
-    return adapted, [{"type": "fine_tune", "learning_rate": learning_rate}]
+    num_heldout = max(1, int(data["count"] * 0.2))
+    starts = [["base", model]]
+    if previous is not None:
+        starts.append(["previous", previous])
+    best = None
+    for name, start in starts:
+        tuned, error, learning_rate = best_fine_tune(start, data, num_heldout, change_scale, phase2_config)
+        if best is None or error < best["error"]:
+            best = {"model": tuned, "error": error, "learning_rate": learning_rate, "start": name}
+    edits = []
+    # Continuing from the previous round's model is logged as its own edit: the model is not the pre-change one.
+    if best["start"] == "previous":
+        edits.append({"type": "continue_previous"})
+    if best["learning_rate"] is None:
+        edits.append({"type": "no_fine_tune"})
+    else:
+        edits.append({"type": "fine_tune", "learning_rate": best["learning_rate"]})
+    return copy.deepcopy(best["model"]), edits
 
 
 # What it does:

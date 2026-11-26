@@ -122,20 +122,27 @@ def matched_series(args, experiment_config, shared_dir, max_frames, device):
 #   change_scale: tensor (32,).   horizon, start_every, first_start: integers.
 # Returns:
 #   curve: numpy array (horizon,), the mean error at every step.
+#   accuracy: numpy array (horizon,), the share of predicted numbers within half a typical change (the paper's accuracy).
 def error_curve(model, batch, change_scale, horizon, start_every, first_start):
     curves = []
+    # The paper's accuracy: the share of predicted numbers within half a typical one-step change of the real ones.
+    accuracy_curves = []
     with torch.no_grad():
         for start in range(first_start, batch["mu"].shape[1] - horizon, start_every):
             z = batch["mu"][:, start]
             if model is not None:
                 state = model.sequence_final_state(batch["z"][:, :start], batch["action"][:, :start])
             errors = []
+            accuracies = []
             for k in range(horizon):
                 if model is not None:
                     z, state = model.step_mean(z, batch["action"][:, start + k], state)
-                errors.append((((z - batch["mu"][:, start + k + 1]) / change_scale) ** 2).mean())
+                normalized = (z - batch["mu"][:, start + k + 1]) / change_scale
+                errors.append((normalized ** 2).mean())
+                accuracies.append((normalized.abs() < 0.5).float().mean())
             curves.append(torch.stack(errors))
-    return torch.stack(curves).mean(dim=0).cpu().numpy()
+            accuracy_curves.append(torch.stack(accuracies))
+    return torch.stack(curves).mean(dim=0).cpu().numpy(), torch.stack(accuracy_curves).mean(dim=0).cpu().numpy()
 
 
 # What it does:
@@ -150,6 +157,8 @@ def main():
     parser.add_argument("--episodes", type=int, default=20)
     parser.add_argument("--workers", type=int, default=20)
     parser.add_argument("--horizon", type=int, default=30)
+    # More run folders to test, as "folder:algorithm" pairs separated by commas (for example the runs of a search).
+    parser.add_argument("--extra-runs", default="")
     args = parser.parse_args()
     experiment_config = load_config(os.path.join(PROJECT_ROOT, "configs", args.env, "experiment.yaml"))
     wm_config = load_config(os.path.join(PROJECT_ROOT, "configs", args.env, "world_models.yaml"))
@@ -173,9 +182,15 @@ def main():
     entries = [("nothing_changes", "none", 0, None, None)]
     loaders = {"world_models": load_world_models, "world_theory_model": load_world_theory_model,
                "world_theory_model_aux": load_world_theory_model_aux}
-    for algo in loaders:
+    # Every run folder to test and the algorithm that loads it: the three main ones, plus the extra ones.
+    runs = [["world_models", "world_models"], ["world_theory_model", "world_theory_model"],
+            ["world_theory_model_aux", "world_theory_model_aux"]]
+    if args.extra_runs != "":
+        for pair in args.extra_runs.split(","):
+            runs.append(pair.split(":"))
+    for run, algo in runs:
         for variant in ["", "_relink_first"]:
-            folder = os.path.join(experiment_dir, algo, str(args.seed), "phase2", args.change + variant)
+            folder = os.path.join(experiment_dir, run, str(args.seed), "phase2", args.change + variant)
             if not os.path.isdir(folder):
                 continue
             rounds = []
@@ -183,22 +198,24 @@ def main():
                 if name.startswith("round_") and os.path.exists(os.path.join(folder, name, "memory.pt")):
                     rounds.append(int(name[len("round_"):]))
             for n in sorted(rounds):
-                entries.append((algo, "settings_first" if variant == "" else "relink_first", n, loaders[algo],
+                entries.append((run, "settings_first" if variant == "" else "relink_first", n, loaders[algo],
                                 os.path.join(folder, "round_" + str(n), "memory.pt")))
     # Test them and write the CSV.
     out_dir = os.path.join(experiment_dir, "matched")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, args.change + ".csv"), "w") as csv_file:
-        csv_file.write("algo,edit_order,n,test_set,error_step1,error_mean1to10,error_mean1to30\n")
+        csv_file.write("algo,edit_order,n,test_set,error_step1,error_mean1to10,error_mean1to30,accuracy_step1,accuracy_mean1to10\n")
         for algo, order, n, loader, path in entries:
             model = None
             if loader is not None:
                 model = loader(path, device)
                 model.eval()
             for name in batches:
-                curve = error_curve(model, batches[name], change_scale, args.horizon, rollout["start_every"], rollout["first_start"])
+                curve, accuracy = error_curve(model, batches[name], change_scale, args.horizon, rollout["start_every"],
+                                              rollout["first_start"])
                 csv_file.write(algo + "," + order + "," + str(n) + "," + name + "," + str(curve[0]) + ","
-                               + str(curve[:10].mean()) + "," + str(curve.mean()) + "\n")
+                               + str(curve[:10].mean()) + "," + str(curve.mean()) + "," + str(accuracy[0]) + ","
+                               + str(accuracy[:10].mean()) + "\n")
             csv_file.flush()
     log_message("tested " + str(len(entries)) + " models in " + args.change)
 

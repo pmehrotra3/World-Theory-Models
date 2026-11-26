@@ -120,8 +120,9 @@ ppo:
 phase2:
   # The changes. The env id is CarRacingWM-<change>-v0.
   changes: [SwapPedals, WeakGas]
-  # The change happens inside a real episode: the agent first drives this many steps in the normal world
-  # (this also skips CarRacing's zoom-in over the first 50 frames), then the world is switched in place.
+  # The change happens inside a real episode: first this many uniformly random actions (fixed seed, the same
+  # for every algorithm) in the normal world (this also skips CarRacing's zoom-in over the first 50 frames), then
+  # the world is switched in place.
   warmup_steps: 60
   # The seed (track) of that real episode.
   episode_seed: 700000
@@ -168,8 +169,12 @@ phase2:
     first_start: 50
   # First seed of the evaluation episodes.
   eval_seed_start: 800000
-  # Learning rates tried when fine-tuning the MDN-RNN (best on a held-out 20% is used).
-  wm_finetune_learning_rates: [0.00001, 0.0001, 0.001]
+  # Learning rates tried when fine-tuning the MDN-RNN; the best on a held-out 20% is kept (the same list as the
+  # World Theory Model's fine_tune_learning_rates).
+  finetune_learning_rates: [0.00001, 0.0001, 0.0003, 0.001]
+  # A fine-tuned MDN-RNN is kept only if the held-out error drops by at least this share (the same rule as the
+  # World Theory Model's fine_tune_min_improvement).
+  finetune_min_improvement: 0.05
   # Gradient steps of the MDN-RNN fine-tune.
   wm_finetune_num_steps: 200
   # Fewest transitions needed before the MDN-RNN is fine-tuned (the same minimum as the WTM's fine-tune edit).

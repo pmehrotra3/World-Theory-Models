@@ -1,0 +1,171 @@
+[2026-11-24 15:11:43] CMA-ES in the real env for world_theory_model: population 64, 4 episodes per candidate, 100 generations, 24 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 578 (seed=1, Tue Nov 24 15:11:43 2026)
+[2026-11-24 15:12:35] generation 1/100: population mean return 107.9, best 455.2, mean episode length 500, 51 s (0.9 min total)
+[2026-11-24 15:13:16] generation 2/100: population mean return 79.0, best 319.5, mean episode length 500, 41 s (1.5 min total)
+[2026-11-24 15:13:57] generation 3/100: population mean return 79.1, best 251.8, mean episode length 500, 41 s (2.2 min total)
+[2026-11-24 15:14:48] generation 4/100: population mean return 89.1, best 392.8, mean episode length 500, 51 s (3.1 min total)
+[2026-11-24 15:15:59] generation 5/100: population mean return 77.0, best 301.5, mean episode length 500, 71 s (4.3 min total)
+[2026-11-24 15:17:07] generation 6/100: population mean return 106.3, best 498.8, mean episode length 500, 68 s (5.4 min total)
+[2026-11-24 15:18:19] generation 7/100: population mean return 76.8, best 265.2, mean episode length 500, 72 s (6.6 min total)
+[2026-11-24 15:19:11] generation 8/100: population mean return 106.4, best 448.0, mean episode length 500, 52 s (7.5 min total)
+[2026-11-24 15:20:08] generation 9/100: population mean return 90.4, best 372.8, mean episode length 500, 57 s (8.4 min total)
+[2026-11-24 15:21:05] generation 10/100: population mean return 104.8, best 340.5, mean episode length 500, 57 s (9.4 min total)
+[2026-11-24 15:22:03] generation 11/100: population mean return 97.7, best 291.2, mean episode length 500, 58 s (10.3 min total)
+[2026-11-24 15:22:58] generation 12/100: population mean return 92.9, best 576.0, mean episode length 500, 54 s (11.2 min total)
+[2026-11-24 15:23:50] generation 13/100: population mean return 96.6, best 613.5, mean episode length 500, 53 s (12.1 min total)
+[2026-11-24 15:24:45] generation 14/100: population mean return 89.4, best 295.8, mean episode length 500, 55 s (13.0 min total)
+[2026-11-24 15:25:44] generation 15/100: population mean return 105.2, best 354.0, mean episode length 500, 59 s (14.0 min total)
+[2026-11-24 15:26:39] generation 16/100: population mean return 90.2, best 396.2, mean episode length 500, 55 s (14.9 min total)
+[2026-11-24 15:27:47] generation 17/100: population mean return 129.1, best 406.2, mean episode length 500, 69 s (16.1 min total)
+[2026-11-24 15:28:42] generation 18/100: population mean return 102.8, best 473.2, mean episode length 500, 55 s (17.0 min total)
+[2026-11-24 15:29:44] generation 19/100: population mean return 103.2, best 367.5, mean episode length 500, 61 s (18.0 min total)
+[2026-11-24 15:30:41] generation 20/100: population mean return 125.8, best 545.2, mean episode length 500, 57 s (19.0 min total)
+[2026-11-24 15:31:35] generation 21/100: population mean return 148.3, best 548.0, mean episode length 500, 55 s (19.9 min total)
+[2026-11-24 15:32:22] generation 22/100: population mean return 119.4, best 398.5, mean episode length 500, 47 s (20.6 min total)
+[2026-11-24 15:33:21] generation 23/100: population mean return 105.8, best 320.8, mean episode length 500, 59 s (21.6 min total)
+[2026-11-24 15:34:17] generation 24/100: population mean return 126.1, best 413.8, mean episode length 500, 56 s (22.6 min total)
+[2026-11-24 15:35:18] EVAL generation 25: mean solution on 64 episodes = 149.5 (best so far 149.5)
+[2026-11-24 15:35:18] generation 25/100: population mean return 148.8, best 456.5, mean episode length 500, 61 s (23.6 min total)
+[2026-11-24 15:36:15] generation 26/100: population mean return 143.9, best 442.0, mean episode length 500, 57 s (24.5 min total)
+[2026-11-24 15:37:12] generation 27/100: population mean return 148.4, best 464.2, mean episode length 500, 56 s (25.5 min total)
+[2026-11-24 15:38:10] generation 28/100: population mean return 139.3, best 489.2, mean episode length 500, 59 s (26.4 min total)
+[2026-11-24 15:39:09] generation 29/100: population mean return 116.6, best 474.2, mean episode length 500, 59 s (27.4 min total)
+[2026-11-24 15:40:04] generation 30/100: population mean return 135.1, best 378.8, mean episode length 500, 55 s (28.3 min total)
+[2026-11-24 15:40:56] generation 31/100: population mean return 135.2, best 474.5, mean episode length 500, 52 s (29.2 min total)
+[2026-11-24 15:41:43] generation 32/100: population mean return 144.4, best 420.2, mean episode length 500, 47 s (30.0 min total)
+[2026-11-24 15:42:51] generation 33/100: population mean return 111.2, best 472.8, mean episode length 500, 68 s (31.1 min total)
+[2026-11-24 15:43:43] generation 34/100: population mean return 109.7, best 445.5, mean episode length 500, 53 s (32.0 min total)
+[2026-11-24 15:44:45] generation 35/100: population mean return 113.9, best 491.8, mean episode length 500, 61 s (33.0 min total)
+[2026-11-24 15:45:42] generation 36/100: population mean return 134.4, best 559.5, mean episode length 500, 57 s (34.0 min total)
+[2026-11-24 15:46:40] generation 37/100: population mean return 114.3, best 525.8, mean episode length 500, 57 s (34.9 min total)
+[2026-11-24 15:47:39] generation 38/100: population mean return 137.2, best 506.0, mean episode length 500, 59 s (35.9 min total)
+[2026-11-24 15:48:34] generation 39/100: population mean return 149.1, best 715.2, mean episode length 500, 55 s (36.8 min total)
+[2026-11-24 15:49:39] generation 40/100: population mean return 123.0, best 411.2, mean episode length 500, 65 s (37.9 min total)
+[2026-11-24 15:50:36] generation 41/100: population mean return 114.7, best 346.8, mean episode length 500, 57 s (38.9 min total)
+[2026-11-24 15:51:21] generation 42/100: population mean return 181.4, best 659.8, mean episode length 500, 45 s (39.6 min total)
+[2026-11-24 15:52:32] generation 43/100: population mean return 161.9, best 599.5, mean episode length 500, 71 s (40.8 min total)
+[2026-11-24 15:53:31] generation 44/100: population mean return 161.0, best 512.5, mean episode length 500, 59 s (41.8 min total)
+[2026-11-24 15:54:33] generation 45/100: population mean return 132.4, best 363.5, mean episode length 500, 62 s (42.8 min total)
+[2026-11-24 15:55:32] generation 46/100: population mean return 105.6, best 272.5, mean episode length 500, 59 s (43.8 min total)
+[2026-11-24 15:56:31] generation 47/100: population mean return 157.1, best 465.2, mean episode length 500, 59 s (44.8 min total)
+[2026-11-24 15:57:32] generation 48/100: population mean return 130.6, best 473.5, mean episode length 500, 61 s (45.8 min total)
+[2026-11-24 15:58:27] generation 49/100: population mean return 142.1, best 489.2, mean episode length 500, 56 s (46.7 min total)
+[2026-11-24 15:59:41] EVAL generation 50: mean solution on 64 episodes = 158.8 (best so far 158.8)
+[2026-11-24 15:59:41] generation 50/100: population mean return 147.4, best 570.0, mean episode length 500, 73 s (48.0 min total)
+[2026-11-24 16:00:44] generation 51/100: population mean return 114.2, best 418.0, mean episode length 500, 64 s (49.0 min total)
+[2026-11-24 16:01:42] generation 52/100: population mean return 143.9, best 480.8, mean episode length 500, 58 s (50.0 min total)
+[2026-11-24 16:02:41] generation 53/100: population mean return 133.5, best 572.5, mean episode length 500, 59 s (51.0 min total)
+[2026-11-24 16:03:43] generation 54/100: population mean return 143.1, best 411.5, mean episode length 500, 63 s (52.0 min total)
+[2026-11-24 16:04:46] generation 55/100: population mean return 167.9, best 686.0, mean episode length 500, 62 s (53.0 min total)
+[2026-11-24 16:05:42] generation 56/100: population mean return 129.8, best 478.2, mean episode length 500, 57 s (54.0 min total)
+[2026-11-24 16:06:42] generation 57/100: population mean return 118.6, best 447.0, mean episode length 500, 60 s (55.0 min total)
+[2026-11-24 16:07:46] generation 58/100: population mean return 183.5, best 514.8, mean episode length 500, 64 s (56.0 min total)
+[2026-11-24 16:08:45] generation 59/100: population mean return 143.4, best 625.2, mean episode length 500, 58 s (57.0 min total)
+[2026-11-24 16:09:45] generation 60/100: population mean return 124.1, best 647.8, mean episode length 500, 60 s (58.0 min total)
+[2026-11-24 16:10:37] generation 61/100: population mean return 138.9, best 449.0, mean episode length 500, 51 s (58.9 min total)
+[2026-11-24 16:11:21] generation 62/100: population mean return 157.0, best 580.0, mean episode length 500, 45 s (59.6 min total)
+[2026-11-24 16:12:07] generation 63/100: population mean return 192.9, best 609.8, mean episode length 500, 46 s (60.4 min total)
+[2026-11-24 16:12:52] generation 64/100: population mean return 156.0, best 596.0, mean episode length 500, 45 s (61.1 min total)
+[2026-11-24 16:13:39] generation 65/100: population mean return 172.8, best 655.0, mean episode length 500, 47 s (61.9 min total)
+[2026-11-24 16:14:23] generation 66/100: population mean return 165.6, best 587.2, mean episode length 500, 45 s (62.7 min total)
+[2026-11-24 16:15:13] generation 67/100: population mean return 161.0, best 571.8, mean episode length 500, 49 s (63.5 min total)
+[2026-11-24 16:16:20] generation 68/100: population mean return 174.6, best 488.5, mean episode length 500, 68 s (64.6 min total)
+[2026-11-24 16:17:16] generation 69/100: population mean return 172.5, best 481.5, mean episode length 500, 56 s (65.5 min total)
+[2026-11-24 16:18:14] generation 70/100: population mean return 187.2, best 448.0, mean episode length 500, 58 s (66.5 min total)
+[2026-11-24 16:19:20] generation 71/100: population mean return 120.6, best 413.0, mean episode length 500, 67 s (67.6 min total)
+[2026-11-24 16:20:21] generation 72/100: population mean return 185.9, best 475.2, mean episode length 500, 61 s (68.6 min total)
+[2026-11-24 16:21:16] generation 73/100: population mean return 182.2, best 564.8, mean episode length 500, 55 s (69.5 min total)
+[2026-11-24 16:22:09] generation 74/100: population mean return 168.0, best 435.2, mean episode length 500, 54 s (70.4 min total)
+[2026-11-24 16:23:25] EVAL generation 75: mean solution on 64 episodes = 175.7 (best so far 175.7)
+[2026-11-24 16:23:25] generation 75/100: population mean return 192.7, best 493.2, mean episode length 500, 75 s (71.7 min total)
+[2026-11-24 16:24:29] generation 76/100: population mean return 144.1, best 407.5, mean episode length 500, 65 s (72.8 min total)
+[2026-11-24 16:25:29] generation 77/100: population mean return 210.7, best 677.5, mean episode length 500, 60 s (73.8 min total)
+[2026-11-24 16:26:24] generation 78/100: population mean return 131.0, best 367.0, mean episode length 500, 55 s (74.7 min total)
+[2026-11-24 16:27:24] generation 79/100: population mean return 172.2, best 671.0, mean episode length 500, 60 s (75.7 min total)
+[2026-11-24 16:28:29] generation 80/100: population mean return 167.4, best 537.8, mean episode length 500, 65 s (76.8 min total)
+[2026-11-24 16:29:34] generation 81/100: population mean return 236.8, best 714.8, mean episode length 500, 66 s (77.8 min total)
+[2026-11-24 16:30:32] generation 82/100: population mean return 139.7, best 379.8, mean episode length 500, 57 s (78.8 min total)
+[2026-11-24 16:31:29] generation 83/100: population mean return 181.1, best 653.8, mean episode length 500, 57 s (79.8 min total)
+[2026-11-24 16:32:37] generation 84/100: population mean return 168.5, best 617.2, mean episode length 500, 68 s (80.9 min total)
+[2026-11-24 16:33:45] generation 85/100: population mean return 189.9, best 560.2, mean episode length 500, 67 s (82.0 min total)
+[2026-11-24 16:34:40] generation 86/100: population mean return 164.9, best 507.8, mean episode length 500, 55 s (82.9 min total)
+[2026-11-24 16:35:34] generation 87/100: population mean return 209.7, best 618.2, mean episode length 500, 54 s (83.8 min total)
+[2026-11-24 16:36:33] generation 88/100: population mean return 192.4, best 459.0, mean episode length 500, 59 s (84.8 min total)
+[2026-11-24 16:37:27] generation 89/100: population mean return 158.2, best 476.8, mean episode length 500, 54 s (85.7 min total)
+[2026-11-24 16:38:20] generation 90/100: population mean return 189.8, best 636.0, mean episode length 500, 53 s (86.6 min total)
+[2026-11-24 16:39:21] generation 91/100: population mean return 142.7, best 510.5, mean episode length 500, 60 s (87.6 min total)
+[2026-11-24 16:40:17] generation 92/100: population mean return 186.8, best 441.8, mean episode length 500, 57 s (88.6 min total)
+[2026-11-24 16:41:18] generation 93/100: population mean return 203.3, best 505.8, mean episode length 500, 61 s (89.6 min total)
+[2026-11-24 16:42:12] generation 94/100: population mean return 203.5, best 595.5, mean episode length 500, 53 s (90.5 min total)
+[2026-11-24 16:43:05] generation 95/100: population mean return 153.7, best 521.0, mean episode length 500, 53 s (91.4 min total)
+[2026-11-24 16:43:59] generation 96/100: population mean return 162.6, best 587.8, mean episode length 500, 54 s (92.3 min total)
+Process SpawnPoolWorker-18:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 399, in put
+    self._writer.send_bytes(obj)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 399, in put
+    self._writer.send_bytes(obj)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+Process SpawnPoolWorker-4:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 399, in put
+    self._writer.send_bytes(obj)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/usr/lib/python3.12/multiprocessing/queues.py", line 399, in put
+    self._writer.send_bytes(obj)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/usr/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

@@ -1,0 +1,46 @@
+[2026-11-25 07:31:38] the world changed to WeakAll after 60 warm-up steps
+[2026-11-25 07:31:59] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:32:04] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:32:09] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:32:19] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:32:29] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:32:29] ROUND n=0 world_theory_model WeakAll: held-out 1-step error 0.8381, rollout error 2.8766, native error 0.82074, reward error 0.00011, real return 0.0 +- 0.0, edits [], 51.0 s
+[2026-11-25 07:32:33] ROUND n=1 world_theory_model WeakAll: held-out 1-step error 0.8381, rollout error 2.8766, native error 0.82074, reward error 0.00011, real return 0.0 +- 0.0, edits [], 3.9 s
+[2026-11-25 07:32:48] ROUND n=5 world_theory_model WeakAll: held-out 1-step error 0.8381, rollout error 2.8766, native error 0.82074, reward error 0.00011, real return 0.0 +- 0.0, edits [], 14.3 s
+[2026-11-25 07:34:39] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:34:46] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:34:51] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:34:59] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:35:03] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:35:04] ROUND n=20 world_theory_model WeakAll: held-out 1-step error 0.1245, rollout error 0.5005, native error 0.10664, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1;settings:dim-1->rulebackground], 136.1 s
+[2026-11-25 07:36:38] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:36:43] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:36:51] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:37:01] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:37:11] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:37:12] ROUND n=50 world_theory_model WeakAll: held-out 1-step error 0.1116, rollout error 0.4322, native error 0.09403, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 127.5 s
+[2026-11-25 07:40:14] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:40:21] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:40:28] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:40:34] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:40:48] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:40:49] ROUND n=100 world_theory_model WeakAll: held-out 1-step error 0.1058, rollout error 0.4061, native error 0.08936, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 217.0 s
+[2026-11-25 07:42:32] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:42:39] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:42:48] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:43:00] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:43:07] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:43:07] ROUND n=500 world_theory_model WeakAll: held-out 1-step error 0.0725, rollout error 0.2378, native error 0.05883, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 133.7 s
+[2026-11-25 07:45:08] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:45:12] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:45:21] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:45:35] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:45:41] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:45:41] ROUND n=2500 world_theory_model WeakAll: held-out 1-step error 0.0724, rollout error 0.2391, native error 0.0587, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 140.1 s
+[2026-11-25 07:48:04] evaluated 10/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:48:11] evaluated 20/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:48:18] evaluated 30/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:48:29] evaluated 40/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:48:40] evaluated 50/50 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 07:48:40] ROUND n=10000 world_theory_model WeakAll: held-out 1-step error 0.0738, rollout error 0.2468, native error 0.0595, reward error 1e-05, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 137.4 s
+[2026-11-25 07:48:40] DONE

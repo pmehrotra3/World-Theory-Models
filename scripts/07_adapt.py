@@ -160,22 +160,24 @@ def is_linear(agent, parts):
 #   algo: string, the name of a folder in algorithms/.   base_model: the pre-change memory model (never changed).
 #   data: dictionary with "batch", "state" and "count" (the transitions since the change).
 #   configs: dictionary with "experiment" and "repair" (the WTM repair config, or None for World Models).
+#   change_scale: tensor (32,), the typical one-step change of each latent mean.
+#   previous: None, or the previous round's adapted model (both algorithms may continue from it).
 # Returns:
 #   adapted: the adapted memory model (a copy).   edits: list of dictionaries describing what was done.
-def adapt_memory(algo, base_model, data, configs):
+def adapt_memory(algo, base_model, data, configs, change_scale, previous):
     # Check which algorithm is being adapted.
     if algo == "world_models":
-        # World Models: fine-tune the MDN-RNN on all transitions since the change.
+        # World Models: fine-tune the MDN-RNN on the transitions since the change.
         from algorithms.world_models.memory.adapt import adapt
-        adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"])
+        adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
     elif algo == "world_theory_model":
         # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
-        from algorithms.world_theory_model.memory.repair import repair
-        adapted, edits = repair(base_model, data, configs["repair"])
+        from algorithms.world_theory_model.memory.repair import repair_with_previous
+        adapted, edits = repair_with_previous(base_model, data, configs["repair"], previous)
     else:
         # World Theory Model with the auxiliary head: repair the theory (settings, links, new rule, fine-tune).
-        from algorithms.world_theory_model_aux.memory.repair import repair
-        adapted, edits = repair(base_model, data, configs["repair"])
+        from algorithms.world_theory_model_aux.memory.repair import repair_with_previous
+        adapted, edits = repair_with_previous(base_model, data, configs["repair"], previous)
     # Give the adapted model and the edit log back.
     return adapted, edits
 
@@ -289,8 +291,11 @@ def start_real_episode(parts, paths, change, phase2_config, environment_config, 
     # The memory starts at zero; encode the first frame.
     driver["state"] = base_memory.initial_state(1)
     encode_current_frame(driver, parts, observation)
-    # Warm-up: drive in the normal world with the pre-change model and policy (nothing is recorded).
-    drive_real_steps(driver, parts, base_memory, base_agent, phase2_config["warmup_steps"], None)
+    # Warm-up: drive in the normal world with uniformly random actions from a fixed seed (nothing is recorded).
+    # They are the same for every algorithm, so every algorithm meets the change in the same state and adapts on the
+    # same frames. (Driving with each agent's own controller put the world in a different state for each.)
+    warmup_actions = np.random.default_rng(phase2_config["episode_seed"] + 2)
+    drive_real_steps(driver, parts, base_memory, base_agent, phase2_config["warmup_steps"], None, warmup_actions)
     # THE CHANGE: switch the world of the running environment in place.
     apply_change_to_env = load_change_function(env_name)
     apply_change_to_env(driver["env"], change)
@@ -403,7 +408,8 @@ def finetune_policy(parts, adapted, starts, paths, experiment_config, device, ro
 def model_was_changed(edits):
     # Go through the edits.
     for edit in edits:
-        # "no_fine_tune" (World Models) is a note that nothing was done, not an edit.
+        # "no_fine_tune" (World Models) is a note that nothing was done, not an edit. ("continue_previous" is an
+        # edit: the model is the previous round's adapted model.)
         if edit["type"] != "no_fine_tune":
             return True
     # No real edit: the model is unchanged.
@@ -448,8 +454,10 @@ def run_round(context, data):
     args = context["args"]
     experiment_config = context["configs"]["experiment"]
     start_time = time.time()
-    # 1. Adapt the memory model (always starting from the pre-change model).
-    adapted, edits = adapt_memory(args.algo, context["base_model"], data, context["configs"])
+    # 1. Adapt the memory model (from the pre-change model or from the previous round's model, whichever is better).
+    adapted, edits = adapt_memory(args.algo, context["base_model"], data, context["configs"], context["change_scale"],
+                                  context["previous_model"])
+    context["previous_model"] = adapted
     # The dream starts and the acting memory under the adapted model.
     starts, acting_state = build_dream_starts(adapted, data)
     # 2. Fine-tune the policy in the adapted dream. If the memory model did not change (nothing known yet at
@@ -630,6 +638,9 @@ def build_context(args, parts):
     base_model = parts["load_memory_model"](paths["memory"], device)
     # The fixed held-out set of this change (random policy, fixed seeds, the same for both algorithms).
     heldout_series = parts["load_series"](os.path.join(shared_dir, "series_heldout_" + args.change + ".npz"))
+    # Building the model used up random numbers (differently for each algorithm): seed again, so the sampled
+    # latents of the held-out batch are the same for every algorithm.
+    torch.manual_seed(args.seed)
     heldout_batch = parts["make_sequence_batch"](heldout_series, np.arange(len(heldout_series["mu"])), device)
     # The typical one-step change of each latent mean, from the Phase 1 training episodes. Shape (32,).
     train_series = parts["load_series"](os.path.join(shared_dir, "series.npz"))
@@ -643,7 +654,7 @@ def build_context(args, parts):
     # Pack the context.
     context = {"args": args, "parts": parts, "configs": configs, "device": device, "paths": paths,
                "base_model": base_model, "heldout_batch": heldout_batch, "change_scale": change_scale,
-               "phase2_dir": phase2_dir, "unchanged_returns": None}
+               "phase2_dir": phase2_dir, "unchanged_returns": None, "previous_model": None}
     # Give it back.
     return context
 

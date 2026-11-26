@@ -64,6 +64,11 @@ fit_theta:
 repair:
   # Order of the edits. The other supported order is: relink, settings, new_rule, fine_tune.
   edit_order: [settings, relink, new_rule, fine_tune]
+  # Spare rule slots given to the model at repair time: "motors" = one per action dimension, so every dimension can
+  # get its own new rule (training used num_spare_codes; spare slots are never trained, so more can be added later).
+  spare_rules_at_repair: motors
+  # Ours: the settings edit also tries refitting every rule in use and the background together, as one edit.
+  settings_try_all_rows: true
   # Ours: the re-link edit also tries swapping the links of two action dimensions as ONE edit.
   # (neotm.py only moves one dimension at a time; set this to false for that behaviour.)
   relink_try_swaps: true
@@ -76,12 +81,15 @@ repair:
   # Fewest transitions needed for the settings refit and the new rule.
   min_transitions_settings: 2
   # Held-out check of every edit: with >= holdout_min_transitions in the buffer, the last holdout_fraction of
-  # it is not used for fitting, and an edit is kept only if the held-out error does not rise by more than
-  # holdout_tolerance (relative). Set holdout_check to false to accept edits on the buffer error alone.
+  # it is not used for fitting, and an edit is kept only if the held-out error drops by at least
+  # holdout_min_improvement (relative) below the model before the edit. Set holdout_check to false to accept
+  # edits on the buffer error alone.
   holdout_check: true
   holdout_min_transitions: 5
   holdout_fraction: 0.2
-  holdout_tolerance: 0.0
+  holdout_min_improvement: 0.02
+  # E0 (the excess error the repair must remove) is at least this share of the error itself.
+  min_excess_fraction: 0.1
   # Fewest transitions needed for the re-link edit (neotm.py allowed 1; from one transition it picked wrong edits).
   min_transitions_relink: 2
   # Fewest transitions needed for fine-tuning.
@@ -92,8 +100,9 @@ repair:
   fine_tune_min_improvement: 0.05
   # Gradient steps of fine-tuning (neotm.py line 713).
   fine_tune_num_steps: 200
-  # Adam learning rates tried in fine-tuning; the best on the held-out part is kept (neotm.py line 755).
-  fine_tune_learning_rates: [0.0001, 0.0003, 0.001]
+  # Adam learning rates tried in fine-tuning; the best on the held-out part is kept (neotm.py line 755). The same
+  # list as World Models' finetune_learning_rates in experiment.yaml.
+  fine_tune_learning_rates: [0.00001, 0.0001, 0.0003, 0.001]
   # Gradient steps and Adam learning rate when a repair edit refits one row of settings (neotm.py lines 450, 470).
   theta_fit_steps: 100
   theta_fit_learning_rate: 0.05

@@ -1,0 +1,13 @@
+[2026-11-25 04:04:47] evaluating world_theory_model on 100 episodes of ReacherEasyWM-SwapSides-v0
+[2026-11-25 04:04:57] evaluated 10/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 88.7
+[2026-11-25 04:05:00] evaluated 20/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 106.5
+[2026-11-25 04:05:04] evaluated 30/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 101.2
+[2026-11-25 04:05:06] evaluated 40/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 93.8
+[2026-11-25 04:05:09] evaluated 50/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 87.7
+[2026-11-25 04:05:13] evaluated 60/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 96.8
+[2026-11-25 04:05:18] evaluated 70/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 98.7
+[2026-11-25 04:05:21] evaluated 80/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 99.3
+[2026-11-25 04:05:25] evaluated 90/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 101.0
+[2026-11-25 04:05:29] evaluated 100/100 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 97.3
+[2026-11-25 04:05:30] EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in ReacherEasyWM-SwapSides-v0: mean return 97.3 +- 149.5 over 100 episodes
+[2026-11-25 04:05:30] DONE

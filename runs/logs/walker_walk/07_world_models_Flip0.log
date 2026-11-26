@@ -1,0 +1,35 @@
+[2026-11-24 13:36:40] the world changed to Flip0 after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:37:03] evaluated 10/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 46.8
+[2026-11-24 13:37:16] evaluated 20/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 36.2
+[2026-11-24 13:37:30] evaluated 30/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 36.4
+[2026-11-24 13:37:37] evaluated 40/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 36.5
+[2026-11-24 13:37:43] evaluated 50/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 37.6
+[2026-11-24 13:37:44] ROUND n=0 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [], 64.0 s
+[2026-11-24 13:37:44] ROUND n=1 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 13:37:51] ROUND n=5 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [no_fine_tune], 6.5 s
+[2026-11-24 13:38:00] ROUND n=20 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [no_fine_tune], 7.2 s
+[2026-11-24 13:38:11] ROUND n=50 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [no_fine_tune], 6.9 s
+[2026-11-24 13:38:25] ROUND n=100 world_models Flip0: held-out 1-step error 0.9525, rollout error 1.9983, native error 1.44809, reward error 0.00064, real return 37.6 +- 27.6, edits [no_fine_tune], 6.6 s
+[2026-11-24 13:38:48] evaluated 10/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 41.6
+[2026-11-24 13:39:04] evaluated 20/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 33.3
+[2026-11-24 13:39:13] evaluated 30/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 32.9
+[2026-11-24 13:39:19] evaluated 40/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 33.3
+[2026-11-24 13:39:28] evaluated 50/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 34.3
+[2026-11-24 13:39:28] ROUND n=500 world_models Flip0: held-out 1-step error 1.2133, rollout error 2.2546, native error 1.75378, reward error 0.0008, real return 34.3 +- 26.3, edits [fine_tune:lr1e-05], 62.1 s
+[2026-11-24 13:40:34] evaluated 10/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 42.3
+[2026-11-24 13:40:47] evaluated 20/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 35.3
+[2026-11-24 13:40:53] evaluated 30/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 36.3
+[2026-11-24 13:40:58] evaluated 40/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 34.4
+[2026-11-24 13:41:09] evaluated 50/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 35.8
+[2026-11-24 13:41:10] ROUND n=2500 world_models Flip0: held-out 1-step error 1.1135, rollout error 2.0541, native error 1.62566, reward error 0.00077, real return 35.8 +- 25.7, edits [fine_tune:lr1e-05], 66.0 s
+[2026-11-24 13:44:09] evaluated 10/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 46.0
+[2026-11-24 13:44:25] evaluated 20/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 38.7
+[2026-11-24 13:44:39] evaluated 30/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 37.8
+[2026-11-24 13:44:52] evaluated 40/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 37.2
+[2026-11-24 13:45:00] evaluated 50/50 episodes in WalkerWalkWM-Flip0-v0, mean return so far 38.2
+[2026-11-24 13:45:00] ROUND n=10000 world_models Flip0: held-out 1-step error 3.2508, rollout error 4.0379, native error 3.67445, reward error 0.00098, real return 38.2 +- 28.7, edits [fine_tune:lr0.0001], 74.6 s
+[2026-11-24 13:45:00] DONE

@@ -1,0 +1,50 @@
+[2026-11-25 07:16:58] the world changed to DisableHalf after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 07:17:12] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:17:15] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:17:21] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:17:30] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:17:41] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:17:42] ROUND n=0 world_models DisableHalf: held-out 1-step error 2.8308, rollout error 3.0133, native error 2.75366, reward error 1e-05, real return 0.0 +- 0.0, edits [], 44.0 s
+[2026-11-25 07:17:42] ROUND n=1 world_models DisableHalf: held-out 1-step error 2.8308, rollout error 3.0133, native error 2.75366, reward error 1e-05, real return 0.0 +- 0.0, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 07:17:46] ROUND n=5 world_models DisableHalf: held-out 1-step error 2.8308, rollout error 3.0133, native error 2.75366, reward error 1e-05, real return 0.0 +- 0.0, edits [no_fine_tune], 3.6 s
+[2026-11-25 07:18:03] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:18:14] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:18:24] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:18:29] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:18:34] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:18:35] ROUND n=20 world_models DisableHalf: held-out 1-step error 7.0449, rollout error 7.3055, native error 6.97227, reward error 0.00018, real return 0.0 +- 0.0, edits [fine_tune:lr1e-05], 48.6 s
+[2026-11-25 07:18:58] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:03] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:11] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:19] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:27] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:28] ROUND n=50 world_models DisableHalf: held-out 1-step error 7.5983, rollout error 7.7725, native error 7.55635, reward error 7e-05, real return 0.0 +- 0.0, edits [fine_tune:lr1e-05], 52.5 s
+[2026-11-25 07:19:48] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:19:56] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:20:10] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:20:16] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:20:20] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:20:20] ROUND n=100 world_models DisableHalf: held-out 1-step error 8.7407, rollout error 8.9443, native error 8.67172, reward error 6e-05, real return 0.0 +- 0.0, edits [fine_tune:lr1e-05], 52.5 s
+[2026-11-25 07:20:51] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:20:58] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:21:03] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:21:13] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:21:24] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:21:24] ROUND n=500 world_models DisableHalf: held-out 1-step error 6.5351, rollout error 6.6647, native error 6.39067, reward error 2e-05, real return 0.0 +- 0.0, edits [fine_tune:lr1e-05], 57.4 s
+[2026-11-25 07:21:53] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:22:01] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:22:09] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:22:13] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:22:20] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:22:20] ROUND n=2500 world_models DisableHalf: held-out 1-step error 6.7142, rollout error 6.9002, native error 6.66428, reward error 1e-05, real return 0.0 +- 0.0, edits [fine_tune:lr1e-05], 46.8 s
+[2026-11-25 07:23:28] evaluated 10/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:23:37] evaluated 20/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:23:42] evaluated 30/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:23:50] evaluated 40/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:24:02] evaluated 50/50 episodes in FingerSpinWM-DisableHalf-v0, mean return so far 0.0
+[2026-11-25 07:24:03] ROUND n=10000 world_models DisableHalf: held-out 1-step error 26.9121, rollout error 27.2615, native error 27.04159, reward error 0.0, real return 0.0 +- 0.0, edits [fine_tune:lr0.0001], 53.4 s
+[2026-11-25 07:24:03] DONE

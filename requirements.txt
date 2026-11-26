@@ -1,4 +1,4 @@
-# PyTorch (CPU build is enough): neural networks and optimizers.
+# PyTorch: neural networks and optimizers (a CUDA build is used when a GPU is available).
 torch
 # Gymnasium with Box2D: the CarRacing-v3 environment.
 gymnasium[box2d]
@@ -14,7 +14,9 @@ pandas
 matplotlib
 # Resizing frames to 64x64.
 pillow
-# The DeepMind Control Suite (MuJoCo): the pixel environments in envs/dmc.
+# The DeepMind Control Suite: the five robot tasks in envs/.
 dm_control
+# The MuJoCo simulator (envs/*/base.py changes the physics with it directly).
+mujoco
 # Running the tests.
 pytest

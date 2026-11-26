@@ -1,0 +1,31 @@
+[2026-11-25 00:22:21] the world changed to FlipAll after 60 warm-up steps
+[2026-11-25 00:22:48] evaluated 10/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 62.3
+[2026-11-25 00:23:12] evaluated 20/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 63.6
+[2026-11-25 00:23:32] evaluated 30/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 62.0
+[2026-11-25 00:23:43] evaluated 40/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 62.7
+[2026-11-25 00:23:54] evaluated 50/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 62.9
+[2026-11-25 00:23:56] ROUND n=0 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 93.8 s
+[2026-11-25 00:24:13] ROUND n=1 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 16.5 s
+[2026-11-25 00:25:00] ROUND n=5 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 44.9 s
+[2026-11-25 00:29:10] ROUND n=20 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 244.8 s
+[2026-11-25 00:38:10] ROUND n=50 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 539.2 s
+[2026-11-25 00:53:29] evaluated 10/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 70.3
+[2026-11-25 00:53:44] evaluated 20/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 75.6
+[2026-11-25 00:53:56] evaluated 30/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 72.3
+[2026-11-25 00:54:07] evaluated 40/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 71.1
+[2026-11-25 00:54:26] evaluated 50/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 72.6
+[2026-11-25 00:54:28] ROUND n=100 world_theory_model FlipAll: held-out 1-step error 0.8659, rollout error 2.8429, native error 1.15668, reward error 0.00125, real return 72.6 +- 18.1, edits [relink:dim1->rule3], 977.8 s
+[2026-11-25 01:05:22] evaluated 10/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 33.0
+[2026-11-25 01:05:30] evaluated 20/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 34.3
+[2026-11-25 01:05:41] evaluated 30/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 34.3
+[2026-11-25 01:06:01] evaluated 40/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 34.2
+[2026-11-25 01:06:24] evaluated 50/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 34.8
+[2026-11-25 01:06:25] ROUND n=500 world_theory_model FlipAll: held-out 1-step error 0.7197, rollout error 2.543, native error 0.99644, reward error 0.00109, real return 34.8 +- 6.3, edits [relink:dim3->rule-1;relink:dim0->rule1;relink:dim1->rule0], 684.4 s
+[2026-11-25 01:18:40] ROUND n=2500 world_theory_model FlipAll: held-out 1-step error 0.8645, rollout error 2.8403, native error 1.15495, reward error 0.00121, real return 62.9 +- 11.4, edits [], 593.6 s
+[2026-11-25 01:42:06] evaluated 10/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 54.9
+[2026-11-25 01:42:17] evaluated 20/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 51.4
+[2026-11-25 01:42:33] evaluated 30/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 51.7
+[2026-11-25 01:42:53] evaluated 40/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 49.1
+[2026-11-25 01:43:13] evaluated 50/50 episodes in WalkerWalkWM-FlipAll-v0, mean return so far 49.9
+[2026-11-25 01:43:15] ROUND n=10000 world_theory_model FlipAll: held-out 1-step error 0.7095, rollout error 3.0856, native error 1.00293, reward error 0.00114, real return 49.9 +- 13.8, edits [fine_tune:dim-1->rulelr 0.0001], 777.8 s
+[2026-11-25 01:43:15] DONE

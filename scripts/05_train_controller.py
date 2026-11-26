@@ -6,7 +6,7 @@
 #   The CMA-ES method ports WorldModelsExperiments/carracing/train.py. The PPO method is ours
 #   (CleanRL PPO in a batched dream).
 # Which scripts use it:
-#   Run it directly:  python scripts/05_train_controller.py --algo world_models --method ppo --seed 0
+#   Run it directly:  python scripts/05_train_controller.py --env cheetah_run --algo world_models --seed 0
 #   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
 
 # argparse reads the command-line arguments.
@@ -214,7 +214,7 @@ def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
-    parser.add_argument("--method", choices=["ppo", "cmaes"], default="ppo")
+    parser.add_argument("--method", choices=["ppo", "cmaes"], default="cmaes")
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
     # Another experiment config (None = configs/<environment>/experiment.yaml).

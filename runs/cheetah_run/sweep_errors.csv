@@ -1,0 +1,7 @@
+model,step1,mean1to10,mean1to30
+world_models,0.6830,0.8448,1.0366
+world_models_mix3,0.7185,0.8823,1.0534
+world_models_mix10,0.6341,0.7879,0.9769
+world_theory_model,0.3909,0.6038,0.7987
+world_theory_model_theta4,0.4078,0.6316,0.8596
+world_theory_model_theta8,0.3971,0.5442,0.7617

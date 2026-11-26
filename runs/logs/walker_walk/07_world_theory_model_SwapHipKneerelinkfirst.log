@@ -1,0 +1,46 @@
+[2026-11-25 00:53:53] the world changed to SwapHipKnee after 60 warm-up steps
+[2026-11-25 00:54:25] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 37.7
+[2026-11-25 00:54:45] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 37.6
+[2026-11-25 00:54:54] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 39.8
+[2026-11-25 00:55:00] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 39.8
+[2026-11-25 00:55:16] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 39.4
+[2026-11-25 00:55:17] ROUND n=0 world_theory_model SwapHipKnee: held-out 1-step error 1.8332, rollout error 5.3399, native error 1.68961, reward error 0.00205, real return 39.4 +- 11.0, edits [], 84.1 s
+[2026-11-25 00:55:24] ROUND n=1 world_theory_model SwapHipKnee: held-out 1-step error 1.8332, rollout error 5.3399, native error 1.68961, reward error 0.00205, real return 39.4 +- 11.0, edits [], 6.6 s
+[2026-11-25 00:56:40] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 37.3
+[2026-11-25 00:56:56] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 34.6
+[2026-11-25 00:57:20] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 33.3
+[2026-11-25 00:57:37] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 33.2
+[2026-11-25 00:57:48] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 37.8
+[2026-11-25 00:57:48] ROUND n=5 world_theory_model SwapHipKnee: held-out 1-step error 1.7727, rollout error 6.3183, native error 1.64858, reward error 0.00179, real return 37.8 +- 25.7, edits [relink:dim1->rule3;relink:dim2->rule1;settings:dim-1->rulebackground;settings:dim0->rule0], 144.0 s
+[2026-11-25 01:01:09] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 54.7
+[2026-11-25 01:01:25] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 48.8
+[2026-11-25 01:01:40] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 45.4
+[2026-11-25 01:01:56] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:02:08] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:02:09] ROUND n=20 world_theory_model SwapHipKnee: held-out 1-step error 1.6022, rollout error 4.9512, native error 1.58392, reward error 0.00181, real return 46.8 +- 14.0, edits [relink:dim1->rule3], 260.3 s
+[2026-11-25 01:09:59] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.9
+[2026-11-25 01:10:09] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 47.9
+[2026-11-25 01:10:19] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.0
+[2026-11-25 01:10:30] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:10:45] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:10:45] ROUND n=50 world_theory_model SwapHipKnee: held-out 1-step error 1.6022, rollout error 4.9512, native error 1.58392, reward error 0.00181, real return 46.8 +- 14.0, edits [relink:dim1->rule3], 515.9 s
+[2026-11-25 01:24:40] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 54.7
+[2026-11-25 01:24:55] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 48.0
+[2026-11-25 01:25:08] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 45.4
+[2026-11-25 01:25:21] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:25:39] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 46.8
+[2026-11-25 01:25:40] ROUND n=100 world_theory_model SwapHipKnee: held-out 1-step error 1.6022, rollout error 4.9512, native error 1.58392, reward error 0.00181, real return 46.8 +- 14.0, edits [relink:dim1->rule3], 893.9 s
+[2026-11-25 01:34:15] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 28.5
+[2026-11-25 01:34:29] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 27.6
+[2026-11-25 01:34:41] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 26.9
+[2026-11-25 01:35:00] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 27.7
+[2026-11-25 01:35:13] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 28.8
+[2026-11-25 01:35:14] ROUND n=500 world_theory_model SwapHipKnee: held-out 1-step error 1.2522, rollout error 4.1401, native error 1.38199, reward error 0.00175, real return 28.8 +- 14.6, edits [relink:dim1->rule3;relink:dim3->rule1;relink:dim0->rule4;relink:dim4->rule0], 549.2 s
+[2026-11-25 01:44:53] ROUND n=2500 world_theory_model SwapHipKnee: held-out 1-step error 1.8332, rollout error 5.3399, native error 1.68961, reward error 0.00205, real return 39.4 +- 11.0, edits [], 507.4 s
+[2026-11-25 01:59:37] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 37.3
+[2026-11-25 01:59:50] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 40.5
+[2026-11-25 02:00:01] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 39.8
+[2026-11-25 02:00:15] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 40.3
+[2026-11-25 02:00:26] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 41.5
+[2026-11-25 02:00:27] ROUND n=10000 world_theory_model SwapHipKnee: held-out 1-step error 1.1898, rollout error 4.104, native error 1.29264, reward error 0.00177, real return 41.5 +- 14.1, edits [relink:dim0->rule1;relink:dim1->rule0;relink:dim3->rule4;relink:dim4->rule3], 593.5 s
+[2026-11-25 02:00:27] DONE

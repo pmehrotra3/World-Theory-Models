@@ -1,0 +1,55 @@
+[2026-11-24 17:22:43] wtm reward mode persistent
+[2026-11-24 17:22:46] multi-step loss on: weight 1.0, horizon 10
+[2026-11-24 17:22:46] training world_theory_model_aux memory on cuda:0: 950 training episodes, 50 held-out episodes
+[2026-11-24 17:27:35] step 100/4000 loss 7.8775 state 0.8611 reward 0.0003, 4.8 min
+[2026-11-24 17:32:46] step 200/4000 loss 7.3434 state 0.7753 reward 0.0003, 10.0 min
+[2026-11-24 17:36:45] step 300/4000 loss 6.8782 state 0.7078 reward 0.0002, 13.9 min
+[2026-11-24 17:40:12] step 400/4000 loss 6.671 state 0.6852 reward 0.0002, 17.4 min
+[2026-11-24 17:44:13] step 500/4000 loss 6.1222 state 0.5206 reward 0.0001, 21.4 min
+[2026-11-24 17:44:14] held-out at step 500: loss 6.0412 state 0.489 reward 0.0002
+[2026-11-24 17:48:19] step 600/4000 loss 6.2026 state 0.5481 reward 0.0002, 25.5 min
+[2026-11-24 17:52:20] step 700/4000 loss 6.2388 state 0.5701 reward 0.0002, 29.5 min
+[2026-11-24 17:56:20] step 800/4000 loss 6.017 state 0.5018 reward 0.0001, 33.5 min
+[2026-11-24 18:00:23] step 900/4000 loss 5.9666 state 0.5137 reward 0.0001, 37.6 min
+[2026-11-24 18:04:32] step 1000/4000 loss 5.9809 state 0.4942 reward 0.0002, 41.7 min
+[2026-11-24 18:04:32] held-out at step 1000: loss 5.784 state 0.4303 reward 0.0001
+[2026-11-24 18:08:30] step 1100/4000 loss 5.6223 state 0.445 reward 0.0001, 45.7 min
+[2026-11-24 18:12:43] step 1200/4000 loss 5.6431 state 0.4354 reward 0.0001, 49.9 min
+[2026-11-24 18:17:01] step 1300/4000 loss 5.9796 state 0.5141 reward 0.0001, 54.2 min
+[2026-11-24 18:21:37] step 1400/4000 loss 5.8521 state 0.4659 reward 0.0001, 58.8 min
+[2026-11-24 18:26:38] step 1500/4000 loss 5.7826 state 0.4663 reward 0.0001, 63.8 min
+[2026-11-24 18:26:39] held-out at step 1500: loss 5.6519 state 0.3947 reward 0.0001
+[2026-11-24 18:31:31] step 1600/4000 loss 5.5836 state 0.4122 reward 0.0001, 68.7 min
+[2026-11-24 18:36:30] step 1700/4000 loss 5.5722 state 0.4264 reward 0.0001, 73.7 min
+[2026-11-24 18:41:34] step 1800/4000 loss 5.7518 state 0.4689 reward 0.0001, 78.7 min
+[2026-11-24 18:46:02] step 1900/4000 loss 5.6289 state 0.4322 reward 0.0001, 83.2 min
+[2026-11-24 18:50:43] step 2000/4000 loss 5.391 state 0.3809 reward 0.0001, 87.9 min
+[2026-11-24 18:50:44] held-out at step 2000: loss 5.5193 state 0.3705 reward 0.0001
+[2026-11-24 18:55:54] step 2100/4000 loss 5.2993 state 0.3553 reward 0.0001, 93.1 min
+[2026-11-24 19:01:13] step 2200/4000 loss 5.3879 state 0.3943 reward 0.0001, 98.4 min
+[2026-11-24 19:06:16] step 2300/4000 loss 5.449 state 0.3927 reward 0.0001, 103.5 min
+[2026-11-24 19:11:07] step 2400/4000 loss 5.2393 state 0.3441 reward 0.0001, 108.3 min
+[2026-11-24 19:15:48] step 2500/4000 loss 5.2639 state 0.3392 reward 0.0001, 113.0 min
+[2026-11-24 19:15:49] held-out at step 2500: loss 5.4439 state 0.3548 reward 0.0001
+[2026-11-24 19:21:05] step 2600/4000 loss 5.4834 state 0.3788 reward 0.0001, 118.3 min
+[2026-11-24 19:26:18] step 2700/4000 loss 5.1787 state 0.3335 reward 0.0001, 123.5 min
+[2026-11-24 19:31:23] step 2800/4000 loss 5.5374 state 0.4085 reward 0.0001, 128.6 min
+[2026-11-24 19:36:42] step 2900/4000 loss 5.2639 state 0.3466 reward 0.0001, 133.9 min
+[2026-11-24 19:42:05] step 3000/4000 loss 5.214 state 0.3321 reward 0.0001, 139.3 min
+[2026-11-24 19:42:06] held-out at step 3000: loss 5.4242 state 0.3418 reward 0.0001
+[2026-11-24 19:47:14] step 3100/4000 loss 5.2523 state 0.3316 reward 0.0001, 144.4 min
+[2026-11-24 19:52:09] step 3200/4000 loss 5.3771 state 0.3786 reward 0.0001, 149.3 min
+[2026-11-24 19:56:55] step 3300/4000 loss 5.4005 state 0.3672 reward 0.0001, 154.1 min
+[2026-11-24 20:01:40] step 3400/4000 loss 5.4437 state 0.393 reward 0.0001, 158.8 min
+[2026-11-24 20:06:37] step 3500/4000 loss 5.0346 state 0.2893 reward 0.0001, 163.8 min
+[2026-11-24 20:06:37] held-out at step 3500: loss 5.3825 state 0.3348 reward 0.0001
+[2026-11-24 20:11:26] step 3600/4000 loss 5.1828 state 0.3246 reward 0.0001, 168.6 min
+[2026-11-24 20:16:35] step 3700/4000 loss 5.1957 state 0.3362 reward 0.0001, 173.8 min
+[2026-11-24 20:21:41] step 3800/4000 loss 5.1612 state 0.3158 reward 0.0001, 178.9 min
+[2026-11-24 20:27:43] step 3900/4000 loss 5.1723 state 0.326 reward 0.0001, 184.9 min
+[2026-11-24 20:33:15] step 4000/4000 loss 5.2008 state 0.3214 reward 0.0001, 190.4 min
+[2026-11-24 20:33:16] held-out at step 4000: loss 5.3022 state 0.3274 reward 0.0001
+[2026-11-24 20:33:20] SPEED PROBE: R^2 from [z, h] = 0.8528, R^2 from z alone = 0.0636
+[2026-11-24 20:39:11] WTM after training: normal-world held-out state error 0.41766 with zero settings -> 0.39187 with the fitted settings (epsilon_0); reward error 8e-05 (epsilon_0 reward); theta = [[-0.02500000037252903, 0.03500000014901161], [-0.11699999868869781, 0.008999999612569809], [-0.07900000363588333, -0.03400000184774399], [0.07900000363588333, 0.11400000005960464], [-0.0820000022649765, -0.10000000149011612], [0.08500000089406967, -0.1340000033378601], [0.0, 0.0], [0.0, 0.0], [0.02199999988079071, 0.12099999934434891]]
+[2026-11-24 20:39:11] saved /home/pmehrotra3/world_theory_models/runs/cheetah_run/world_theory_model_aux_rollout/0/memory.pt
+[2026-11-24 20:39:11] DONE
