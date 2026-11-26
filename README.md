@@ -52,21 +52,23 @@ Install once:
 
 Check that everything works:
 
-    python run_tests.py
+    bash scripts/run_tests.sh
 
 Run the whole experiment for one task (collect data, train, score, break the world, adapt, test):
 
-    python run.py --env cheetah_run
+    bash scripts/run.sh cheetah_run
 
-Run only some steps, or start in the middle:
+Give the run a name, run only some steps, or continue an earlier named run:
 
-    python run.py --env cheetah_run --steps adapt test
-    python run.py --env cheetah_run --from memory
-    python run.py --env cheetah_run --dry-run          # only print what would run
+    bash scripts/run.sh cheetah_run --name first_try
+    bash scripts/run.sh cheetah_run --name first_try adapt test
+
+Everything of a run (data, trained models, results and logs) goes to `runs/<name>/<task>/`, with the logs in
+`runs/<name>/<task>/logs/`. Without `--name` the name is today's date, so runs on the same day share a folder.
 
 The steps are `data`, `vision`, `encode`, `memory`, `controller`, `score`, `adapt`, `test` and `figures`. Each step
-calls one or more scripts in `scripts/`, which can also be run on their own (every script takes `--env`, and `--help`
-lists its options). Results go to `runs/<task>/` and logs to `runs/logs/<task>/`.
+calls one or more of the numbered scripts in `scripts/`, which can also be run on their own (every one takes `--env`,
+and `--help` lists its options).
 
 ## How the comparison is kept fair
 
@@ -83,14 +85,14 @@ lists its options). Results go to `runs/<task>/` and logs to `runs/logs/<task>/`
 
 | Folder or file | What it holds |
 |---|---|
-| `run.py` | runs the whole experiment, or some of its steps |
-| `run_tests.py` | runs every test and prints PASS or FAIL |
+| `scripts/run.sh` | runs the whole experiment, or some of its steps |
+| `scripts/run_tests.sh` | runs every test and prints PASS or FAIL |
 | `algorithms/world_models/` | World Models (a PyTorch port of the original code) |
 | `algorithms/world_theory_model/` | the World Theory Model and its repair |
 | `envs/` | one folder per task: its normal, training and broken worlds |
 | `configs/` | one folder per task: every size, count and learning rate |
-| `scripts/` | the steps of the experiment, numbered in order |
+| `scripts/` | the two runners above and the steps of the experiment, numbered in order |
 | `tests/` | the tests |
-| `runs/` | made by the scripts: data, trained models and results |
+| `runs/` | made by the scripts: one folder per run name, then per task |
 
 The two algorithm folders share no code on purpose, so each can be read on its own.

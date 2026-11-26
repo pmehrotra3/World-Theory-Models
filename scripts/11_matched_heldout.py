@@ -152,6 +152,8 @@ def main():
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin",
                                           "reacher_easy"], default="carracing")
     parser.add_argument("--change", required=True)
+    # Another experiment config (None = configs/<environment>/experiment.yaml).
+    parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--episodes", type=int, default=20)
     parser.add_argument("--workers", type=int, default=20)
@@ -159,7 +161,9 @@ def main():
     # More run folders to test, as "folder:algorithm" pairs separated by commas (for example the runs of a search).
     parser.add_argument("--extra-runs", default="")
     args = parser.parse_args()
-    experiment_config = load_config(os.path.join(PROJECT_ROOT, "configs", args.env, "experiment.yaml"))
+    if args.experiment_config is None:
+        args.experiment_config = os.path.join("configs", args.env, "experiment.yaml")
+    experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     wm_config = load_config(os.path.join(PROJECT_ROOT, "configs", args.env, "world_models.yaml"))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
     shared_dir = os.path.join(experiment_dir, "shared", str(args.seed))
