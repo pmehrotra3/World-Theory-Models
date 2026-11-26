@@ -99,7 +99,7 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.real_env import evaluate_policy, load_agent
         from algorithms.world_models.controller.linear import LinearController
         from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
-    elif algo == "world_theory_model":
+    else:
         # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
         from algorithms.world_theory_model.vision.vae import load_vae, frames_to_tensor
@@ -109,16 +109,6 @@ def load_algorithm_parts(algo):
         from algorithms.world_theory_model.real_env import evaluate_policy, load_agent
         from algorithms.world_theory_model.controller.linear import LinearController
         from algorithms.world_theory_model.controller.cmaes import adapt_in_dream, save_controller
-    else:
-        # World Theory Model with the auxiliary head: everything comes from algorithms/world_theory_model_aux.
-        from algorithms.world_theory_model_aux import data
-        from algorithms.world_theory_model_aux.vision.vae import load_vae, frames_to_tensor
-        from algorithms.world_theory_model_aux.memory.wtm import load_memory_model, save_memory_model
-        from algorithms.world_theory_model_aux.dream_env import DreamEnv
-        from algorithms.world_theory_model_aux.ppo import train_ppo, save_policy, load_policy
-        from algorithms.world_theory_model_aux.real_env import evaluate_policy, load_agent
-        from algorithms.world_theory_model_aux.controller.linear import LinearController
-        from algorithms.world_theory_model_aux.controller.cmaes import adapt_in_dream, save_controller
     # Put everything in one dictionary.
     parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
              "load_series": data.load_series, "pick_device": data.pick_device,
@@ -170,13 +160,9 @@ def adapt_memory(algo, base_model, data, configs, change_scale, previous):
         # World Models: fine-tune the MDN-RNN on the transitions since the change.
         from algorithms.world_models.memory.adapt import adapt
         adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
-    elif algo == "world_theory_model":
+    else:
         # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
         from algorithms.world_theory_model.memory.repair import repair_with_previous
-        adapted, edits = repair_with_previous(base_model, data, configs["repair"], previous)
-    else:
-        # World Theory Model with the auxiliary head: repair the theory (settings, links, new rule, fine-tune).
-        from algorithms.world_theory_model_aux.memory.repair import repair_with_previous
         adapted, edits = repair_with_previous(base_model, data, configs["repair"], previous)
     # Give the adapted model and the edit log back.
     return adapted, edits
@@ -196,13 +182,9 @@ def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
         # World Models: the fair rollout errors, plus the mixture mean's own error.
         from algorithms.world_models.memory.adapt import heldout_errors
         errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
-    elif algo == "world_theory_model":
+    else:
         # World Theory Model: the fair rollout errors, plus the predicted change's own error.
         from algorithms.world_theory_model.memory.wtm import heldout_errors
-        errors = heldout_errors(model, heldout_batch, rollout_config)
-    else:
-        # World Theory Model with the auxiliary head: the fair rollout errors, plus the predicted change's own error.
-        from algorithms.world_theory_model_aux.memory.wtm import heldout_errors
         errors = heldout_errors(model, heldout_batch, rollout_config)
     # Give the errors back.
     return errors
@@ -619,8 +601,6 @@ def build_context(args, parts):
     run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
     # The WTM repair config; the optional flag puts the re-link edit first.
     repair_file = "world_theory_model.yaml"
-    if args.algo == "world_theory_model_aux":
-        repair_file = "world_theory_model_aux.yaml"
     repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", args.env, repair_file))["repair"]
     run_name = args.change
     if args.relink_first:
@@ -687,7 +667,7 @@ def write_result(csv_file, args, result, log_message):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
     parser.add_argument("--change", required=True)
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")

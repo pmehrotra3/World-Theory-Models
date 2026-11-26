@@ -2,7 +2,6 @@
 #   Stage 4 of the pipeline: train a memory model M on the encoded series.
 #     --algo world_models   trains the World Models MDN-RNN,
 #     --algo world_theory_model      trains the normal World Theory Model,
-#     --algo world_theory_model_aux  trains the World Theory Model with the auxiliary head.
 #   Both use the same sequences, batch size, optimizer and element-wise gradient clipping.
 #   It also measures the held-out loss during training and fits the linear speed probe.
 # Which official file it ports:
@@ -58,20 +57,10 @@ def build_memory_model(algo, experiment_config, series, train_indices):
         model_config["use_reward_head"] = experiment_config["memory"]["wm_use_reward_head"]
         # Build the MDN-RNN.
         model = MDNRNN(model_config)
-    elif algo == "world_theory_model":
+    else:
         # World Theory Model: its data helpers and the WTM.
         from algorithms.world_theory_model.data import load_config, make_sequence_batch
         from algorithms.world_theory_model.memory.wtm import WorldTheoryModel, compute_change_scale
-        # Read the WTM section of the World Theory Model config.
-        model_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["wtm"]
-        # The typical size of the one-step change of each latent mean, from the training episodes. Shape (32,).
-        change_scale = compute_change_scale(series["mu"][train_indices])
-        # Build the WTM with one setting per episode of the series.
-        model = WorldTheoryModel(model_config, num_episodes=len(series["mu"]), change_scale=change_scale)
-    else:
-        # World Theory Model with the auxiliary head: its data helpers and the WTM.
-        from algorithms.world_theory_model_aux.data import load_config, make_sequence_batch
-        from algorithms.world_theory_model_aux.memory.wtm import WorldTheoryModel, compute_change_scale
         # Read the WTM section of the World Theory Model config.
         model_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["wtm"]
         # The typical size of the one-step change of each latent mean, from the training episodes. Shape (32,).
@@ -293,7 +282,7 @@ def train(model, model_config, make_sequence_batch, series, train_indices, heldo
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train a memory model (official rnn_train.py).")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
     # Another experiment config (None = configs/<environment>/experiment.yaml).
@@ -331,10 +320,8 @@ def main():
     # Each algorithm folder is self-contained, so take the helpers from the chosen algorithm's folder.
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config, save_config, load_series, pick_device
-    elif args.algo == "world_theory_model":
-        from algorithms.world_theory_model.data import log_message, load_config, save_config, load_series, pick_device
     else:
-        from algorithms.world_theory_model_aux.data import log_message, load_config, save_config, load_series, pick_device
+        from algorithms.world_theory_model.data import log_message, load_config, save_config, load_series, pick_device
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
@@ -402,10 +389,7 @@ def main():
     # Check whether only the reward network is to be trained again.
     if args.refit_reward_only:
         # Load the already trained model instead of training the dynamics again.
-        if args.algo == "world_theory_model":
-            from algorithms.world_theory_model.memory.wtm import load_memory_model, refit_reward_network
-        else:
-            from algorithms.world_theory_model_aux.memory.wtm import load_memory_model, refit_reward_network
+        from algorithms.world_theory_model.memory.wtm import load_memory_model, refit_reward_network
         model = load_memory_model(os.path.join(run_dir, "memory.pt"), device)
         # Which next latent the reward network is trained on (experiment config; "persistent" or "fresh").
         model.reward_mode = experiment_config["memory"]["wtm_reward_mode"]
@@ -429,10 +413,7 @@ def main():
         probe_file.write("r_squared_z_only " + str(r_squared_z_only) + "\n")
     # The WTM has one more step after training: fit one setting to normal-world data and record epsilon_0.
     if args.algo != "world_models":
-        if args.algo == "world_theory_model":
-            from algorithms.world_theory_model.memory.wtm import finish_training
-        else:
-            from algorithms.world_theory_model_aux.memory.wtm import finish_training
+        from algorithms.world_theory_model.memory.wtm import finish_training
         # The settings of fit_theta (steps, learning rate) from the World Theory Model config.
         fit_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["fit_theta"]
         # Episodes from the NORMAL world (CarRacingWM-v0), encoded by scripts/03_encode.py --normal-world.

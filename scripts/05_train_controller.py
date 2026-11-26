@@ -45,20 +45,13 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.memory.mdn_rnn import load_memory_model
         from algorithms.world_models.dream_env import collect_start_states, DreamEnv
         from algorithms.world_models.ppo import ActorCritic, train_ppo, save_policy
-    elif algo == "world_theory_model":
+    else:
         # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
         from algorithms.world_theory_model.memory.wtm import load_memory_model
         from algorithms.world_theory_model.dream_env import collect_start_states, DreamEnv
         from algorithms.world_theory_model.controller.policy import ActorCritic
         from algorithms.world_theory_model.ppo import train_ppo, save_policy
-    else:
-        # World Theory Model with the auxiliary head: everything comes from algorithms/world_theory_model_aux.
-        from algorithms.world_theory_model_aux import data
-        from algorithms.world_theory_model_aux.memory.wtm import load_memory_model
-        from algorithms.world_theory_model_aux.dream_env import collect_start_states, DreamEnv
-        from algorithms.world_theory_model_aux.controller.policy import ActorCritic
-        from algorithms.world_theory_model_aux.ppo import train_ppo, save_policy
     # Put everything in one dictionary.
     parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
              "load_series": data.load_series, "pick_device": data.pick_device,
@@ -154,10 +147,8 @@ def train_with_cmaes(args, parts, experiment_config):
     # Each algorithm folder has its own copy of the CMA-ES code.
     if args.algo == "world_models":
         from algorithms.world_models.controller.cmaes import train_cmaes
-    elif args.algo == "world_theory_model":
-        from algorithms.world_theory_model.controller.cmaes import train_cmaes
     else:
-        from algorithms.world_theory_model_aux.controller.cmaes import train_cmaes
+        from algorithms.world_theory_model.controller.cmaes import train_cmaes
     log_message = parts["log_message"]
     # The official numbers live in configs/<environment>/world_models.yaml (section "cmaes"); the budget may be reduced there.
     cmaes_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.cmaes_config))["cmaes"]
@@ -213,7 +204,7 @@ def train_with_cmaes(args, parts, experiment_config):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
     parser.add_argument("--method", choices=["ppo", "cmaes"], default="cmaes")
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")

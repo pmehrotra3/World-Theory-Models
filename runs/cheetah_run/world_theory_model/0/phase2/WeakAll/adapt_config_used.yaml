@@ -101,12 +101,10 @@ configs:
         start_every: 50
         first_start: 50
       eval_seed_start: 800000
-      finetune_learning_rates:
+      wm_finetune_learning_rates:
       - 1.0e-05
       - 0.0001
-      - 0.0003
       - 0.001
-      finetune_min_improvement: 0.05
       wm_finetune_num_steps: 200
       wm_finetune_min_transitions: 5
   repair:
@@ -123,15 +121,13 @@ configs:
     holdout_check: true
     holdout_min_transitions: 5
     holdout_fraction: 0.2
-    holdout_min_improvement: 0.02
-    min_excess_fraction: 0.1
+    holdout_tolerance: 0.0
     min_transitions_relink: 2
     min_transitions_fine_tune: 5
     fine_tune_holdout_fraction: 0.2
     fine_tune_min_improvement: 0.05
     fine_tune_num_steps: 200
     fine_tune_learning_rates:
-    - 1.0e-05
     - 0.0001
     - 0.0003
     - 0.001

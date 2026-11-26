@@ -28,7 +28,7 @@ import numpy as np
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Evaluate an agent on real episodes (official model.py norender).")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "world_theory_model_aux"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
     # Another experiment config (None = configs/<environment>/experiment.yaml).
@@ -55,12 +55,9 @@ def main():
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config
         from algorithms.world_models.real_env import evaluate_policy
-    elif args.algo == "world_theory_model":
+    else:
         from algorithms.world_theory_model.data import log_message, load_config
         from algorithms.world_theory_model.real_env import evaluate_policy
-    else:
-        from algorithms.world_theory_model_aux.data import log_message, load_config
-        from algorithms.world_theory_model_aux.real_env import evaluate_policy
     # Read the experiment config and fill in the settings.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     env_id = experiment_config["phase1"]["eval_env_id"]

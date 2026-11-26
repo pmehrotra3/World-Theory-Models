@@ -299,7 +299,7 @@ def main():
     parser.add_argument("--wm-run", default="world_models")
     # The WTM run folders, comma separated, each as "folder=legend text" (the legend text is optional).
     # Several WTM versions are drawn against the one World Models run, in this order.
-    parser.add_argument("--wtm-runs", default="world_theory_model=WTM,world_theory_model_aux=WTM aux")
+    parser.add_argument("--wtm-runs", default="world_theory_model=WTM")
     # The output folder name under runs/<experiment>/ (default "figures").
     parser.add_argument("--figures-dir", default="figures")
     args = parser.parse_args()

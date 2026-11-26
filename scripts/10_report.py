@@ -354,10 +354,9 @@ def main():
     parser.add_argument("--figures-dir", default="figures")
     # The World Models run and the WTM runs ("folder=label", comma separated; missing runs are skipped).
     parser.add_argument("--wm-run", default="world_models")
-    parser.add_argument("--wtm-runs", default="world_theory_model=WTM,world_theory_model_aux=WTM aux")
+    parser.add_argument("--wtm-runs", default="world_theory_model=WTM")
     # The ablation runs ("folder=label", comma separated), shown in a table of their own.
-    parser.add_argument("--ablations", default="ablation_normal_action_input=WTM with memory input [z a],"
-                                               "ablation_aux_weight1=WTM aux with weight 1")
+    parser.add_argument("--ablations", default="")
     args = parser.parse_args()
     if args.experiment_config is None:
         args.experiment_config = "configs/" + args.env + "/experiment.yaml"
@@ -382,6 +381,9 @@ def main():
     # The ablations get their own table, so they are never mixed with the three algorithms.
     ablations = []
     for entry in args.ablations.split(","):
+        # An empty list of ablations gives one empty entry: skip it.
+        if entry == "":
+            continue
         pieces = entry.strip().split("=", 1)
         ablations.append({"run": pieces[0], "label": pieces[1], "memory_log": "04_train_memory_" + pieces[0] + "_seed0.log"})
     html = html.replace("{{ABLATIONS}}", table_normal_world(experiment_dir, ablations, experiment_config["environment"]))

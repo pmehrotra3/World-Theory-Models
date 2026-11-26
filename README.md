@@ -4,19 +4,18 @@ World Models (Ha & Schmidhuber, 2018) and the World Theory Model (WTM), learned 
 Six tasks: CarRacing-v3 and five tasks of the DeepMind Control Suite. We compare the agents in the normal world, in
 worlds that break during an episode, and while they adapt to the break.
 
-## The three algorithms
+## The two algorithms
 
 Every agent is Vision (a VAE, 32 numbers per frame) -> Memory -> Controller (a linear map from [z, h] to the action,
-trained with CMA-ES in the real environment). Vision and the kind of controller are the same for all three. Only the
+trained with CMA-ES in the real environment). Vision and the kind of controller are the same for both. Only the
 memory differs.
 
 | `--algo` | Memory | After the world breaks |
 |---|---|---|
-| `world_models` | MDN-RNN | fine-tunes all weights |
-| `world_theory_model` | one learned rule per motor, with a setting and a link; predicts the next latent directly (`prediction: direct`) | repairs settings, links or rules, fine-tunes last |
-| `world_theory_model_aux` | the same, plus auxiliary heads during training (t+1, t+5, t+10), and the memory reads the raw action | the same repairs |
+| `world_models` | MDN-RNN with 5 mixture components, as in Ha & Schmidhuber (2018) | fine-tunes all weights |
+| `world_theory_model` | one learned rule per motor, with a setting and a link; predicts the next latent directly | repairs settings, links or rules, fine-tunes last |
 
-Each folder in `algorithms/` is self-contained and shares no code with the others.
+Each folder in `algorithms/` is self-contained and shares no code with the other.
 
 ## The tasks and the altered worlds
 
@@ -56,7 +55,7 @@ and `<Prefix>-<Change>-v0`.
     python scripts/02_train_vae.py --env $E
     python scripts/03_encode.py --env $E
     python scripts/03_encode.py --env $E --normal-world
-    python scripts/04_train_memory.py --env $E --algo world_models          # and the two WTM algorithms
+    python scripts/04_train_memory.py --env $E --algo world_models          # and --algo world_theory_model
     python scripts/05_train_controller.py --env $E --algo world_models     # CMA-ES in the real environment
     python scripts/06_evaluate.py --env $E --algo world_models             # add --env-id CheetahRunWM-FlipAll-v0 for an altered world
 
@@ -89,7 +88,7 @@ the typical one-step change, averaged over 10 open-loop steps.
 
 | Folder | Content |
 |---|---|
-| `algorithms/` | the three algorithms, each self-contained |
+| `algorithms/` | the two algorithms, each self-contained |
 | `envs/` | one folder per task: normal, randomized and altered worlds |
 | `configs/` | one folder per task: every size, count and learning rate |
 | `scripts/` | the pipeline, in order |
