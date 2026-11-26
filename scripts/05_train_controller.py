@@ -1,10 +1,7 @@
 # What this file is for:
-#   Stage 5 of the pipeline: train the controller C.
-#     --method ppo    PPO inside the dream of the chosen memory model (no real data is used),
-#     --method cmaes  the original CMA-ES training in the real env (used by BOTH algorithms for the final results).
+#   Stage 5 of the pipeline: train the linear controller C with CMA-ES in the real environment (both algorithms).
 # Which official file it ports:
-#   The CMA-ES method ports WorldModelsExperiments/carracing/train.py. The PPO method is ours
-#   (CleanRL PPO in a batched dream).
+#   WorldModelsExperiments/carracing/train.py.
 # Which scripts use it:
 #   Run it directly:  python scripts/05_train_controller.py --env cheetah_run --algo world_models --seed 0
 #   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
@@ -29,35 +26,24 @@ import torch
 
 
 # What it does:
-#   Collects the functions and classes of the chosen algorithm's own folder.
-#   (Each algorithm folder is self-contained, so nothing is shared between them.)
+#   Collects the helpers of the chosen algorithm's own folder (each algorithm folder is self-contained).
 # Inputs:
 #   algo: string, the name of a folder in algorithms/.
 # Returns:
-#   parts: dictionary with the helpers ("log_message", "load_config", "save_config", "load_series",
-#   "pick_device", "make_sequence_batch"), "load_memory_model", "collect_start_states", "DreamEnv",
-#   "ActorCritic", "train_ppo" and "save_policy".
+#   parts: dictionary with "log_message", "load_config", "save_config", "load_series", "pick_device",
+#   "make_sequence_batch" and "load_memory_model".
 def load_algorithm_parts(algo):
     # Check which algorithm was asked for.
     if algo == "world_models":
-        # World Models: everything comes from algorithms/world_models.
         from algorithms.world_models import data
         from algorithms.world_models.memory.mdn_rnn import load_memory_model
-        from algorithms.world_models.dream_env import collect_start_states, DreamEnv
-        from algorithms.world_models.ppo import ActorCritic, train_ppo, save_policy
     else:
-        # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
         from algorithms.world_theory_model.memory.wtm import load_memory_model
-        from algorithms.world_theory_model.dream_env import collect_start_states, DreamEnv
-        from algorithms.world_theory_model.controller.policy import ActorCritic
-        from algorithms.world_theory_model.ppo import train_ppo, save_policy
     # Put everything in one dictionary.
     parts = {"log_message": data.log_message, "load_config": data.load_config, "save_config": data.save_config,
              "load_series": data.load_series, "pick_device": data.pick_device,
-             "make_sequence_batch": data.make_sequence_batch, "load_memory_model": load_memory_model,
-             "collect_start_states": collect_start_states, "DreamEnv": DreamEnv, "ActorCritic": ActorCritic,
-             "train_ppo": train_ppo, "save_policy": save_policy}
+             "make_sequence_batch": data.make_sequence_batch, "load_memory_model": load_memory_model}
     # Give it back.
     return parts
 
@@ -74,66 +60,6 @@ def policy_file_name(policy_seed):
         return "policy.pt"
     # Extra runs carry their seed in the name.
     return "policy_s" + str(policy_seed) + ".pt"
-
-
-# What it does:
-#   Trains the controller with PPO inside the dream and saves it.
-# Inputs:
-#   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
-#   experiment_config: dictionary of configs/<environment>/experiment.yaml.
-# Returns: nothing.
-def train_with_ppo(args, parts, experiment_config):
-    # Shorter names for the helpers we use most.
-    log_message = parts["log_message"]
-    ppo_config = experiment_config["ppo"]
-    # The folders: shared data of this seed, and this algorithm's run folder.
-    experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
-    shared_dir = os.path.join(experiment_dir, "shared", str(args.seed))
-    run_name = args.algo
-    if args.run_name is not None:
-        run_name = args.run_name
-    run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
-    # Save the config used by this run.
-    parts["save_config"]({"seed": args.seed, "algo": args.algo, "method": args.method, "experiment": experiment_config},
-                         os.path.join(run_dir, "controller_config_used.yaml"))
-    # Seed the random numbers and choose the device.
-    torch.manual_seed(args.seed * 1000 + args.policy_seed)
-    random_generator = np.random.default_rng(args.seed * 1000 + args.policy_seed)
-    device = parts["pick_device"](experiment_config["compute"])
-    # Load the trained memory model M (its weights are not changed here).
-    model = parts["load_memory_model"](os.path.join(run_dir, "memory.pt"), device)
-    # Load the encoded series the dream starts come from (normal world for Phase 1).
-    series = parts["load_series"](os.path.join(shared_dir, ppo_config["start_series"]))
-    all_episodes = np.arange(len(series["mu"]))
-    # Build the pool of real start states (latent + memory).
-    log_message("collecting dream start states from " + ppo_config["start_series"] + " on " + str(device))
-    starts = parts["collect_start_states"](model, series, all_episodes, ppo_config["num_start_cuts"],
-                                           ppo_config["episodes_per_cut"], parts["make_sequence_batch"], device,
-                                           random_generator)
-    log_message("start pool: " + str(starts["z"].shape[0]) + " states")
-    # Build the dream and the policy.
-    if args.algo != "world_models":
-        # The WTM dream's noise mode ("none" or "vae") comes from the experiment config.
-        dream_env = parts["DreamEnv"](model, starts, ppo_config["num_dream_envs"], ppo_config["horizon"],
-                                      experiment_config["memory"]["wtm_dream_noise"],
-                                      experiment_config["memory"]["wtm_dream_temperature"])
-        log_message("wtm dream noise mode: " + experiment_config["memory"]["wtm_dream_noise"] + ", temperature "
-                    + str(experiment_config["memory"]["wtm_dream_temperature"]))
-    else:
-        dream_env = parts["DreamEnv"](model, starts, ppo_config["num_dream_envs"], ppo_config["horizon"])
-    feature_size = model.z_size + model.rnn_size
-    agent = parts["ActorCritic"](feature_size, model.action_size, ppo_config["hidden_size"],
-                                 experiment_config["environment"]["action_mapping"]).to(device)
-    # Open the CSV log and write its header.
-    log_file = open(os.path.join(run_dir, "ppo_train_log" + policy_file_name(args.policy_seed)[6:-3] + ".csv"), "w")
-    log_file.write("imagined_steps,mean_dream_reward,policy_loss,value_loss,entropy,approximate_kl\n")
-    # Train with PPO for the Phase 1 budget of imagined steps.
-    parts["train_ppo"](agent, dream_env, ppo_config, ppo_config["phase1_total_steps"], log_message, log_file)
-    log_file.close()
-    # Save the trained policy.
-    policy_path = os.path.join(run_dir, policy_file_name(args.policy_seed))
-    parts["save_policy"](agent, policy_path)
-    log_message("saved " + policy_path)
 
 
 # What it does:
@@ -203,9 +129,8 @@ def train_with_cmaes(args, parts, experiment_config):
 # Inputs: none (it reads the command line).   Returns: nothing.
 def main():
     # Read the command-line arguments.
-    parser = argparse.ArgumentParser(description="Train the controller (PPO in the dream, or CMA-ES).")
+    parser = argparse.ArgumentParser(description="Train the linear controller with CMA-ES.")
     parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
-    parser.add_argument("--method", choices=["ppo", "cmaes"], default="cmaes")
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
     # Another experiment config (None = configs/<environment>/experiment.yaml).
@@ -213,8 +138,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     # The run folder name under runs/<experiment>/ (default: the algorithm name). Used for variants.
     parser.add_argument("--run-name", default=None)
-    # Extra controller seed: a different PPO run on the SAME memory model, saved as policy_s<k>.pt
-    # (0 = the main run, saved as policy.pt). Used to measure the run-to-run noise of PPO.
+    # Extra controller seed on the SAME memory model, saved as policy_s<k>.pt (0 = the main run, saved as policy.pt).
     parser.add_argument("--policy-seed", type=int, default=0)
     # Worker processes for CMA-ES (None = the config value).
     parser.add_argument("--workers", type=int, default=None)
@@ -242,13 +166,8 @@ def main():
     # Get the chosen algorithm's own functions and read the experiment config.
     parts = load_algorithm_parts(args.algo)
     experiment_config = parts["load_config"](os.path.join(PROJECT_ROOT, args.experiment_config))
-    # Check which training method was asked for.
-    if args.method == "ppo":
-        # PPO inside the dream.
-        train_with_ppo(args, parts, experiment_config)
-    else:
-        # CMA-ES in the real environment (the original World Models training), for either algorithm.
-        train_with_cmaes(args, parts, experiment_config)
+    # CMA-ES in the real environment (the original World Models training), for either algorithm.
+    train_with_cmaes(args, parts, experiment_config)
 
 
 # Run the main function when this file is run directly.

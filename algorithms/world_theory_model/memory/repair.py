@@ -15,6 +15,10 @@
 
 # copy makes full copies of models, so a trial edit never changes the model being repaired.
 import copy
+# numpy gives the random numbers of the sampled repairs.
+import numpy as np
+# math gives exp for the sampling of repair candidates.
+import math
 # torch is PyTorch: tensors and automatic gradients.
 import torch
 
@@ -52,6 +56,9 @@ def measure_error(model, data):
 def accept_edit(new_error, base_error, limits):
     # How much the edit lowers the error.
     improvement = base_error - new_error
+    # Simplicity rule ("mdl"): every edit that lowers the error is made; the repair later keeps only the best prefix.
+    if limits.get("mode") == "mdl":
+        return improvement > 0.0
     # neotm.py line 787 — it must remove at least alpha (10%) of the excess error still left ...
     remaining_excess = max(base_error - limits["epsilon_0"], 1e-9)
     enough_of_remaining = improvement >= limits["alpha"] * remaining_excess
@@ -84,8 +91,8 @@ def holdout_error(model, limits):
 # Returns:
 #   True if the edit passes (or no check is active), else False.
 def passes_holdout(model, limits, repair_config):
-    # No held-out part (too few transitions, or the check is switched off): the edit passes.
-    if limits["holdout"] is None:
+    # No held-out part (too few transitions, or the check is switched off), or the simplicity rule decides later.
+    if limits["holdout"] is None or limits.get("mode") == "mdl":
         return True
     # Pass only if the held-out error dropped by at least the configured share.
     return holdout_error(model, limits) <= limits["holdout"]["error"] * (1.0 - repair_config["holdout_min_improvement"])
@@ -102,6 +109,63 @@ def update_holdout(model, limits):
 
 
 # What it does:
+#   The error that judges a repair as a whole: on the held-out last part of the buffer if there is one, else on the
+#   transitions the repair was fitted to.
+# Inputs:
+#   model: the model to measure.   limits: dictionary (see repair).
+# Returns:
+#   A float.
+def score_error(model, limits):
+    if limits["holdout"] is not None:
+        return holdout_error(model, limits)
+    return measure_error(model, limits["fit_data"])
+
+
+# What it does:
+#   Simplicity rule ("mdl"): after every kept edit, remember the model, the number of edits so far and its error, so
+#   that the repair can keep the best prefix at the end. Does nothing with the threshold rule.
+# Inputs:
+#   model: the model after the edit.   limits: dictionary (see repair).   edits: the list of kept edits.
+# Returns: nothing.
+def record_step(model, limits, edits):
+    if limits.get("mode") != "mdl":
+        return
+    limits["trace"].append({"model": copy.deepcopy(model), "edits": len(edits), "error": score_error(model, limits)})
+
+
+# What it does:
+#   Chooses one candidate edit. Without sampling: the one with the lowest error. With sampling (limits["rng"] set):
+#   a random one, more likely the lower its error (a softmax of the relative error with temperature T), as NEO's
+#   theory programmer samples primitives.
+# Inputs:
+#   candidates: list of dictionaries, each with "error".   limits: dictionary with "rng" (None or a numpy Generator)
+#   and "temperature".
+# Returns:
+#   One of the candidates, or None if there are none.
+def pick(candidates, limits):
+    if len(candidates) == 0:
+        return None
+    lowest = candidates[0]
+    for candidate in candidates:
+        if candidate["error"] < lowest["error"]:
+            lowest = candidate
+    if limits is None or limits.get("rng") is None:
+        return lowest
+    scale = max(lowest["error"], 1e-9) * limits["temperature"]
+    weights = []
+    for candidate in candidates:
+        weights.append(math.exp(-(candidate["error"] - lowest["error"]) / scale))
+    total = sum(weights)
+    threshold = limits["rng"].random() * total
+    running = 0.0
+    for index in range(len(candidates)):
+        running = running + weights[index]
+        if running >= threshold:
+            return candidates[index]
+    return candidates[-1]
+
+
+# What it does:
 #   Finds the swap of two action dimensions' links with the lowest error.
 #   (Ours, not in neotm.py: a crossed pair needs TWO single re-links, and the first one alone can make the
 #   error worse, so the one-at-a-time search can miss a swap. Trying the pair as one edit fixes that.)
@@ -109,9 +173,9 @@ def update_holdout(model, limits):
 #   model: the model being repaired.   data: the repair data.
 # Returns:
 #   best: None, or a dictionary with "error", "dimension", "rule", "second_dimension" and "second_rule".
-def find_best_swap(model, data):
-    # The best swap found so far: none yet.
-    best = None
+def find_best_swap(model, data, limits=None):
+    # Every possible swap, then choose one.
+    candidates = []
     # Go through every pair of different action dimensions.
     for first in range(model.action_size):
         for second in range(first + 1, model.action_size):
@@ -127,12 +191,11 @@ def find_best_swap(model, data):
             error = measure_error(model, data)
             model.link[first] = first_rule
             model.link[second] = second_rule
-            # Keep it if it is the lowest error so far.
-            if best is None or error < best["error"]:
-                best = {"error": error, "dimension": first, "rule": second_rule, "second_dimension": second,
-                        "second_rule": first_rule}
-    # Give the best swap back.
-    return best
+            # Remember the candidate.
+            candidates.append({"error": error, "dimension": first, "rule": second_rule, "second_dimension": second,
+                               "second_rule": first_rule})
+    # Give the chosen swap back (the lowest error unless sampling is on).
+    return pick(candidates, limits)
 
 
 # What it does:
@@ -142,9 +205,9 @@ def find_best_swap(model, data):
 # Returns:
 #   best: None, or a dictionary with "error", "dimension", "rule" (-1 means unlinked), and
 #   "second_dimension" = None (a single re-link moves only one dimension).
-def find_best_relink(model, data):
-    # The best re-link found so far: none yet.
-    best = None
+def find_best_relink(model, data, limits=None):
+    # Every possible re-link, then choose one.
+    candidates = []
     # neotm.py line 542 — try every action dimension ...
     for dimension in range(model.action_size):
         # neotm.py line 544 — ... with every option: the rules 0..m-1, or -1 for "no rule".
@@ -157,12 +220,11 @@ def find_best_relink(model, data):
             model.link[dimension] = rule
             error = measure_error(model, data)
             model.link[dimension] = old_rule
-            # neotm.py lines 558-559 — keep it if it is the lowest error so far.
-            if best is None or error < best["error"]:
-                best = {"error": error, "dimension": dimension, "rule": rule, "second_dimension": None,
-                        "second_rule": None}
-    # Give the best re-link back.
-    return best
+            # neotm.py lines 558-559 — remember the candidate.
+            candidates.append({"error": error, "dimension": dimension, "rule": rule, "second_dimension": None,
+                               "second_rule": None})
+    # Give the chosen re-link back (the lowest error unless sampling is on).
+    return pick(candidates, limits)
 
 
 # What it does:
@@ -180,10 +242,10 @@ def relink_stage(model, data, limits, repair_config, edits):
         # neotm.py line 537 — the error to beat this round.
         base_error = measure_error(model, data)
         # Find the best single re-link.
-        best = find_best_relink(model, data)
+        best = find_best_relink(model, data, limits)
         # Ours: also try swapping the links of two dimensions as ONE edit, if the config allows it.
         if repair_config["relink_try_swaps"]:
-            best_swap = find_best_swap(model, data)
+            best_swap = find_best_swap(model, data, limits)
             # Use the swap if it has a lower error than the best single re-link.
             if best_swap is not None and (best is None or best_swap["error"] < best["error"]):
                 best = best_swap
@@ -209,6 +271,7 @@ def relink_stage(model, data, limits, repair_config, edits):
                 update_holdout(model, limits)
                 edits.append({"type": "settings", "action_dimension": dimension, "rule": rule,
                               "error_before": base_error, "error_after": refit_error})
+                record_step(model, limits, edits)
                 continue
         # neotm.py lines 579-580 — stop if the best re-link does not clearly beat the base error.
         if best is None or not accept_edit(best["error"], base_error, limits):
@@ -230,6 +293,7 @@ def relink_stage(model, data, limits, repair_config, edits):
         if best["second_dimension"] is not None:
             edits.append({"type": "relink", "action_dimension": best["second_dimension"], "rule": best["second_rule"],
                           "error_before": base_error, "error_after": best["error"]})
+        record_step(model, limits, edits)
 
 
 # What it does:
@@ -255,8 +319,8 @@ def settings_stage(model, data, limits, repair_config, edits):
                 rows_in_use.append(rule)
         # neotm.py line 605 — candidates: every rule in use, plus the background row (row K).
         candidate_rows = rows_in_use + [model.num_slots]
-        # The best refit found so far this round: none yet.
-        best = None
+        # Every refit tried this round.
+        candidates = []
         for row in candidate_rows:
             # neotm.py lines 607-608 — skip rows already refitted in this stage.
             if row in fitted_rows:
@@ -269,9 +333,8 @@ def settings_stage(model, data, limits, repair_config, edits):
             model.theta = fitted_theta
             error = measure_error(model, data)
             model.theta = saved_theta
-            # neotm.py lines 620-621 — keep it if it is the lowest error so far.
-            if best is None or error < best["error"]:
-                best = {"error": error, "row": row, "theta": fitted_theta}
+            # neotm.py lines 620-621 — remember the candidate.
+            candidates.append({"error": error, "row": row, "theta": fitted_theta})
         # Ours: also try refitting every rule in use and the background TOGETHER as one edit (for example, every motor
         # weaker at once), once per stage. One row at a time, each refit alone may explain too little to be kept.
         if round_index == 0 and repair_config["settings_try_all_rows"]:
@@ -282,8 +345,9 @@ def settings_stage(model, data, limits, repair_config, edits):
             model.theta = fitted_theta
             error = measure_error(model, data)
             model.theta = saved_theta
-            if best is None or error < best["error"]:
-                best = {"error": error, "row": "all", "rows": all_rows, "theta": fitted_theta}
+            candidates.append({"error": error, "row": "all", "rows": all_rows, "theta": fitted_theta})
+        # Choose one refit (the lowest error unless sampling is on).
+        best = pick(candidates, limits)
         # neotm.py lines 623-624 — stop if nothing was tried or the best refit does not clearly help.
         if best is None or not accept_edit(best["error"], base_error, limits):
             break
@@ -299,6 +363,7 @@ def settings_stage(model, data, limits, repair_config, edits):
             fitted_rows.extend(best["rows"])
             edits.append({"type": "settings", "action_dimension": -1, "rule": "all",
                           "error_before": base_error, "error_after": best["error"]})
+            record_step(model, limits, edits)
             continue
         fitted_rows.append(best["row"])
         # Log the edit. The background row is logged with rule = "background" and no action dimension.
@@ -308,6 +373,7 @@ def settings_stage(model, data, limits, repair_config, edits):
         else:
             edits.append({"type": "settings", "action_dimension": int((model.link == best["row"]).nonzero()[0]),
                           "rule": best["row"], "error_before": base_error, "error_after": best["error"]})
+        record_step(model, limits, edits)
 
 
 # What it does:
@@ -380,8 +446,8 @@ def new_rule_stage(model, data, limits, repair_config, edits):
 def add_one_new_rule(model, data, limits, repair_config, edits):
     # neotm.py line 648 — the current error.
     base_error = measure_error(model, data)
-    # neotm.py lines 652-653 — if less than 20% of the original excess is left, there is nothing to add.
-    if base_error - limits["epsilon_0"] <= repair_config["stop_fraction"] * limits["E0"]:
+    # neotm.py lines 652-653 — if less than 20% of the original excess is left, there is nothing to add (threshold rule only).
+    if limits.get("mode") != "mdl" and base_error - limits["epsilon_0"] <= repair_config["stop_fraction"] * limits["E0"]:
         return model
     # neotm.py lines 661-663 — the rule slots nobody uses: where the new rule can go.
     free_slots = []
@@ -391,8 +457,8 @@ def add_one_new_rule(model, data, limits, repair_config, edits):
     # neotm.py lines 667-668 — give up if no slot is free.
     if len(free_slots) == 0:
         return model
-    # Try a new rule for every linked action dimension and remember the best trial.
-    best = None
+    # Try a new rule for every linked action dimension, then choose one trial.
+    candidates = []
     for dimension in range(model.action_size):
         # neotm.py line 667 — an unlinked dimension has no rule to copy.
         if int(model.link[dimension]) < 0:
@@ -401,13 +467,14 @@ def add_one_new_rule(model, data, limits, repair_config, edits):
         trial = train_new_rule(model, data, dimension, free_slots[0], repair_config)
         # neotm.py line 701 — measure the error with the new rule.
         error = measure_error(trial, data)
-        if best is None or error < best["error"]:
-            best = {"error": error, "dimension": dimension, "trial": trial}
+        candidates.append({"error": error, "dimension": dimension, "trial": trial})
+    best = pick(candidates, limits)
     # neotm.py lines 704-706 — keep the new rule only if it clearly helps (also on the held-out transitions).
     if best is not None and accept_edit(best["error"], base_error, limits) and passes_holdout(best["trial"], limits, repair_config):
         edits.append({"type": "new_rule", "action_dimension": best["dimension"], "rule": free_slots[0],
                       "error_before": base_error, "error_after": best["error"]})
         update_holdout(best["trial"], limits)
+        record_step(best["trial"], limits, edits)
         return best["trial"]
     # neotm.py line 708 — otherwise return the model unchanged.
     return model
@@ -515,6 +582,7 @@ def fine_tune_stage(model, data, limits, repair_config, edits):
         update_holdout(best_model, limits)
         edits.append({"type": "fine_tune", "action_dimension": -1, "rule": "lr " + str(best_learning_rate),
                       "error_before": start_error, "error_after": best_error})
+        record_step(best_model, limits, edits)
     # Give the best model back.
     return best_model
 
@@ -587,12 +655,12 @@ def add_spare_slots(model, spare_rules):
 #   model: the pre-change WorldTheoryModel (never changed).
 #   data: the repair data (see the top of this file).   repair_config: the "repair" config section.
 #   start_model: None (start from the pre-change model) or an already repaired model to continue from
-#   (the previous round's result).
+#   (the previous round's result).   rng: None (deterministic) or a numpy Generator (sample the edits, see pick).
 # Returns:
 #   repaired: the repaired model (a copy).
 #   edits: list of dictionaries, one per kept edit: "type", "action_dimension", "rule", "error_before",
 #   "error_after".
-def repair(model, data, repair_config, start_model=None):
+def repair(model, data, repair_config, start_model=None, rng=None):
     # neotm.py lines 775-778 — work on a full copy with every parameter frozen.
     if start_model is None:
         start_model = model
@@ -619,16 +687,30 @@ def repair(model, data, repair_config, start_model=None):
     fit_error = measure_error(repaired, fit_data)
     excess_before = max(fit_error - epsilon_0, repair_config["min_excess_fraction"] * fit_error, 1e-9)
     limits = {"epsilon_0": epsilon_0, "E0": excess_before, "alpha": repair_config["alpha"], "beta": repair_config["beta"],
-              "holdout": holdout}
+              "holdout": holdout, "fit_data": fit_data, "mode": repair_config["acceptance"], "rng": rng,
+              "temperature": repair_config["sample_temperature"]}
+    # Simplicity rule: the repair path starts with the unrepaired model (zero edits).
+    limits["trace"] = [{"model": copy.deepcopy(repaired), "edits": 0, "error": score_error(repaired, limits)}]
     # Algorithm 1 line 2 — try the kinds of edit in the configured order.
     for edit_type in repair_config["edit_order"]:
         repaired = run_stage(edit_type, repaired, fit_data, limits, repair_config, edits)
         # The next stage must beat the model as it is now on the held-out part.
         update_holdout(repaired, limits)
-        # Algorithm 1 lines 7-8 — stop as soon as less than 20% of the original excess error remains.
+        # Algorithm 1 lines 7-8 — stop as soon as less than 20% of the original excess error remains (threshold rule).
         remaining_excess = measure_error(repaired, fit_data) - epsilon_0
-        if remaining_excess < repair_config["stop_fraction"] * excess_before:
+        if limits["mode"] != "mdl" and remaining_excess < repair_config["stop_fraction"] * excess_before:
             break
+    # Simplicity rule (NEO, Eq. 5): of the repair path, keep the prefix of k edits with the lowest lambda^k x error.
+    if limits["mode"] == "mdl":
+        best_step = limits["trace"][0]
+        best_cost = best_step["error"]
+        for step in limits["trace"]:
+            cost = (repair_config["mdl_lambda"] ** step["edits"]) * step["error"]
+            if cost < best_cost:
+                best_cost = cost
+                best_step = step
+        repaired = best_step["model"]
+        edits = edits[: best_step["edits"]]
     # Give the repaired model and the edit log back.
     return repaired, edits
 
@@ -643,6 +725,10 @@ def repair(model, data, repair_config, start_model=None):
 # Returns:
 #   repaired: the kept model.   edits: its edit log ("continue_previous" first if it continued).
 def repair_with_previous(model, data, repair_config, previous=None):
+    # Sample and vote (NEO's test-time search): with few enough transitions, many sampled repairs are made and the theory
+    # most of them agree on is kept.
+    if repair_config["vote_samples"] > 1 and data["count"] <= repair_config["vote_max_transitions"]:
+        return repair_by_vote(model, data, repair_config, previous)
     repaired, edits = repair(model, data, repair_config)
     # Without a previous model, or too few transitions to hold any out, the fresh repair is kept.
     if previous is None or not repair_config["holdout_check"] or data["count"] < repair_config["holdout_min_transitions"]:
@@ -653,3 +739,61 @@ def repair_with_previous(model, data, repair_config, previous=None):
     if holdout_error(continued, limits) < holdout_error(repaired, limits):
         return continued, [{"type": "continue_previous"}] + continued_edits
     return repaired, edits
+
+
+# What it does:
+#   The theory a repair arrived at, as a short text: the links, and which settings, new rules and fine-tunes it used.
+#   Two repairs with the same text explain the world the same way.
+# Inputs:
+#   model: a repaired model.   edits: its edit log.
+# Returns:
+#   A string.
+def theory_signature(model, edits):
+    pieces = ["links" + str(model.link.tolist())]
+    for edit in edits:
+        if edit["type"] in ["settings", "new_rule", "fine_tune"]:
+            pieces.append(edit["type"] + ":" + str(edit["action_dimension"]) + ":" + str(edit["rule"]))
+    pieces = sorted(pieces)
+    return "|".join(pieces)
+
+
+# What it does:
+#   Sample and vote: makes the deterministic repair and vote_samples - 1 sampled repairs from each start (the pre-change
+#   model and, if there is one, the previous round's model), and keeps the theory that most of them reached. Ties go to
+#   the lower error on the held-out part (or on the buffer when there are too few transitions to hold any out).
+# Inputs:
+#   model: the pre-change model.   data: the repair data.   repair_config: the "repair" config section.
+#   previous: None, or the previous round's repaired model.
+# Returns:
+#   repaired: the kept model.   edits: its edit log ("continue_previous" first if it came from the previous model).
+def repair_by_vote(model, data, repair_config, previous):
+    starts = [["base", None]]
+    if previous is not None:
+        starts.append(["previous", previous])
+    results = []
+    for start_name, start_model in starts:
+        for sample_index in range(repair_config["vote_samples"]):
+            rng = None
+            if sample_index > 0:
+                rng = np.random.default_rng(sample_index)
+            repaired, edits = repair(model, data, repair_config, start_model=start_model, rng=rng)
+            results.append({"start": start_name, "model": repaired, "edits": edits,
+                            "signature": theory_signature(repaired, edits)})
+    # Count how many repairs reached each theory.
+    votes = {}
+    for result in results:
+        votes[result["signature"]] = votes.get(result["signature"], 0) + 1
+    # The error used to break ties.
+    tie_limits = {"holdout": None, "fit_data": data}
+    if data["count"] >= repair_config["holdout_min_transitions"]:
+        tie_limits["holdout"] = {"full_data": data, "num_heldout": max(1, int(data["count"] * repair_config["holdout_fraction"]))}
+    best = None
+    for result in results:
+        result["votes"] = votes[result["signature"]]
+        result["error"] = score_error(result["model"], tie_limits)
+        if best is None or result["votes"] > best["votes"] or (result["votes"] == best["votes"] and result["error"] < best["error"]):
+            best = result
+    edits = [{"type": "vote", "action_dimension": -1, "rule": str(best["votes"]) + "/" + str(len(results))}] + best["edits"]
+    if best["start"] == "previous":
+        edits = [{"type": "continue_previous"}] + edits
+    return best["model"], edits

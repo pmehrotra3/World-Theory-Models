@@ -95,7 +95,6 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
         from algorithms.world_models.memory.mdn_rnn import load_memory_model, save_memory_model
         from algorithms.world_models.dream_env import DreamEnv
-        from algorithms.world_models.ppo import train_ppo, save_policy, load_policy
         from algorithms.world_models.real_env import evaluate_policy, load_agent
         from algorithms.world_models.controller.linear import LinearController
         from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
@@ -105,7 +104,6 @@ def load_algorithm_parts(algo):
         from algorithms.world_theory_model.vision.vae import load_vae, frames_to_tensor
         from algorithms.world_theory_model.memory.wtm import load_memory_model, save_memory_model
         from algorithms.world_theory_model.dream_env import DreamEnv
-        from algorithms.world_theory_model.ppo import train_ppo, save_policy, load_policy
         from algorithms.world_theory_model.real_env import evaluate_policy, load_agent
         from algorithms.world_theory_model.controller.linear import LinearController
         from algorithms.world_theory_model.controller.cmaes import adapt_in_dream, save_controller
@@ -114,8 +112,8 @@ def load_algorithm_parts(algo):
              "load_series": data.load_series, "pick_device": data.pick_device,
              "make_sequence_batch": data.make_sequence_batch, "load_vae": load_vae,
              "frames_to_tensor": frames_to_tensor, "load_memory_model": load_memory_model,
-             "save_memory_model": save_memory_model, "DreamEnv": DreamEnv, "train_ppo": train_ppo,
-             "save_policy": save_policy, "load_policy": load_policy, "evaluate_policy": evaluate_policy,
+             "save_memory_model": save_memory_model, "DreamEnv": DreamEnv,
+             "evaluate_policy": evaluate_policy,
              "load_agent": load_agent, "LinearController": LinearController, "adapt_in_dream": adapt_in_dream,
              "save_controller": save_controller}
     # Give it back.
@@ -127,7 +125,7 @@ def load_algorithm_parts(algo):
 # Inputs:
 #   parts: the algorithm parts.   paths: dictionary with "vae", "memory", "policy".   device: torch.device.
 # Returns:
-#   agent: the controller (ActorCritic or LinearController), on the device.
+#   agent: the linear controller (LinearController), on the device.
 def load_controller(parts, paths, device):
     # real_env.load_agent knows both checkpoint formats; only the controller is needed here.
     vae, memory, agent = parts["load_agent"](paths, device)
@@ -229,13 +227,9 @@ def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploratio
                 # Exploration: a uniformly random action, the same for both algorithms (fixed seeds).
                 random_action = random_environment_action(exploration, driver["environment_config"])
                 action_tensor = torch.tensor([random_action], dtype=torch.float32)
-            elif is_linear(agent, parts):
+            else:
                 # The linear controller has no sampling: its action is its only action.
                 action_tensor = agent.deterministic_env_action(features)
-            else:
-                # A PPO policy: its own action with its sampling noise (this is real data collection).
-                gaussian_action, log_prob, entropy, value = agent.get_action_and_value(features)
-                action_tensor = agent.to_env_action(gaussian_action)
             # Update the memory with (z, action).
             next_state = memory.observe(driver["z"], action_tensor, driver["state"])
         # Step the real environment.
@@ -372,13 +366,8 @@ def finetune_policy(parts, adapted, starts, paths, experiment_config, device, ro
         parts["save_controller"](best_parameters, best_fitness, round_dir, "policy", agent.input_size, agent.action_size,
                                  agent.action_mapping)
         return agent
-    # A PPO policy: fine-tune with PPO in the adapted dream.
-    ppo_config = experiment_config["ppo"]
-    dream_env = parts["DreamEnv"](adapted, starts, ppo_config["num_dream_envs"], ppo_config["horizon"])
-    parts["train_ppo"](agent, dream_env, ppo_config, ppo_config["phase2_total_steps"], parts["log_message"], None)
-    parts["save_policy"](agent, os.path.join(round_dir, "policy.pt"))
-    # Give the policy back.
-    return agent
+    # Only the linear controller is used.
+    raise ValueError("not a linear controller: " + paths["policy"])
 
 
 # What it does:
@@ -470,7 +459,10 @@ def run_round(context, data):
     #     changed, the agent is the same as in the last unchanged round, so that evaluation is reused.
     #     (The controller reads h from the memory model, so a changed model must be evaluated again even when
     #     the controller itself is kept: with adapt_controller false this is the whole point of Figure 2.)
-    if not policy_was_finetuned and not changed and context["unchanged_returns"] is not None:
+    if args.skip_returns:
+        # Prediction-only experiments: no real evaluation episodes (the return is written as "nan").
+        returns = [float("nan")]
+    elif not policy_was_finetuned and not changed and context["unchanged_returns"] is not None:
         returns = context["unchanged_returns"]
     else:
         seeds = []
@@ -601,7 +593,10 @@ def build_context(args, parts):
     run_dir = os.path.join(experiment_dir, run_name, str(args.seed))
     # The WTM repair config; the optional flag puts the re-link edit first.
     repair_file = "world_theory_model.yaml"
-    repair_config = parts["load_config"](os.path.join(PROJECT_ROOT, "configs", args.env, repair_file))["repair"]
+    repair_path = os.path.join(PROJECT_ROOT, "configs", args.env, repair_file)
+    if args.repair_config is not None:
+        repair_path = os.path.join(PROJECT_ROOT, args.repair_config)
+    repair_config = parts["load_config"](repair_path)["repair"]
     run_name = args.change
     if args.relink_first:
         repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
@@ -676,6 +671,10 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     # WTM only: try the re-link edit before the settings edit.
     parser.add_argument("--relink-first", action="store_true")
+    # WTM only: another World Theory Model config to take the repair section from (None = configs/<env>/world_theory_model.yaml).
+    parser.add_argument("--repair-config", default=None)
+    # Skip the real evaluation episodes of every round (for experiments that only compare predictions).
+    parser.add_argument("--skip-returns", action="store_true")
     # The run folder name under runs/<experiment>/ (default: the algorithm name).
     parser.add_argument("--run-name", default=None)
     args = parser.parse_args()

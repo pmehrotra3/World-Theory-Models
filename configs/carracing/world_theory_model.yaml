@@ -61,6 +61,17 @@ fit_theta:
 repair:
   # Order of the edits. The other supported order is: relink, settings, new_rule, fine_tune.
   edit_order: [settings, relink, new_rule, fine_tune]
+  # How an edit is accepted: "thresholds" (Eq. 14 with alpha and beta, the held-out check and the stop fraction) or
+  # "mdl" (NEO's simplicity rule: make every edit that lowers the error, then keep the prefix of k edits with the lowest
+  # mdl_lambda^k x held-out error).
+  acceptance: thresholds
+  mdl_lambda: 1.05
+  # Sample and vote (NEO's test-time search): this many repairs per start, the first deterministic, the rest sampled
+  # with a softmax of the relative error (sample_temperature); the theory most of them reach is kept. 1 = off. Only up to
+  # vote_max_transitions transitions (after that the repair is unambiguous and slow).
+  vote_samples: 1
+  sample_temperature: 0.05
+  vote_max_transitions: 500
   # Spare rule slots given to the model at repair time: "motors" = one per action dimension, so every dimension can
   # get its own new rule (training used num_spare_codes; spare slots are never trained, so more can be added later).
   spare_rules_at_repair: motors

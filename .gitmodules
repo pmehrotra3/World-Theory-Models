@@ -1,3 +1,3 @@
 [submodule "references/WorldModelsExperiments"]
-	path = references/WorldModelsExperiments
+	path = .claude/references/WorldModelsExperiments
 	url = https://github.com/hardmaru/WorldModelsExperiments.git

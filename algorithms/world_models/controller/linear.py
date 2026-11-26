@@ -5,7 +5,7 @@
 #   Port of WorldModelsExperiments/carracing/model.py (class Model: get_action, set_model_params).
 # Which scripts use it:
 #   scripts/01_collect.py (random policy), algorithms/world_models/controller/cmaes.py,
-#   scripts/06_evaluate.py, tests/test_port.py. algorithms/world_models/ppo.py reuses map_raw_action_to_env_action.
+#   scripts/06_evaluate.py, tests/test_port.py.
 
 # numpy handles arrays of numbers.
 import numpy as np

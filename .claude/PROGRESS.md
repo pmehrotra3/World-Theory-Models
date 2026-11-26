@@ -3,6 +3,9 @@
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
 - mild_cheetah.sh (PID 2828494, log runs/logs/mild_cheetah.log, end "ALL DONE (mild_cheetah)"): the paper's one-motor worlds Disable0,
   Weak3, Swap03 (+relink-first), Flip0, LowFriction; WM and main WTM, fixed code; old mild results archived; then 11.
+- stages123.sh (PID 3017185, log runs/logs/stages123.log, end "ALL DONE (stages123)"): WAITS for mild_cheetah AND for
+  .claude/jobs/CODE_SYNCED_STAGES. TODO when mild_cheetah ends: rsync algorithms scripts configs tests to faistos, then
+  touch ~/world_theory_models/.claude/jobs/CODE_SYNCED_STAGES. Plan: .claude/EXPERIMENT_PLAN.md.
 - Older notes (finished chains):
 - USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
   if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
@@ -278,6 +281,13 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-11-26 16:55 CST - User agreed to a STAGED plan (.claude/EXPERIMENT_PLAN.md): dev task cheetah, test tasks the other 4; keep a stage
+  only if mean fair 10-step error at n=20 and 500 drops >=10%. CODED (laptop, unsynced): stage 2 MDL (acceptance: mdl, keep the prefix
+  argmin mdl_lambda^k x held-out error), stage 3 sample-and-vote (vote_samples, softmax over candidate errors, theory_signature vote),
+  07 --repair-config and --skip-returns, stage configs configs/cheetah_run/stages/. Queued stages123 (waits for mild + sync marker).
+- 2026-11-26 16:34 CST - tick: mild_cheetah alive (10 min), no errors. WM Swap03 done (07's own n=10000 3.18); WTM Swap03 relink-first at n=20
+  already 0.78, settings-first n=20 3.04. Laptop repo cleaned (runs/ removed from git, data in trash/), aux code removed; user read the NEO
+  paper (Learning to Theorize, ICML 2026); proposed: sample-and-vote repairs + MDL rule; waiting for the user's go. Disk 10 GB.
 - 2026-11-26 16:55 CST - User: check more rules/codebooks, take ideas from the paper. FOUND: only 2 spare rule slots (FlipAll needs up to 6)
   and new_rule_stage added at most ONE rule per repair (paper says repeat) -> FlipAll fell back to fine-tune. CODED on the laptop, NOT
   synced (mild_cheetah is running and must keep one code version): spare slots added at repair time (spare_rules_at_repair: motors),

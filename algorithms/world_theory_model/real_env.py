@@ -25,7 +25,6 @@ import envs
 # The three parts of the agent and their loaders.
 from algorithms.world_theory_model.vision.vae import load_vae, frames_to_tensor
 from algorithms.world_theory_model.memory.wtm import load_memory_model
-from algorithms.world_theory_model.ppo import load_policy
 from algorithms.world_theory_model.controller.linear import LinearController
 
 
@@ -52,7 +51,8 @@ def load_agent(paths, device):
         agent.set_parameters_from_vector(checkpoint["parameters"].cpu().numpy())
         agent = agent.to(device)
     else:
-        agent = load_policy(paths["policy"], device)
+        # Only the linear CMA-ES controller is used.
+        raise ValueError("not a linear controller file: " + paths["policy"])
     # Give the three parts back.
     return vae, memory, agent
 
@@ -76,17 +76,8 @@ def agent_step(observation, vae, memory, agent, state, deterministic):
         z = vae.sample_z(mu, logvar)
         # Official: model.py line 99 — the features are [z, h]. Shape (1, 288).
         features = torch.cat([z, state[0]], dim=1)
-        # Choose the action with the PPO policy.
-        if deterministic:
-            # The mean action, without sampling noise (used for evaluation).
-            action_tensor = agent.deterministic_env_action(features)
-        elif isinstance(agent, LinearController):
-            # The linear controller has no sampling: its action is deterministic.
-            action_tensor = agent.deterministic_env_action(features)
-        else:
-            # A sampled action (used when collecting data with the current policy).
-            gaussian_action, log_prob, entropy, value = agent.get_action_and_value(features)
-            action_tensor = agent.to_env_action(gaussian_action)
+        # The linear controller's action (it has no sampling noise).
+        action_tensor = agent.deterministic_env_action(features)
         # Official: model.py line 116 — update the memory with (z, action).
         next_state = memory.observe(z, action_tensor, state)
     # Turn the action and the latents into numpy arrays.
