@@ -1,0 +1,18 @@
+[2026-11-24 16:54:45] the world changed to LowFriction after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:55:04] evaluated 10/50 episodes in HopperStandWM-LowFriction-v0, mean return so far 117.9
+[2026-11-24 16:55:09] evaluated 20/50 episodes in HopperStandWM-LowFriction-v0, mean return so far 128.9
+[2026-11-24 16:55:14] evaluated 30/50 episodes in HopperStandWM-LowFriction-v0, mean return so far 125.1
+[2026-11-24 16:55:25] evaluated 40/50 episodes in HopperStandWM-LowFriction-v0, mean return so far 124.0
+[2026-11-24 16:55:30] evaluated 50/50 episodes in HopperStandWM-LowFriction-v0, mean return so far 110.3
+[2026-11-24 16:55:31] ROUND n=0 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [], 46.2 s
+[2026-11-24 16:55:31] ROUND n=1 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:55:38] ROUND n=5 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 6.5 s
+[2026-11-24 16:55:43] ROUND n=20 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 4.5 s
+[2026-11-24 16:55:49] ROUND n=50 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 5.2 s
+[2026-11-24 16:55:57] ROUND n=100 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 5.0 s
+[2026-11-24 16:56:02] ROUND n=500 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 2.6 s
+[2026-11-24 16:56:32] ROUND n=2500 world_models LowFriction: held-out 1-step error 2.8061, rollout error 3.7128, native error 3.14544, reward error 0.00294, real return 110.3 +- 81.0, edits [no_fine_tune], 5.3 s

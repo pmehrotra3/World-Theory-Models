@@ -1,0 +1,50 @@
+[2026-11-25 01:37:06] CMA-ES in the real env for world_models: population 64, 4 episodes per candidate, 20 generations, 16 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 1734 (seed=1, Wed Nov 25 01:37:06 2026)
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+WARNING:absl:compiler attribute 'settotalmass' is deprecated and will be removed in a future release: scale the masses and densities in the model, or call mj_setTotalmass and mj_setConst on the compiled model
+[2026-11-25 01:38:51] generation 1/20: population mean return 5.6, best 7.6, mean episode length 500, 105 s (1.7 min total)
+[2026-11-25 01:41:05] EVAL generation 2: mean solution on 64 episodes = 6.4 (best so far 6.4)
+[2026-11-25 01:41:05] generation 2/20: population mean return 5.9, best 8.4, mean episode length 500, 134 s (4.0 min total)
+[2026-11-25 01:42:49] generation 3/20: population mean return 6.7, best 11.1, mean episode length 500, 104 s (5.7 min total)
+[2026-11-25 01:45:19] EVAL generation 4: mean solution on 64 episodes = 10.6 (best so far 10.6)
+[2026-11-25 01:45:19] generation 4/20: population mean return 8.1, best 16.9, mean episode length 500, 150 s (8.2 min total)
+[2026-11-25 01:47:04] generation 5/20: population mean return 10.8, best 19.0, mean episode length 500, 105 s (9.9 min total)
+[2026-11-25 01:49:25] EVAL generation 6: mean solution on 64 episodes = 16.8 (best so far 16.8)
+[2026-11-25 01:49:25] generation 6/20: population mean return 14.1, best 20.9, mean episode length 500, 141 s (12.3 min total)
+[2026-11-25 01:51:35] generation 7/20: population mean return 16.4, best 24.8, mean episode length 500, 131 s (14.5 min total)
+[2026-11-25 01:54:04] EVAL generation 8: mean solution on 64 episodes = 20.7 (best so far 20.7)
+[2026-11-25 01:54:04] generation 8/20: population mean return 19.1, best 24.5, mean episode length 500, 149 s (17.0 min total)
+[2026-11-25 01:55:55] generation 9/20: population mean return 20.6, best 24.5, mean episode length 500, 111 s (18.8 min total)
+[2026-11-25 01:58:10] EVAL generation 10: mean solution on 64 episodes = 25.5 (best so far 25.5)
+[2026-11-25 01:58:10] generation 10/20: population mean return 22.7, best 28.3, mean episode length 500, 135 s (21.1 min total)
+[2026-11-25 02:00:13] generation 11/20: population mean return 24.6, best 36.0, mean episode length 500, 123 s (23.1 min total)
+[2026-11-25 02:02:34] EVAL generation 12: mean solution on 64 episodes = 32.1 (best so far 32.1)
+[2026-11-25 02:02:34] generation 12/20: population mean return 27.8, best 37.8, mean episode length 500, 141 s (25.5 min total)
+[2026-11-25 02:04:35] generation 13/20: population mean return 29.9, best 38.1, mean episode length 500, 121 s (27.5 min total)
+[2026-11-25 02:07:06] EVAL generation 14: mean solution on 64 episodes = 38.4 (best so far 38.4)
+[2026-11-25 02:07:06] generation 14/20: population mean return 32.5, best 39.9, mean episode length 500, 152 s (30.0 min total)
+[2026-11-25 02:09:05] generation 15/20: population mean return 35.5, best 42.7, mean episode length 500, 119 s (32.0 min total)
+[2026-11-25 02:11:36] EVAL generation 16: mean solution on 64 episodes = 43.2 (best so far 43.2)
+[2026-11-25 02:11:36] generation 16/20: population mean return 37.3, best 45.4, mean episode length 500, 151 s (34.5 min total)
+[2026-11-25 02:13:43] generation 17/20: population mean return 39.9, best 51.7, mean episode length 500, 127 s (36.6 min total)
+[2026-11-25 02:16:18] EVAL generation 18: mean solution on 64 episodes = 53.0 (best so far 53.0)
+[2026-11-25 02:16:18] generation 18/20: population mean return 43.5, best 60.8, mean episode length 500, 155 s (39.2 min total)
+[2026-11-25 02:18:26] generation 19/20: population mean return 46.6, best 60.0, mean episode length 500, 128 s (41.3 min total)
+[2026-11-25 02:21:05] EVAL generation 20: mean solution on 64 episodes = 58.6 (best so far 58.6)
+[2026-11-25 02:21:05] generation 20/20: population mean return 48.9, best 66.9, mean episode length 500, 159 s (44.0 min total)
+[2026-11-25 02:21:08] best CMA-ES controller: 58.6 -> saved as policy.pt
+[2026-11-25 02:21:08] DONE

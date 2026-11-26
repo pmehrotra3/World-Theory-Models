@@ -109,9 +109,9 @@ for STEP in $STEPS; do
         for C in $CHANGES; do run 07_${A}_$C scripts/07_adapt.py --env $ENV --algo $A --change $C; done
       done ;;
     test)
-      for C in $CHANGES; do run 11_$C scripts/11_matched_heldout.py --env $ENV --change $C; done ;;
+      for C in $CHANGES; do run 08_fair_test_$C scripts/08_fair_test.py --env $ENV --change $C; done ;;
     figures)
-      run 08_figures scripts/08_figures.py --env $ENV ;;
+      run 09_figures scripts/09_figures.py --env $ENV ;;
     *)
       echo "unknown step: $STEP"
       exit 1 ;;

@@ -3,7 +3,7 @@
 # Which official file it ports:
 #   WorldModelsExperiments/carracing/train.py.
 # Which scripts use it:
-#   Run it directly:  python scripts/05_train_controller.py --env cheetah_run --algo world_models --seed 0
+#   Run it directly:  python scripts/05_train_controller.py --env cheetah_run --algo world_models
 #   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
 
 # argparse reads the command-line arguments.

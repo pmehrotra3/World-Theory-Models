@@ -1,0 +1,33 @@
+[2026-11-23 23:57:27] the world changed to SwapPedals after 60 warm-up steps
+[2026-11-23 23:58:13] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 23:58:14] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 23:58:15] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 23:58:16] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 23:58:26] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 23:58:27] ROUND n=0 wtm SwapPedals: held-out 1-step error 0.0023, rollout error 0.0378, native error 0.03637, reward error 0.0381, real return -93.0 +- 0.6, edits [], 59.8 s
+[2026-11-23 23:58:40] ROUND n=1 wtm SwapPedals: held-out 1-step error 0.0023, rollout error 0.0378, native error 0.03637, reward error 0.0381, real return -93.0 +- 0.6, edits [], 13.2 s
+[2026-11-23 23:59:30] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-23 23:59:31] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 23:59:32] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 23:59:34] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 23:59:44] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 23:59:44] ROUND n=5 wtm SwapPedals: held-out 1-step error 0.0042, rollout error 0.1328, native error 0.04173, reward error 0.0381, real return -93.0 +- 0.6, edits [settings:dim-1->rulebackground], 63.9 s
+[2026-11-24 00:00:53] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:00:54] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-24 00:00:55] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:00:56] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:01:06] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-24 00:01:07] ROUND n=20 wtm SwapPedals: held-out 1-step error 0.0042, rollout error 0.133, native error 0.71393, reward error 0.0381, real return -93.0 +- 0.6, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 82.2 s
+[2026-11-24 00:02:59] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-24 00:03:00] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-24 00:03:01] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-24 00:03:02] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:03:11] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-24 00:03:12] ROUND n=50 wtm SwapPedals: held-out 1-step error 0.0042, rollout error 0.1363, native error 0.55301, reward error 0.0381, real return -93.0 +- 0.6, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 125.0 s
+[2026-11-24 00:06:06] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.3
+[2026-11-24 00:06:07] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:06:07] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:06:08] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-24 00:06:16] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-24 00:06:16] ROUND n=100 wtm SwapPedals: held-out 1-step error 0.0038, rollout error 0.1165, native error 0.24638, reward error 0.0381, real return -93.0 +- 0.6, edits [settings:dim-1->rulebackground;settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 184.1 s
+[2026-11-24 00:06:16] DONE

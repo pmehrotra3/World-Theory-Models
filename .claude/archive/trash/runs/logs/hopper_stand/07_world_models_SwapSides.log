@@ -1,0 +1,35 @@
+[2026-11-25 04:18:58] the world changed to SwapSides after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 04:19:24] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 3.0
+[2026-11-25 04:19:32] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.9
+[2026-11-25 04:19:39] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.5
+[2026-11-25 04:19:51] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.2
+[2026-11-25 04:20:11] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.0
+[2026-11-25 04:20:11] ROUND n=0 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [], 72.7 s
+[2026-11-25 04:20:12] ROUND n=1 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 04:20:16] ROUND n=5 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [no_fine_tune], 4.2 s
+[2026-11-25 04:20:18] ROUND n=20 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [no_fine_tune], 2.2 s
+[2026-11-25 04:20:21] ROUND n=50 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [no_fine_tune], 2.3 s
+[2026-11-25 04:20:25] ROUND n=100 world_models SwapSides: held-out 1-step error 3.0343, rollout error 5.1544, native error 3.56609, reward error 0.0017, real return 1.0 +- 2.8, edits [no_fine_tune], 3.6 s
+[2026-11-25 04:21:30] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 3.0
+[2026-11-25 04:21:43] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.9
+[2026-11-25 04:21:58] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.6
+[2026-11-25 04:22:03] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.2
+[2026-11-25 04:22:16] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.0
+[2026-11-25 04:22:17] ROUND n=500 world_models SwapSides: held-out 1-step error 4.6934, rollout error 7.2034, native error 5.40906, reward error 0.00213, real return 1.0 +- 3.0, edits [fine_tune:lr1e-05], 71.8 s
+[2026-11-25 04:23:28] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 3.5
+[2026-11-25 04:23:35] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.9
+[2026-11-25 04:23:42] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.5
+[2026-11-25 04:23:50] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.2
+[2026-11-25 04:24:01] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.0
+[2026-11-25 04:24:02] ROUND n=2500 world_models SwapSides: held-out 1-step error 4.7994, rollout error 7.0227, native error 5.47798, reward error 0.00262, real return 1.0 +- 2.8, edits [fine_tune:lr1e-05], 67.6 s
+[2026-11-25 04:28:51] evaluated 10/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 3.1
+[2026-11-25 04:29:04] evaluated 20/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.9
+[2026-11-25 04:29:11] evaluated 30/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.5
+[2026-11-25 04:29:16] evaluated 40/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.2
+[2026-11-25 04:29:26] evaluated 50/50 episodes in HopperStandWM-SwapSides-v0, mean return so far 1.0
+[2026-11-25 04:29:27] ROUND n=10000 world_models SwapSides: held-out 1-step error 11.132, rollout error 12.3006, native error 12.05586, reward error 0.00267, real return 1.0 +- 2.9, edits [fine_tune:lr0.0001], 65.9 s
+[2026-11-25 04:29:27] DONE

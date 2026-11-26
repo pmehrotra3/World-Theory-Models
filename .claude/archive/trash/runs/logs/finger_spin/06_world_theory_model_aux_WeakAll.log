@@ -1,0 +1,13 @@
+[2026-11-25 00:43:27] evaluating world_theory_model_aux on 100 episodes of FingerSpinWM-WeakAll-v0
+[2026-11-25 00:43:44] evaluated 10/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:43:50] evaluated 20/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:43:55] evaluated 30/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:03] evaluated 40/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:05] evaluated 50/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:13] evaluated 60/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:16] evaluated 70/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:22] evaluated 80/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:27] evaluated 90/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:32] evaluated 100/100 episodes in FingerSpinWM-WeakAll-v0, mean return so far 0.0
+[2026-11-25 00:44:33] EVAL RESULT world_theory_model_aux policy.pt (memory.pt, mean actions) in FingerSpinWM-WeakAll-v0: mean return 0.0 +- 0.0 over 100 episodes
+[2026-11-25 00:44:33] DONE

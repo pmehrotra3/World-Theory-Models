@@ -1,0 +1,4 @@
+[2026-11-24 17:00:26] collecting 20 episodes in WalkerWalkWM-SwapSides-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/walker_walk/shared/0/episodes_heldout_SwapSides
+[2026-11-24 17:00:41] collected 10/20 episodes, 5000 new frames, last return 25.7, 0.2 min
+[2026-11-24 17:00:42] collected 20/20 episodes, 10000 new frames, last return 23.7, 0.3 min
+[2026-11-24 17:00:43] DONE

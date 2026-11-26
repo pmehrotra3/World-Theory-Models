@@ -1,0 +1,22 @@
+[2026-11-23 19:36:42] the world changed to SwapPedals after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-23 19:37:11] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.1
+[2026-11-23 19:37:12] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 19:37:13] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 19:37:14] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 19:37:21] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 19:37:22] ROUND n=0 wm SwapPedals: held-out 1-step error 2.8356, rollout error 2.8613, native error 2.94419, reward error 0.03767, real return -93.0 +- 0.6, edits [], 39.4 s
+[2026-11-23 19:37:23] ROUND n=1 wm SwapPedals: held-out 1-step error 2.8356, rollout error 2.8613, native error 2.94419, reward error 0.03767, real return -93.0 +- 0.6, edits [no_fine_tune], 0.9 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-23 19:37:27] ROUND n=5 wm SwapPedals: held-out 1-step error 2.8356, rollout error 2.8613, native error 2.94419, reward error 0.03767, real return -93.0 +- 0.6, edits [no_fine_tune], 4.4 s
+[2026-11-23 19:38:00] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.6
+[2026-11-23 19:38:01] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-23 19:38:02] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 19:38:03] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.9
+[2026-11-23 19:38:10] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -93.0
+[2026-11-23 19:38:10] ROUND n=20 wm SwapPedals: held-out 1-step error 37.1972, rollout error 37.5061, native error 36.63351, reward error 0.03967, real return -93.0 +- 0.6, edits [fine_tune:lr1e-05], 42.9 s
+[2026-11-23 19:38:14] ROUND n=50 wm SwapPedals: held-out 1-step error 2.8356, rollout error 2.8613, native error 2.94419, reward error 0.03767, real return -93.0 +- 0.6, edits [no_fine_tune], 3.7 s
+[2026-11-23 19:38:20] ROUND n=100 wm SwapPedals: held-out 1-step error 2.8356, rollout error 2.8613, native error 2.94419, reward error 0.03767, real return -93.0 +- 0.6, edits [no_fine_tune], 5.2 s
+[2026-11-23 19:38:20] DONE

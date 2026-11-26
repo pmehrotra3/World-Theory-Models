@@ -1,0 +1,34 @@
+[2026-11-24 16:49:39] the world changed to Swap02 after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:50:04] evaluated 10/50 episodes in HopperStandWM-Swap02-v0, mean return so far 6.0
+[2026-11-24 16:50:15] evaluated 20/50 episodes in HopperStandWM-Swap02-v0, mean return so far 3.7
+[2026-11-24 16:50:33] evaluated 30/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.9
+[2026-11-24 16:50:50] evaluated 40/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.4
+[2026-11-24 16:51:01] evaluated 50/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.0
+[2026-11-24 16:51:02] ROUND n=0 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [], 83.4 s
+[2026-11-24 16:51:03] ROUND n=1 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [no_fine_tune], 0.3 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 16:51:10] ROUND n=5 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [no_fine_tune], 6.9 s
+[2026-11-24 16:51:15] ROUND n=20 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [no_fine_tune], 5.2 s
+[2026-11-24 16:51:23] ROUND n=50 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [no_fine_tune], 5.4 s
+[2026-11-24 16:51:29] ROUND n=100 world_models Swap02: held-out 1-step error 2.6224, rollout error 4.2042, native error 3.35641, reward error 0.00192, real return 2.0 +- 6.0, edits [no_fine_tune], 5.2 s
+[2026-11-24 16:52:10] evaluated 10/50 episodes in HopperStandWM-Swap02-v0, mean return so far 6.0
+[2026-11-24 16:52:19] evaluated 20/50 episodes in HopperStandWM-Swap02-v0, mean return so far 3.5
+[2026-11-24 16:52:28] evaluated 30/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.7
+[2026-11-24 16:52:45] evaluated 40/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.0
+[2026-11-24 16:52:58] evaluated 50/50 episodes in HopperStandWM-Swap02-v0, mean return so far 1.7
+[2026-11-24 16:52:59] ROUND n=500 world_models Swap02: held-out 1-step error 4.064, rollout error 5.8601, native error 4.9115, reward error 0.00208, real return 1.7 +- 6.0, edits [fine_tune:lr1e-05], 84.5 s
+[2026-11-24 16:53:58] evaluated 10/50 episodes in HopperStandWM-Swap02-v0, mean return so far 6.0
+[2026-11-24 16:54:07] evaluated 20/50 episodes in HopperStandWM-Swap02-v0, mean return so far 3.5
+[2026-11-24 16:54:18] evaluated 30/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.6
+[2026-11-24 16:54:24] evaluated 40/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.0
+[2026-11-24 16:54:30] evaluated 50/50 episodes in HopperStandWM-Swap02-v0, mean return so far 1.7
+[2026-11-24 16:54:31] ROUND n=2500 world_models Swap02: held-out 1-step error 4.2309, rollout error 5.8465, native error 5.02336, reward error 0.00211, real return 1.7 +- 6.0, edits [fine_tune:lr1e-05], 52.7 s
+[2026-11-24 16:56:31] evaluated 10/50 episodes in HopperStandWM-Swap02-v0, mean return so far 6.0
+[2026-11-24 16:56:37] evaluated 20/50 episodes in HopperStandWM-Swap02-v0, mean return so far 3.3
+[2026-11-24 16:56:41] evaluated 30/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.6
+[2026-11-24 16:56:45] evaluated 40/50 episodes in HopperStandWM-Swap02-v0, mean return so far 2.0
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

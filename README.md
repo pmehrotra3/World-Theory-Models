@@ -77,7 +77,7 @@ and `--help` lists its options).
   and both keep whichever predicts held-back transitions better.
 - World Models' retraining uses the same learning rates and the same rule for keeping a change as the WTM's last-resort
   retraining.
-- The test (`scripts/11_matched_heldout.py`) runs every adapted model on new episodes of the broken world. It reports
+- The test (`scripts/08_fair_test.py`) runs every adapted model on new episodes of the broken world. It reports
   the prediction error over 10 steps and the share of predictions that are close to the truth, next to a baseline that
   predicts that nothing changes.
 

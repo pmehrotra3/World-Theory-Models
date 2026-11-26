@@ -1,0 +1,51 @@
+[2026-11-25 07:33:16] the world changed to SwapSides after 60 warm-up steps
+[2026-11-25 07:33:38] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 6.0
+[2026-11-25 07:33:41] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.1
+[2026-11-25 07:33:46] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 4.4
+[2026-11-25 07:33:52] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 4.0
+[2026-11-25 07:34:01] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 3.9
+[2026-11-25 07:34:02] ROUND n=0 world_theory_model SwapSides: held-out 1-step error 1.9489, rollout error 5.258, native error 1.73802, reward error 0.00314, real return 3.9 +- 4.8, edits [], 46.1 s
+[2026-11-25 07:34:08] ROUND n=1 world_theory_model SwapSides: held-out 1-step error 1.9489, rollout error 5.258, native error 1.73802, reward error 0.00314, real return 3.9 +- 4.8, edits [], 6.1 s
+[2026-11-25 07:34:39] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 2.8
+[2026-11-25 07:34:48] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.4
+[2026-11-25 07:34:53] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.2
+[2026-11-25 07:34:59] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.9
+[2026-11-25 07:35:06] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 1.1
+[2026-11-25 07:35:07] ROUND n=5 world_theory_model SwapSides: held-out 1-step error 0.7784, rollout error 2.2142, native error 0.64606, reward error 0.0031, real return 1.1 +- 2.8, edits [relink:dim0->rule1;relink:dim1->rule0;settings:dim1->rule0], 58.3 s
+[2026-11-25 07:37:03] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 4.4
+[2026-11-25 07:37:10] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 7.5
+[2026-11-25 07:37:14] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 7.0
+[2026-11-25 07:37:21] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.7
+[2026-11-25 07:37:28] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.2
+[2026-11-25 07:37:29] ROUND n=20 world_theory_model SwapSides: held-out 1-step error 1.4427, rollout error 3.8969, native error 1.29315, reward error 0.00328, real return 5.2 +- 7.3, edits [settings:dim0->rule0;settings:dim1->rule1], 142.2 s
+[2026-11-25 07:41:29] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 3.2
+[2026-11-25 07:41:33] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 6.7
+[2026-11-25 07:41:41] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 6.2
+[2026-11-25 07:41:51] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.7
+[2026-11-25 07:42:00] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 4.8
+[2026-11-25 07:42:01] ROUND n=50 world_theory_model SwapSides: held-out 1-step error 1.4439, rollout error 3.8935, native error 1.29358, reward error 0.00328, real return 4.8 +- 7.2, edits [settings:dim0->rule0;settings:dim1->rule1], 270.1 s
+[2026-11-25 07:49:54] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 3.4
+[2026-11-25 07:50:03] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.2
+[2026-11-25 07:50:15] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.4
+[2026-11-25 07:50:20] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 5.1
+[2026-11-25 07:50:24] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 4.3
+[2026-11-25 07:50:24] ROUND n=100 world_theory_model SwapSides: held-out 1-step error 1.4405, rollout error 3.8995, native error 1.29141, reward error 0.00328, real return 4.3 +- 6.1, edits [settings:dim0->rule0;settings:dim1->rule1], 502.8 s
+[2026-11-25 07:54:10] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 07:54:19] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.2
+[2026-11-25 07:54:24] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.2
+[2026-11-25 07:54:28] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.1
+[2026-11-25 07:54:38] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.1
+[2026-11-25 07:54:39] ROUND n=500 world_theory_model SwapSides: held-out 1-step error 1.5849, rollout error 6.601, native error 1.44175, reward error 0.00317, real return 0.1 +- 0.7, edits [settings:dim0->rule0;fine_tune:dim-1->rulelr 0.0001], 248.6 s
+[2026-11-25 07:58:46] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 07:58:54] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.4
+[2026-11-25 07:59:03] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.3
+[2026-11-25 07:59:07] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 07:59:15] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.4
+[2026-11-25 07:59:15] ROUND n=2500 world_theory_model SwapSides: held-out 1-step error 0.9349, rollout error 3.3578, native error 0.72976, reward error 0.00297, real return 0.4 +- 1.5, edits [settings:dim0->rule0;fine_tune:dim-1->rulelr 0.0001], 259.2 s
+[2026-11-25 08:04:47] evaluated 10/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.9
+[2026-11-25 08:04:51] evaluated 20/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.5
+[2026-11-25 08:05:00] evaluated 30/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.3
+[2026-11-25 08:05:10] evaluated 40/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.2
+[2026-11-25 08:05:18] evaluated 50/50 episodes in FingerSpinWM-SwapSides-v0, mean return so far 0.3
+[2026-11-25 08:05:18] ROUND n=10000 world_theory_model SwapSides: held-out 1-step error 0.5683, rollout error 1.8873, native error 0.47992, reward error 0.00294, real return 0.3 +- 1.4, edits [settings:dim0->rule0;fine_tune:dim-1->rulelr 0.0001], 275.4 s
+[2026-11-25 08:05:18] DONE

@@ -5,7 +5,7 @@
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/series.py.
 # Which scripts use it:
-#   Run it directly:  python scripts/03_encode.py --seed 0
+#   Run it directly:  python scripts/03_encode.py --env cheetah_run
 #   Its output (series.npz) is read by scripts/04_train_memory.py and later stages.
 
 # argparse reads the command-line arguments.

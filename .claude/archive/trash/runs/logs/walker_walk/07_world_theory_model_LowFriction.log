@@ -1,0 +1,26 @@
+[2026-11-24 14:52:41] the world changed to LowFriction after 60 warm-up steps
+[2026-11-24 14:53:02] evaluated 10/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 262.2
+[2026-11-24 14:53:16] evaluated 20/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 247.9
+[2026-11-24 14:53:29] evaluated 30/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 259.5
+[2026-11-24 14:53:37] evaluated 40/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 261.2
+[2026-11-24 14:53:42] evaluated 50/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 259.7
+[2026-11-24 14:53:43] ROUND n=0 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 61.4 s
+[2026-11-24 14:53:48] ROUND n=1 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 4.6 s
+[2026-11-24 14:55:23] evaluated 10/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 168.5
+[2026-11-24 14:55:33] evaluated 20/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 166.6
+[2026-11-24 14:55:39] evaluated 30/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 167.2
+[2026-11-24 14:55:45] evaluated 40/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 161.1
+[2026-11-24 14:55:58] evaluated 50/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 159.9
+[2026-11-24 14:55:59] ROUND n=5 world_theory_model LowFriction: held-out 1-step error 0.6858, rollout error 3.8184, native error 1.20379, reward error 0.00078, real return 159.9 +- 40.5, edits [settings:dim1->rule1;settings:dim0->rule0;settings:dim-1->rulebackground], 131.0 s
+[2026-11-24 15:00:10] evaluated 10/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 94.2
+[2026-11-24 15:00:19] evaluated 20/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 89.7
+[2026-11-24 15:00:35] evaluated 30/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 91.6
+[2026-11-24 15:00:48] evaluated 40/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 88.2
+[2026-11-24 15:00:55] evaluated 50/50 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 87.9
+[2026-11-24 15:00:55] ROUND n=20 world_theory_model LowFriction: held-out 1-step error 0.6844, rollout error 2.7218, native error 1.06978, reward error 0.00076, real return 87.9 +- 18.7, edits [settings:dim2->rule2;settings:dim1->rule1;relink:dim5->rule-1;new_rule:dim3->rule5], 296.3 s
+[2026-11-24 15:07:28] ROUND n=50 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 392.5 s
+[2026-11-24 15:19:24] ROUND n=100 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 714.5 s
+[2026-11-24 15:26:23] ROUND n=500 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 411.4 s
+[2026-11-24 15:34:10] ROUND n=2500 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 423.4 s
+[2026-11-24 15:43:19] ROUND n=10000 world_theory_model LowFriction: held-out 1-step error 0.5574, rollout error 2.3491, native error 0.91189, reward error 0.00072, real return 259.7 +- 37.9, edits [], 444.1 s
+[2026-11-24 15:43:19] DONE

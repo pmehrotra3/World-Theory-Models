@@ -1,0 +1,13 @@
+[2026-11-23 02:36:05] evaluating wm on 100 episodes of CarRacingWM-WeakSteer-v0
+[2026-11-23 02:36:26] evaluated 10/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 916.2
+[2026-11-23 02:36:28] evaluated 20/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 910.3
+[2026-11-23 02:36:28] evaluated 30/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 911.7
+[2026-11-23 02:36:30] evaluated 40/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 892.7
+[2026-11-23 02:36:30] evaluated 50/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 894.0
+[2026-11-23 02:36:31] evaluated 60/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 884.3
+[2026-11-23 02:36:32] evaluated 70/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 875.9
+[2026-11-23 02:36:33] evaluated 80/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 873.9
+[2026-11-23 02:36:36] evaluated 90/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 878.0
+[2026-11-23 02:36:38] evaluated 100/100 episodes in CarRacingWM-WeakSteer-v0, mean return so far 879.8
+[2026-11-23 02:36:38] EVAL RESULT wm policy.pt (memory.pt, mean actions) in CarRacingWM-WeakSteer-v0: mean return 879.8 +- 90.1 over 100 episodes
+[2026-11-23 02:36:38] DONE

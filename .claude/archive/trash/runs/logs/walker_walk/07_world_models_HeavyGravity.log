@@ -1,0 +1,45 @@
+[2026-11-24 22:46:35] the world changed to HeavyGravity after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 22:46:55] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 85.0
+[2026-11-24 22:47:06] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 82.5
+[2026-11-24 22:47:19] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 84.9
+[2026-11-24 22:47:32] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 88.5
+[2026-11-24 22:47:45] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 87.2
+[2026-11-24 22:47:46] ROUND n=0 world_models HeavyGravity: held-out 1-step error 0.3263, rollout error 0.5224, native error 0.64526, reward error 0.00033, real return 87.2 +- 33.9, edits [], 71.0 s
+[2026-11-24 22:47:46] ROUND n=1 world_models HeavyGravity: held-out 1-step error 0.3263, rollout error 0.5224, native error 0.64526, reward error 0.00033, real return 87.2 +- 33.9, edits [no_fine_tune], 0.3 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 22:47:55] ROUND n=5 world_models HeavyGravity: held-out 1-step error 0.3263, rollout error 0.5224, native error 0.64526, reward error 0.00033, real return 87.2 +- 33.9, edits [no_fine_tune], 8.4 s
+[2026-11-24 22:48:21] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 89.2
+[2026-11-24 22:48:34] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 90.7
+[2026-11-24 22:48:47] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 92.3
+[2026-11-24 22:48:58] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 96.3
+[2026-11-24 22:49:08] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 92.7
+[2026-11-24 22:49:09] ROUND n=20 world_models HeavyGravity: held-out 1-step error 0.7079, rollout error 0.9215, native error 1.07453, reward error 0.00038, real return 92.7 +- 32.6, edits [fine_tune:lr1e-05], 73.6 s
+[2026-11-24 22:49:17] ROUND n=50 world_models HeavyGravity: held-out 1-step error 0.3263, rollout error 0.5224, native error 0.64526, reward error 0.00033, real return 87.2 +- 33.9, edits [no_fine_tune], 6.1 s
+[2026-11-24 22:49:48] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 89.9
+[2026-11-24 22:49:57] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 90.9
+[2026-11-24 22:50:10] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 92.6
+[2026-11-24 22:50:21] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 95.4
+[2026-11-24 22:50:30] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 94.6
+[2026-11-24 22:50:31] ROUND n=100 world_models HeavyGravity: held-out 1-step error 0.626, rollout error 0.8327, native error 0.97999, reward error 0.00037, real return 94.6 +- 32.0, edits [fine_tune:lr1e-05], 73.7 s
+[2026-11-24 22:52:33] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 93.3
+[2026-11-24 22:52:49] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 92.9
+[2026-11-24 22:52:57] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 90.0
+[2026-11-24 22:53:04] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 95.4
+[2026-11-24 22:53:16] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 93.6
+[2026-11-24 22:53:18] ROUND n=500 world_models HeavyGravity: held-out 1-step error 0.497, rollout error 0.6871, native error 0.82663, reward error 0.0003, real return 93.6 +- 30.1, edits [fine_tune:lr1e-05], 82.9 s
+[2026-11-24 22:55:40] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 91.4
+[2026-11-24 22:56:01] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 92.9
+[2026-11-24 22:56:23] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 93.4
+[2026-11-24 22:56:36] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 94.5
+[2026-11-24 22:56:46] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 90.3
+[2026-11-24 22:56:47] ROUND n=2500 world_models HeavyGravity: held-out 1-step error 0.5449, rollout error 0.7928, native error 0.86858, reward error 0.00037, real return 90.3 +- 34.6, edits [fine_tune:lr1e-05], 94.6 s
+[2026-11-24 23:06:18] evaluated 10/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 89.0
+[2026-11-24 23:06:32] evaluated 20/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 90.0
+[2026-11-24 23:06:49] evaluated 30/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 88.9
+[2026-11-24 23:06:58] evaluated 40/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 93.4
+[2026-11-24 23:07:09] evaluated 50/50 episodes in WalkerWalkWM-HeavyGravity-v0, mean return so far 91.6
+[2026-11-24 23:07:10] ROUND n=10000 world_models HeavyGravity: held-out 1-step error 0.4112, rollout error 0.6145, native error 0.73588, reward error 0.00038, real return 91.6 +- 34.1, edits [fine_tune:lr1e-05], 87.1 s
+[2026-11-24 23:07:11] DONE

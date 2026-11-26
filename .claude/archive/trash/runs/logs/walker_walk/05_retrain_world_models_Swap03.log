@@ -1,0 +1,19 @@
+[2026-11-24 15:23:03] CMA-ES in the real env for world_models: population 64, 4 episodes per candidate, 10 generations, 60 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 1734 (seed=1, Tue Nov 24 15:23:03 2026)
+[2026-11-24 15:23:58] generation 1/10: population mean return 479.9, best 529.7, mean episode length 500, 54 s (0.9 min total)
+[2026-11-24 15:24:52] EVAL generation 2: mean solution on 64 episodes = 472.5 (best so far 472.5)
+[2026-11-24 15:24:52] generation 2/10: population mean return 473.0, best 543.3, mean episode length 500, 55 s (1.8 min total)
+[2026-11-24 15:25:39] generation 3/10: population mean return 469.6, best 532.1, mean episode length 500, 46 s (2.6 min total)
+[2026-11-24 15:26:35] EVAL generation 4: mean solution on 64 episodes = 468.5 (best so far 472.5)
+[2026-11-24 15:26:35] generation 4/10: population mean return 482.7, best 556.0, mean episode length 500, 56 s (3.5 min total)
+[2026-11-24 15:27:26] generation 5/10: population mean return 474.3, best 537.9, mean episode length 500, 51 s (4.4 min total)
+[2026-11-24 15:28:22] EVAL generation 6: mean solution on 64 episodes = 480.9 (best so far 480.9)
+[2026-11-24 15:28:22] generation 6/10: population mean return 477.5, best 546.0, mean episode length 500, 56 s (5.3 min total)
+[2026-11-24 15:29:10] generation 7/10: population mean return 470.5, best 547.8, mean episode length 500, 48 s (6.1 min total)
+[2026-11-24 15:30:04] EVAL generation 8: mean solution on 64 episodes = 464.6 (best so far 480.9)
+[2026-11-24 15:30:04] generation 8/10: population mean return 480.6, best 555.0, mean episode length 500, 54 s (7.0 min total)
+[2026-11-24 15:30:46] generation 9/10: population mean return 477.2, best 542.7, mean episode length 500, 43 s (7.7 min total)
+[2026-11-24 15:31:41] EVAL generation 10: mean solution on 64 episodes = 482.9 (best so far 482.9)
+[2026-11-24 15:31:41] generation 10/10: population mean return 476.5, best 531.2, mean episode length 500, 55 s (8.6 min total)
+[2026-11-24 15:31:47] best CMA-ES controller: 482.9 -> saved as policy.pt
+[2026-11-24 15:31:47] DONE

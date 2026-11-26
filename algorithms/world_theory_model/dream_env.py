@@ -1,6 +1,6 @@
 # What this file is for:
 #   (1) MemoryModel: the base class (interface) that the World Theory Model follows. The MDN-RNN follows
-#       the same interface in its own copy, so the dream environment, PPO, the adapt loop and the metrics
+#       the same interface in its own copy, so the dream environment, the adapt loop and the metrics
 #       work the same way for both algorithms.
 #   (2) collect_start_states: real start states (latent + memory) for the dream.
 #   (3) DreamEnv: the batched dream environment that runs the memory model + reward network.
@@ -202,7 +202,7 @@ class DreamEnv:
     #   z: (num_envs, 32) next latents.   h: (num_envs, 256) next memories.
     #   reward: (num_envs,) predicted rewards.   done: bool, True when the dreams reached the horizon H.
     def step(self, action):
-        # The dream only produces data for PPO; the memory model is not trained here.
+        # The dream only produces imagined data; the memory model is not trained here.
         with torch.no_grad():
             if self.noise_mode == "vae":
                 # The model reads the noisy latent (as in training) and predicts the change of the MEAN.

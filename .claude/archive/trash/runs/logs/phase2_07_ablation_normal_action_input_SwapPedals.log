@@ -1,0 +1,23 @@
+[2026-11-23 19:47:39] the world changed to SwapPedals after 60 warm-up steps
+[2026-11-23 19:48:35] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.1
+[2026-11-23 19:48:35] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:48:36] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 19:48:38] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:48:47] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:48:47] ROUND n=0 wtm SwapPedals: held-out 1-step error 0.0026, rollout error 0.0645, native error 0.04176, reward error 0.04254, real return -92.4 +- 1.4, edits [], 68.1 s
+[2026-11-23 19:49:11] ROUND n=1 wtm SwapPedals: held-out 1-step error 0.0026, rollout error 0.0645, native error 0.04176, reward error 0.04254, real return -92.4 +- 1.4, edits [], 23.6 s
+[2026-11-23 19:49:34] ROUND n=5 wtm SwapPedals: held-out 1-step error 0.0026, rollout error 0.0645, native error 0.04176, reward error 0.04254, real return -92.4 +- 1.4, edits [], 23.3 s
+[2026-11-23 19:50:52] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.0
+[2026-11-23 19:50:53] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 19:50:53] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.3
+[2026-11-23 19:50:55] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:51:10] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:51:11] ROUND n=20 wtm SwapPedals: held-out 1-step error 0.0016, rollout error 0.0288, native error 0.07485, reward error 0.04254, real return -92.4 +- 1.4, edits [settings:dim-1->rulebackground;settings:dim2->rule2;settings:dim1->rule1;settings:dim0->rule0], 96.0 s
+[2026-11-23 19:52:04] ROUND n=50 wtm SwapPedals: held-out 1-step error 0.0026, rollout error 0.0645, native error 0.04176, reward error 0.04254, real return -92.4 +- 1.4, edits [], 52.4 s
+[2026-11-23 19:55:33] evaluated 10/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.8
+[2026-11-23 19:55:34] evaluated 20/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:55:34] evaluated 30/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.5
+[2026-11-23 19:55:35] evaluated 40/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:55:42] evaluated 50/50 episodes in CarRacingWM-SwapPedals-v0, mean return so far -92.4
+[2026-11-23 19:55:43] ROUND n=100 wtm SwapPedals: held-out 1-step error 0.0016, rollout error 0.0286, native error 0.0615, reward error 0.04254, real return -92.4 +- 1.4, edits [settings:dim-1->rulebackground;settings:dim2->rule2;settings:dim1->rule1;settings:dim0->rule0], 218.1 s
+[2026-11-23 19:55:43] DONE

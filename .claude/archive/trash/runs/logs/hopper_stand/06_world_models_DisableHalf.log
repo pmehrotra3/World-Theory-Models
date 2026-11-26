@@ -1,0 +1,13 @@
+[2026-11-24 17:30:57] evaluating world_models on 100 episodes of HopperStandWM-DisableHalf-v0
+[2026-11-24 17:31:19] evaluated 10/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 1.0
+[2026-11-24 17:31:24] evaluated 20/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.1
+[2026-11-24 17:31:26] evaluated 30/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-24 17:31:31] evaluated 40/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-24 17:31:35] evaluated 50/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.1
+[2026-11-24 17:31:37] evaluated 60/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-24 17:31:44] evaluated 70/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.8
+[2026-11-24 17:31:52] evaluated 80/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.2
+[2026-11-24 17:31:58] evaluated 90/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 3.1
+[2026-11-24 17:32:06] evaluated 100/100 episodes in HopperStandWM-DisableHalf-v0, mean return so far 2.8
+[2026-11-24 17:32:07] EVAL RESULT world_models policy.pt (memory.pt, mean actions) in HopperStandWM-DisableHalf-v0: mean return 2.8 +- 6.2 over 100 episodes
+[2026-11-24 17:32:07] DONE

@@ -1,0 +1,13 @@
+[2026-11-23 02:27:37] evaluating wtm on 100 episodes of CarRacingWM-SwapPedals-v0
+[2026-11-23 02:28:04] evaluated 10/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.0
+[2026-11-23 02:28:05] evaluated 20/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -90.9
+[2026-11-23 02:28:06] evaluated 30/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.2
+[2026-11-23 02:28:07] evaluated 40/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.2
+[2026-11-23 02:28:08] evaluated 50/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.2
+[2026-11-23 02:28:08] evaluated 60/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.3
+[2026-11-23 02:28:09] evaluated 70/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.4
+[2026-11-23 02:28:10] evaluated 80/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.5
+[2026-11-23 02:28:15] evaluated 90/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.4
+[2026-11-23 02:28:16] evaluated 100/100 episodes in CarRacingWM-SwapPedals-v0, mean return so far -91.4
+[2026-11-23 02:28:17] EVAL RESULT wtm policy.pt (memory.pt, mean actions) in CarRacingWM-SwapPedals-v0: mean return -91.4 +- 1.8 over 100 episodes
+[2026-11-23 02:28:17] DONE

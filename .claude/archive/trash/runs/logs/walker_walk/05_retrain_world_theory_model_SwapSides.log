@@ -1,0 +1,19 @@
+[2026-11-25 06:00:22] CMA-ES in the real env for world_theory_model: population 64, 4 episodes per candidate, 10 generations, 60 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 1734 (seed=1, Wed Nov 25 06:00:22 2026)
+[2026-11-25 06:01:12] generation 1/10: population mean return 311.5, best 362.5, mean episode length 500, 49 s (0.8 min total)
+[2026-11-25 06:01:53] EVAL generation 2: mean solution on 64 episodes = 310.5 (best so far 310.5)
+[2026-11-25 06:01:53] generation 2/10: population mean return 317.5, best 371.2, mean episode length 500, 41 s (1.5 min total)
+[2026-11-25 06:02:26] generation 3/10: population mean return 313.0, best 378.2, mean episode length 500, 33 s (2.1 min total)
+[2026-11-25 06:03:05] EVAL generation 4: mean solution on 64 episodes = 312.4 (best so far 312.4)
+[2026-11-25 06:03:05] generation 4/10: population mean return 318.5, best 363.2, mean episode length 500, 40 s (2.7 min total)
+[2026-11-25 06:03:40] generation 5/10: population mean return 313.2, best 362.9, mean episode length 500, 35 s (3.3 min total)
+[2026-11-25 06:04:19] EVAL generation 6: mean solution on 64 episodes = 324.6 (best so far 324.6)
+[2026-11-25 06:04:19] generation 6/10: population mean return 313.5, best 369.1, mean episode length 500, 39 s (3.9 min total)
+[2026-11-25 06:04:49] generation 7/10: population mean return 319.1, best 383.3, mean episode length 500, 31 s (4.5 min total)
+[2026-11-25 06:05:27] EVAL generation 8: mean solution on 64 episodes = 317.5 (best so far 324.6)
+[2026-11-25 06:05:27] generation 8/10: population mean return 317.4, best 369.7, mean episode length 500, 38 s (5.1 min total)
+[2026-11-25 06:06:00] generation 9/10: population mean return 316.9, best 366.7, mean episode length 500, 33 s (5.6 min total)
+[2026-11-25 06:06:38] EVAL generation 10: mean solution on 64 episodes = 316.0 (best so far 324.6)
+[2026-11-25 06:06:38] generation 10/10: population mean return 319.7, best 358.2, mean episode length 500, 38 s (6.3 min total)
+[2026-11-25 06:06:42] best CMA-ES controller: 324.6 -> saved as policy.pt
+[2026-11-25 06:06:42] DONE

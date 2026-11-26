@@ -1,0 +1,12 @@
+[2026-11-24 07:17:02] collecting 100 episodes in FingerSpinWM-v0 with 90 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/episodes_normal
+[2026-11-24 07:17:34] collected 10/100 episodes, 5000 new frames, last return 0.0, 0.5 min
+[2026-11-24 07:17:36] collected 20/100 episodes, 10000 new frames, last return 0.0, 0.6 min
+[2026-11-24 07:17:38] collected 30/100 episodes, 15000 new frames, last return 7.0, 0.6 min
+[2026-11-24 07:17:40] collected 40/100 episodes, 20000 new frames, last return 0.0, 0.6 min
+[2026-11-24 07:17:41] collected 50/100 episodes, 25000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:42] collected 60/100 episodes, 30000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:44] collected 70/100 episodes, 35000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:45] collected 80/100 episodes, 40000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:45] collected 90/100 episodes, 45000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:46] collected 100/100 episodes, 50000 new frames, last return 0.0, 0.7 min
+[2026-11-24 07:17:51] DONE

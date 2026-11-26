@@ -1,0 +1,19 @@
+[2026-11-25 06:37:08] CMA-ES in the real env for world_theory_model: population 64, 4 episodes per candidate, 10 generations, 60 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 1156 (seed=1, Wed Nov 25 06:37:08 2026)
+[2026-11-25 06:37:52] generation 1/10: population mean return 4.8, best 17.8, mean episode length 500, 43 s (0.7 min total)
+[2026-11-25 06:38:32] EVAL generation 2: mean solution on 64 episodes = 2.6 (best so far 2.6)
+[2026-11-25 06:38:32] generation 2/10: population mean return 4.0, best 19.1, mean episode length 500, 40 s (1.4 min total)
+[2026-11-25 06:39:04] generation 3/10: population mean return 4.2, best 16.9, mean episode length 500, 32 s (1.9 min total)
+[2026-11-25 06:39:41] EVAL generation 4: mean solution on 64 episodes = 2.8 (best so far 2.8)
+[2026-11-25 06:39:41] generation 4/10: population mean return 3.5, best 19.6, mean episode length 500, 37 s (2.5 min total)
+[2026-11-25 06:40:12] generation 5/10: population mean return 4.5, best 16.1, mean episode length 500, 31 s (3.1 min total)
+[2026-11-25 06:40:48] EVAL generation 6: mean solution on 64 episodes = 3.0 (best so far 3.0)
+[2026-11-25 06:40:48] generation 6/10: population mean return 5.7, best 22.6, mean episode length 500, 36 s (3.7 min total)
+[2026-11-25 06:41:17] generation 7/10: population mean return 3.2, best 12.0, mean episode length 500, 29 s (4.1 min total)
+[2026-11-25 06:41:55] EVAL generation 8: mean solution on 64 episodes = 3.0 (best so far 3.0)
+[2026-11-25 06:41:55] generation 8/10: population mean return 4.6, best 16.4, mean episode length 500, 38 s (4.8 min total)
+[2026-11-25 06:42:24] generation 9/10: population mean return 5.3, best 16.6, mean episode length 500, 29 s (5.3 min total)
+[2026-11-25 06:43:03] EVAL generation 10: mean solution on 64 episodes = 2.9 (best so far 3.0)
+[2026-11-25 06:43:03] generation 10/10: population mean return 4.7, best 19.5, mean episode length 500, 39 s (5.9 min total)
+[2026-11-25 06:43:07] best CMA-ES controller: 3.0 -> saved as policy.pt
+[2026-11-25 06:43:07] DONE

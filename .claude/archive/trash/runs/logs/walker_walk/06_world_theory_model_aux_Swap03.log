@@ -1,0 +1,13 @@
+[2026-11-24 15:11:52] evaluating world_theory_model_aux on 100 episodes of WalkerWalkWM-Swap03-v0
+[2026-11-24 15:12:15] evaluated 10/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 374.1
+[2026-11-24 15:12:16] evaluated 20/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 367.8
+[2026-11-24 15:12:17] evaluated 30/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 348.7
+[2026-11-24 15:12:18] evaluated 40/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 338.2
+[2026-11-24 15:12:18] evaluated 50/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 339.7
+[2026-11-24 15:12:18] evaluated 60/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 340.3
+[2026-11-24 15:12:21] evaluated 70/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 345.2
+[2026-11-24 15:12:26] evaluated 80/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 342.7
+[2026-11-24 15:12:26] evaluated 90/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 338.1
+[2026-11-24 15:12:27] evaluated 100/100 episodes in WalkerWalkWM-Swap03-v0, mean return so far 337.4
+[2026-11-24 15:12:30] EVAL RESULT world_theory_model_aux policy.pt (memory.pt, mean actions) in WalkerWalkWM-Swap03-v0: mean return 337.4 +- 112.7 over 100 episodes
+[2026-11-24 15:12:30] DONE

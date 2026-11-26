@@ -1,0 +1,19 @@
+[2026-11-25 07:57:25] CMA-ES in the real env for world_theory_model_aux: population 64, 4 episodes per candidate, 10 generations, 60 workers
+(32_w,64)-aCMA-ES (mu_w=17.6,w_1=11%) in dimension 578 (seed=1, Wed Nov 25 07:57:25 2026)
+[2026-11-25 07:58:02] generation 1/10: population mean return 84.0, best 248.8, mean episode length 500, 37 s (0.6 min total)
+[2026-11-25 07:58:38] EVAL generation 2: mean solution on 64 episodes = 50.7 (best so far 50.7)
+[2026-11-25 07:58:38] generation 2/10: population mean return 58.5, best 257.8, mean episode length 500, 36 s (1.2 min total)
+[2026-11-25 07:59:09] generation 3/10: population mean return 81.8, best 271.2, mean episode length 500, 31 s (1.7 min total)
+[2026-11-25 07:59:43] EVAL generation 4: mean solution on 64 episodes = 60.1 (best so far 60.1)
+[2026-11-25 07:59:43] generation 4/10: population mean return 58.8, best 235.0, mean episode length 500, 34 s (2.3 min total)
+[2026-11-25 08:00:11] generation 5/10: population mean return 61.8, best 245.8, mean episode length 500, 27 s (2.7 min total)
+[2026-11-25 08:00:48] EVAL generation 6: mean solution on 64 episodes = 56.5 (best so far 60.1)
+[2026-11-25 08:00:48] generation 6/10: population mean return 80.3, best 346.5, mean episode length 500, 38 s (3.4 min total)
+[2026-11-25 08:01:20] generation 7/10: population mean return 65.9, best 294.5, mean episode length 500, 32 s (3.9 min total)
+[2026-11-25 08:01:59] EVAL generation 8: mean solution on 64 episodes = 59.4 (best so far 60.1)
+[2026-11-25 08:01:59] generation 8/10: population mean return 65.1, best 168.0, mean episode length 500, 39 s (4.6 min total)
+[2026-11-25 08:02:28] generation 9/10: population mean return 75.6, best 304.2, mean episode length 500, 29 s (5.0 min total)
+[2026-11-25 08:03:03] EVAL generation 10: mean solution on 64 episodes = 62.4 (best so far 62.4)
+[2026-11-25 08:03:03] generation 10/10: population mean return 81.4, best 363.5, mean episode length 500, 35 s (5.6 min total)
+[2026-11-25 08:03:07] best CMA-ES controller: 62.4 -> saved as policy.pt
+[2026-11-25 08:03:07] DONE

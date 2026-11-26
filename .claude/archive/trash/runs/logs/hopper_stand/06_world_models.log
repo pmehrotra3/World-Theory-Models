@@ -1,0 +1,13 @@
+[2026-11-24 16:10:39] evaluating world_models on 100 episodes of HopperStandWM-v0
+[2026-11-24 16:11:04] evaluated 10/100 episodes in HopperStandWM-v0, mean return so far 133.4
+[2026-11-24 16:11:05] evaluated 20/100 episodes in HopperStandWM-v0, mean return so far 144.6
+[2026-11-24 16:11:05] evaluated 30/100 episodes in HopperStandWM-v0, mean return so far 147.3
+[2026-11-24 16:11:06] evaluated 40/100 episodes in HopperStandWM-v0, mean return so far 159.4
+[2026-11-24 16:11:07] evaluated 50/100 episodes in HopperStandWM-v0, mean return so far 155.4
+[2026-11-24 16:11:07] evaluated 60/100 episodes in HopperStandWM-v0, mean return so far 154.3
+[2026-11-24 16:11:11] evaluated 70/100 episodes in HopperStandWM-v0, mean return so far 152.7
+[2026-11-24 16:11:15] evaluated 80/100 episodes in HopperStandWM-v0, mean return so far 150.7
+[2026-11-24 16:11:16] evaluated 90/100 episodes in HopperStandWM-v0, mean return so far 153.1
+[2026-11-24 16:11:16] evaluated 100/100 episodes in HopperStandWM-v0, mean return so far 157.3
+[2026-11-24 16:11:20] EVAL RESULT world_models policy.pt (memory.pt, mean actions) in HopperStandWM-v0: mean return 157.3 +- 82.0 over 100 episodes
+[2026-11-24 16:11:20] DONE

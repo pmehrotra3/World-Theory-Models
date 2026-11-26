@@ -1,0 +1,4 @@
+EVAL RESULT world_models policy.pt (memory.pt, mean actions) in WalkerWalkWM-SwapHipKnee-v0: mean return 29.8 +- 15.7 over 100 episodes
+EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in WalkerWalkWM-SwapHipKnee-v0: mean return 41.0 +- 10.1 over 100 episo
+EVAL RESULT world_theory_model_aux policy.pt (memory.pt, mean actions) in WalkerWalkWM-SwapHipKnee-v0: mean return 54.2 +- 34.8 over 100 e
+walker_fix done Tue Nov 24 05:39:40 PM UTC 2026

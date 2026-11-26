@@ -1,0 +1,40 @@
+[2026-11-25 08:49:09] the world changed to DisableHalf after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 08:49:16] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 1.7
+[2026-11-25 08:49:18] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 38.4
+[2026-11-25 08:49:21] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 103.5
+[2026-11-25 08:49:24] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 78.0
+[2026-11-25 08:49:28] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 77.8
+[2026-11-25 08:49:28] ROUND n=0 world_models DisableHalf: held-out 1-step error 15.3504, rollout error 17.6112, native error 15.60129, reward error 0.06243, real return 77.8 +- 236.9, edits [], 19.0 s
+[2026-11-25 08:49:28] ROUND n=1 world_models DisableHalf: held-out 1-step error 15.3504, rollout error 17.6112, native error 15.60129, reward error 0.06243, real return 77.8 +- 236.9, edits [no_fine_tune], 0.1 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 08:49:31] ROUND n=5 world_models DisableHalf: held-out 1-step error 15.3504, rollout error 17.6112, native error 15.60129, reward error 0.06243, real return 77.8 +- 236.9, edits [no_fine_tune], 2.9 s
+[2026-11-25 08:49:33] ROUND n=20 world_models DisableHalf: held-out 1-step error 15.3504, rollout error 17.6112, native error 15.60129, reward error 0.06243, real return 77.8 +- 236.9, edits [no_fine_tune], 1.9 s
+[2026-11-25 08:49:35] ROUND n=50 world_models DisableHalf: held-out 1-step error 15.3504, rollout error 17.6112, native error 15.60129, reward error 0.06243, real return 77.8 +- 236.9, edits [no_fine_tune], 2.0 s
+[2026-11-25 08:49:46] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 1.3
+[2026-11-25 08:49:49] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.7
+[2026-11-25 08:49:52] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 104.8
+[2026-11-25 08:49:56] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 100.4
+[2026-11-25 08:49:59] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 80.4
+[2026-11-25 08:50:00] ROUND n=100 world_models DisableHalf: held-out 1-step error 24.1513, rollout error 27.1894, native error 24.38325, reward error 0.07346, real return 80.4 +- 244.6, edits [fine_tune:lr1e-05], 24.2 s
+[2026-11-25 08:50:14] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 0.7
+[2026-11-25 08:50:16] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 32.6
+[2026-11-25 08:50:20] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 100.4
+[2026-11-25 08:50:23] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 75.7
+[2026-11-25 08:50:27] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 76.2
+[2026-11-25 08:50:28] ROUND n=500 world_models DisableHalf: held-out 1-step error 23.8244, rollout error 26.1228, native error 23.56626, reward error 0.06754, real return 76.2 +- 232.7, edits [fine_tune:lr1e-05], 25.5 s
+[2026-11-25 08:50:49] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 0.6
+[2026-11-25 08:50:52] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 39.6
+[2026-11-25 08:50:55] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 66.7
+[2026-11-25 08:50:59] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 75.2
+[2026-11-25 08:51:02] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 75.8
+[2026-11-25 08:51:02] ROUND n=2500 world_models DisableHalf: held-out 1-step error 21.5206, rollout error 23.4181, native error 21.79629, reward error 0.06101, real return 75.8 +- 234.6, edits [fine_tune:lr1e-05], 24.8 s
+[2026-11-25 08:51:50] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 0.6
+[2026-11-25 08:51:53] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.1
+[2026-11-25 08:51:57] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 88.0
+[2026-11-25 08:52:00] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 66.5
+[2026-11-25 08:52:03] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 70.4
+[2026-11-25 08:52:03] ROUND n=10000 world_models DisableHalf: held-out 1-step error 117.1477, rollout error 118.7067, native error 115.8246, reward error 0.06537, real return 70.4 +- 224.1, edits [fine_tune:lr0.0001], 25.2 s
+[2026-11-25 08:52:03] DONE

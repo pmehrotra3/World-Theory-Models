@@ -1,0 +1,36 @@
+[2026-11-24 15:15:21] the world changed to Weak3 after 60 warm-up steps
+[2026-11-24 15:15:44] evaluated 10/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 292.6
+[2026-11-24 15:15:51] evaluated 20/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 278.5
+[2026-11-24 15:16:04] evaluated 30/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 283.9
+[2026-11-24 15:16:20] evaluated 40/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 287.1
+[2026-11-24 15:16:29] evaluated 50/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 285.8
+[2026-11-24 15:16:30] ROUND n=0 world_theory_model_aux Weak3: held-out 1-step error 0.4139, rollout error 1.6807, native error 0.6291, reward error 0.00043, real return 285.8 +- 60.9, edits [], 68.3 s
+[2026-11-24 15:16:33] ROUND n=1 world_theory_model_aux Weak3: held-out 1-step error 0.4139, rollout error 1.6807, native error 0.6291, reward error 0.00043, real return 285.8 +- 60.9, edits [], 3.2 s
+[2026-11-24 15:17:28] evaluated 10/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 292.6
+[2026-11-24 15:17:38] evaluated 20/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 278.5
+[2026-11-24 15:17:56] evaluated 30/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 286.0
+[2026-11-24 15:18:10] evaluated 40/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 287.1
+[2026-11-24 15:18:18] evaluated 50/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 285.8
+[2026-11-24 15:18:19] ROUND n=5 world_theory_model_aux Weak3: held-out 1-step error 0.4502, rollout error 1.8289, native error 0.68229, reward error 0.00043, real return 285.8 +- 60.9, edits [relink:dim4->rule0;relink:dim0->rule3;new_rule:dim4->rule4], 106.1 s
+[2026-11-24 15:21:43] evaluated 10/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 292.6
+[2026-11-24 15:21:49] evaluated 20/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 278.5
+[2026-11-24 15:21:55] evaluated 30/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 283.9
+[2026-11-24 15:22:02] evaluated 40/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 287.1
+[2026-11-24 15:22:19] evaluated 50/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 285.8
+[2026-11-24 15:22:20] ROUND n=20 world_theory_model_aux Weak3: held-out 1-step error 0.4105, rollout error 1.6256, native error 0.64191, reward error 0.00043, real return 285.8 +- 60.9, edits [settings:dim3->rule3;settings:dim4->rule4], 241.0 s
+[2026-11-24 15:28:51] evaluated 10/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 292.6
+[2026-11-24 15:28:58] evaluated 20/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 278.5
+[2026-11-24 15:29:04] evaluated 30/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 286.5
+[2026-11-24 15:29:09] evaluated 40/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 287.1
+[2026-11-24 15:29:27] evaluated 50/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 285.8
+[2026-11-24 15:29:28] ROUND n=50 world_theory_model_aux Weak3: held-out 1-step error 0.4193, rollout error 1.6256, native error 0.62707, reward error 0.00043, real return 285.8 +- 60.9, edits [settings:dim3->rule3;new_rule:dim0->rule6], 426.9 s
+[2026-11-24 15:41:54] evaluated 10/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 210.2
+[2026-11-24 15:42:05] evaluated 20/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 223.3
+[2026-11-24 15:42:11] evaluated 30/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 225.7
+[2026-11-24 15:42:17] evaluated 40/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 226.9
+[2026-11-24 15:42:31] evaluated 50/50 episodes in WalkerWalkWM-Weak3-v0, mean return so far 230.0
+[2026-11-24 15:42:32] ROUND n=100 world_theory_model_aux Weak3: held-out 1-step error 0.6375, rollout error 4.2887, native error 0.89122, reward error 0.00044, real return 230.0 +- 50.0, edits [settings:dim3->rule3;fine_tune:dim-1->rulelr 0.001], 783.0 s
+[2026-11-24 15:48:05] ROUND n=500 world_theory_model_aux Weak3: held-out 1-step error 0.4139, rollout error 1.6807, native error 0.6291, reward error 0.00043, real return 285.8 +- 60.9, edits [], 324.2 s
+[2026-11-24 15:54:50] ROUND n=2500 world_theory_model_aux Weak3: held-out 1-step error 0.4139, rollout error 1.6807, native error 0.6291, reward error 0.00043, real return 285.8 +- 60.9, edits [], 367.1 s
+[2026-11-24 16:04:36] ROUND n=10000 world_theory_model_aux Weak3: held-out 1-step error 0.4139, rollout error 1.6807, native error 0.6291, reward error 0.00043, real return 285.8 +- 60.9, edits [], 368.2 s
+[2026-11-24 16:04:36] DONE

@@ -1,0 +1,13 @@
+[2026-11-23 02:35:24] evaluating wtm on 100 episodes of CarRacingWM-FlipSteer-v0
+[2026-11-23 02:35:50] evaluated 10/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -81.7
+[2026-11-23 02:35:52] evaluated 20/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -80.8
+[2026-11-23 02:35:54] evaluated 30/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -80.4
+[2026-11-23 02:35:55] evaluated 40/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -80.2
+[2026-11-23 02:35:56] evaluated 50/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.5
+[2026-11-23 02:35:56] evaluated 60/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.8
+[2026-11-23 02:35:57] evaluated 70/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.6
+[2026-11-23 02:35:58] evaluated 80/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.4
+[2026-11-23 02:36:02] evaluated 90/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.6
+[2026-11-23 02:36:03] evaluated 100/100 episodes in CarRacingWM-FlipSteer-v0, mean return so far -79.8
+[2026-11-23 02:36:04] EVAL RESULT wtm policy.pt (memory.pt, mean actions) in CarRacingWM-FlipSteer-v0: mean return -79.8 +- 6.8 over 100 episodes
+[2026-11-23 02:36:04] DONE

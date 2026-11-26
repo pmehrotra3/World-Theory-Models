@@ -1,0 +1,51 @@
+[2026-11-25 09:20:50] the world changed to DisableHalf after 60 warm-up steps
+[2026-11-25 09:21:00] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:21:02] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 09:21:06] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.7
+[2026-11-25 09:21:09] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 31.1
+[2026-11-25 09:21:12] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 44.4
+[2026-11-25 09:21:12] ROUND n=0 world_theory_model_aux DisableHalf: held-out 1-step error 0.5304, rollout error 4.3979, native error 0.59215, reward error 0.07365, real return 44.4 +- 191.4, edits [], 22.4 s
+[2026-11-25 09:21:15] ROUND n=1 world_theory_model_aux DisableHalf: held-out 1-step error 0.5304, rollout error 4.3979, native error 0.59215, reward error 0.07365, real return 44.4 +- 191.4, edits [], 3.0 s
+[2026-11-25 09:21:29] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:21:32] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 09:21:36] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.9
+[2026-11-25 09:21:39] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 54.9
+[2026-11-25 09:21:42] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 44.4
+[2026-11-25 09:21:42] ROUND n=5 world_theory_model_aux DisableHalf: held-out 1-step error 0.5952, rollout error 4.603, native error 0.64332, reward error 0.07365, real return 44.4 +- 191.4, edits [settings:dim1->rule1], 26.9 s
+[2026-11-25 09:22:42] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 1.8
+[2026-11-25 09:22:45] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-25 09:22:49] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 53.5
+[2026-11-25 09:22:51] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 64.3
+[2026-11-25 09:22:55] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 51.7
+[2026-11-25 09:22:55] ROUND n=20 world_theory_model_aux DisableHalf: held-out 1-step error 0.626, rollout error 5.7217, native error 0.72471, reward error 0.04115, real return 51.7 +- 198.5, edits [settings:dim1->rule1;settings:dim0->rule0;fine_tune:dim-1->rulelr 0.001], 73.0 s
+[2026-11-25 09:25:00] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:25:03] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 09:25:06] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.9
+[2026-11-25 09:25:10] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 31.1
+[2026-11-25 09:25:13] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 44.4
+[2026-11-25 09:25:13] ROUND n=50 world_theory_model_aux DisableHalf: held-out 1-step error 0.4412, rollout error 3.2589, native error 0.50459, reward error 0.07365, real return 44.4 +- 191.4, edits [settings:dim0->rule0], 137.9 s
+[2026-11-25 09:29:27] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:29:29] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 09:29:33] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.9
+[2026-11-25 09:29:36] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 31.1
+[2026-11-25 09:29:39] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 44.4
+[2026-11-25 09:29:39] ROUND n=100 world_theory_model_aux DisableHalf: held-out 1-step error 0.4122, rollout error 2.5414, native error 0.45978, reward error 0.07365, real return 44.4 +- 191.4, edits [settings:dim0->rule0;settings:dim-1->rulebackground], 265.7 s
+[2026-11-25 09:32:00] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:32:03] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.2
+[2026-11-25 09:32:06] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 36.5
+[2026-11-25 09:32:09] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 51.6
+[2026-11-25 09:32:13] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 41.6
+[2026-11-25 09:32:13] ROUND n=500 world_theory_model_aux DisableHalf: held-out 1-step error 0.5228, rollout error 3.8665, native error 0.5336, reward error 0.04845, real return 41.6 +- 190.6, edits [settings:dim0->rule0;settings:dim-1->rulebackground;fine_tune:dim-1->rulelr 0.001], 151.2 s
+[2026-11-25 09:34:43] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 3.7
+[2026-11-25 09:34:46] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.4
+[2026-11-25 09:34:50] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.9
+[2026-11-25 09:34:52] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 52.8
+[2026-11-25 09:34:55] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 43.1
+[2026-11-25 09:34:56] ROUND n=2500 world_theory_model_aux DisableHalf: held-out 1-step error 0.4184, rollout error 2.7954, native error 0.49623, reward error 0.05414, real return 43.1 +- 191.0, edits [settings:dim0->rule0;settings:dim-1->rulebackground;fine_tune:dim-1->rulelr 0.0001], 151.2 s
+[2026-11-25 09:36:34] evaluated 10/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 4.8
+[2026-11-25 09:36:37] evaluated 20/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 2.9
+[2026-11-25 09:36:41] evaluated 30/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 40.7
+[2026-11-25 09:36:43] evaluated 40/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 31.3
+[2026-11-25 09:36:46] evaluated 50/50 episodes in ReacherEasyWM-DisableHalf-v0, mean return so far 44.4
+[2026-11-25 09:36:46] ROUND n=10000 world_theory_model_aux DisableHalf: held-out 1-step error 0.4146, rollout error 2.5318, native error 0.45785, reward error 0.07365, real return 44.4 +- 191.4, edits [settings:dim0->rule0;settings:dim-1->rulebackground], 66.0 s
+[2026-11-25 09:36:46] DONE

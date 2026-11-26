@@ -18,6 +18,3 @@ runs/**/retrain/**/*.pt
 .claude/archive/**/*.pt
 .claude/archive/**/*.npz
 .claude/scheduled_tasks.lock
-reports/multi_task_page.html
-# Data that is not in git (episode data, per-round models), moved out of runs/
-trash/

@@ -34,13 +34,13 @@ from algorithms.world_theory_model.controller.linear import LinearController
 #   paths: dictionary with "vae", "memory" and "policy" (the three checkpoint files).
 #   device: the torch.device to load onto.
 # Returns:
-#   vae, memory, agent: the VAE, the memory model and the PPO policy.
+#   vae, memory, agent: the VAE, the memory model and the linear controller.
 def load_agent(paths, device):
     # Load the vision model V.
     vae = load_vae(paths["vae"], device)
     # Load the memory model M.
     memory = load_memory_model(paths["memory"], device)
-    # Load the controller C: a PPO policy, or the linear CMA-ES controller (checkpoint with "controller": "linear").
+    # Load the controller C: the linear CMA-ES controller (checkpoint with "controller": "linear").
     checkpoint = torch.load(paths["policy"], map_location=device)
     if "controller" in checkpoint and checkpoint["controller"] == "linear":
         # Checkpoints without the entry are CarRacing controllers.

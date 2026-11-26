@@ -1,0 +1,40 @@
+archived old cheetah results to .claude/archive/cheetah_before_fixes_2026-11-25 Thu Nov 26 12:22:59 AM UTC 2026
+tests passed: 35 passed, 9202 warnings in 142.26s (0:02:22)
+cheetah_run world_models DisableHalf  adapted Thu Nov 26 12:29:59 AM UTC 2026
+cheetah_run world_models SwapSides  adapted Thu Nov 26 12:30:00 AM UTC 2026
+cheetah_run world_models WeakAll  adapted Thu Nov 26 12:31:35 AM UTC 2026
+cheetah_run world_models HeavyGravity  adapted Thu Nov 26 12:35:28 AM UTC 2026
+cheetah_run world_models FlipAll  adapted Thu Nov 26 12:35:43 AM UTC 2026
+cheetah_run world_theory_model WeakAll  adapted Thu Nov 26 02:34:07 AM UTC 2026
+cheetah_run world_theory_model DisableHalf  adapted Thu Nov 26 02:37:18 AM UTC 2026
+cheetah_run world_theory_model SwapSides  adapted Thu Nov 26 03:20:34 AM UTC 2026
+cheetah_run world_theory_model SwapSides --relink-first adapted Thu Nov 26 03:53:46 AM UTC 2026
+cheetah_run world_theory_model_aux DisableHalf  try 1 FAILED Thu Nov 26 04:02:37 AM UTC 2026
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+mujoco.FatalError: Offscreen framebuffer is not complete, error 0x8cdd
+cheetah_run world_theory_model HeavyGravity  try 1 FAILED Thu Nov 26 04:26:02 AM UTC 2026
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+mujoco.FatalError: Offscreen framebuffer is not complete, error 0x8cdd
+cheetah_run world_theory_model HeavyGravity  try 2 FAILED Thu Nov 26 04:27:24 AM UTC 2026
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+mujoco.FatalError: Offscreen framebuffer is not complete, error 0x8cdd
+cheetah_run world_theory_model FlipAll  adapted Thu Nov 26 04:54:24 AM UTC 2026
+cheetah_run world_theory_model_aux WeakAll  adapted Thu Nov 26 06:00:46 AM UTC 2026
+cheetah_run world_theory_model_aux DisableHalf  adapted Thu Nov 26 06:03:59 AM UTC 2026
+cheetah_run world_theory_model_aux SwapSides  adapted Thu Nov 26 06:35:40 AM UTC 2026
+cheetah_run world_theory_model_aux SwapSides --relink-first try 1 FAILED Thu Nov 26 07:14:25 AM UTC 2026
+  File "/usr/lib/python3.12/multiprocessing/pool.py", line 873, in next
+    raise value
+mujoco.FatalError: Offscreen framebuffer is not complete, error 0x8cdd
+cheetah_run world_theory_model_aux FlipAll  adapted Thu Nov 26 07:49:31 AM UTC 2026
+cheetah_run world_theory_model_aux HeavyGravity  adapted Thu Nov 26 07:52:27 AM UTC 2026
+cheetah_run world_theory_model_aux SwapSides --relink-first adapted Thu Nov 26 08:29:44 AM UTC 2026
+cheetah_run DisableHalf matched done Thu Nov 26 08:31:35 AM UTC 2026
+cheetah_run WeakAll matched done Thu Nov 26 08:33:29 AM UTC 2026
+cheetah_run SwapSides matched done Thu Nov 26 08:36:53 AM UTC 2026
+cheetah_run FlipAll matched done Thu Nov 26 08:38:46 AM UTC 2026
+cheetah_run HeavyGravity matched done Thu Nov 26 08:40:32 AM UTC 2026
+ALL DONE (cheetah_v2) Thu Nov 26 08:40:32 AM UTC 2026

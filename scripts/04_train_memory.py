@@ -7,7 +7,7 @@
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/rnn_train.py.
 # Which scripts use it:
-#   Run it directly:  python scripts/04_train_memory.py --algo world_models --seed 0
+#   Run it directly:  python scripts/04_train_memory.py --env cheetah_run --algo world_models
 #   Its output (memory.pt) is read by scripts/05_train_controller.py and later stages.
 
 # argparse reads the command-line arguments.

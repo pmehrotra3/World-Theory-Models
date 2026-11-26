@@ -4,7 +4,7 @@
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/vae_train.py.
 # Which scripts use it:
-#   Run it directly:  python scripts/02_train_vae.py --seed 0
+#   Run it directly:  python scripts/02_train_vae.py --env cheetah_run
 #   Its output (vae.pt) is read by scripts/03_encode.py and every later stage.
 
 # argparse reads the command-line arguments.

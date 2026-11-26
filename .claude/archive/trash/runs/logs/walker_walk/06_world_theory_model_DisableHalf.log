@@ -1,0 +1,13 @@
+[2026-11-24 17:19:58] evaluating world_theory_model on 100 episodes of WalkerWalkWM-DisableHalf-v0
+[2026-11-24 17:20:21] evaluated 10/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 69.8
+[2026-11-24 17:20:29] evaluated 20/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 68.9
+[2026-11-24 17:20:32] evaluated 30/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 69.0
+[2026-11-24 17:20:36] evaluated 40/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 67.8
+[2026-11-24 17:20:38] evaluated 50/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 68.9
+[2026-11-24 17:20:41] evaluated 60/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 69.9
+[2026-11-24 17:20:47] evaluated 70/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 70.2
+[2026-11-24 17:20:55] evaluated 80/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 71.1
+[2026-11-24 17:20:57] evaluated 90/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 71.3
+[2026-11-24 17:21:06] evaluated 100/100 episodes in WalkerWalkWM-DisableHalf-v0, mean return so far 71.0
+[2026-11-24 17:21:07] EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in WalkerWalkWM-DisableHalf-v0: mean return 71.0 +- 11.4 over 100 episodes
+[2026-11-24 17:21:07] DONE

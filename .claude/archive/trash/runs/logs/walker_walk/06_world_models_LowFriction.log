@@ -1,0 +1,13 @@
+[2026-11-24 12:54:56] evaluating world_models on 100 episodes of WalkerWalkWM-LowFriction-v0
+[2026-11-24 12:55:14] evaluated 10/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 480.1
+[2026-11-24 12:55:15] evaluated 20/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 477.2
+[2026-11-24 12:55:16] evaluated 30/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 457.6
+[2026-11-24 12:55:16] evaluated 40/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 450.3
+[2026-11-24 12:55:17] evaluated 50/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 454.1
+[2026-11-24 12:55:18] evaluated 60/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 454.1
+[2026-11-24 12:55:19] evaluated 70/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 458.5
+[2026-11-24 12:55:21] evaluated 80/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 455.5
+[2026-11-24 12:55:23] evaluated 90/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 455.9
+[2026-11-24 12:55:24] evaluated 100/100 episodes in WalkerWalkWM-LowFriction-v0, mean return so far 456.6
+[2026-11-24 12:55:28] EVAL RESULT world_models policy.pt (memory.pt, mean actions) in WalkerWalkWM-LowFriction-v0: mean return 456.6 +- 63.9 over 100 episodes
+[2026-11-24 12:55:28] DONE

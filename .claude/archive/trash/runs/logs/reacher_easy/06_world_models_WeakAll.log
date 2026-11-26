@@ -1,0 +1,13 @@
+[2026-11-25 02:36:16] evaluating world_models on 100 episodes of ReacherEasyWM-WeakAll-v0
+[2026-11-25 02:36:29] evaluated 10/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 26.7
+[2026-11-25 02:36:34] evaluated 20/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 97.8
+[2026-11-25 02:36:38] evaluated 30/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 115.3
+[2026-11-25 02:36:42] evaluated 40/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 111.5
+[2026-11-25 02:36:46] evaluated 50/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 137.0
+[2026-11-25 02:36:49] evaluated 60/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 161.8
+[2026-11-25 02:36:54] evaluated 70/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 174.9
+[2026-11-25 02:36:59] evaluated 80/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 162.8
+[2026-11-25 02:37:03] evaluated 90/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 166.2
+[2026-11-25 02:37:10] evaluated 100/100 episodes in ReacherEasyWM-WeakAll-v0, mean return so far 154.5
+[2026-11-25 02:37:11] EVAL RESULT world_models policy.pt (memory.pt, mean actions) in ReacherEasyWM-WeakAll-v0: mean return 154.5 +- 288.3 over 100 episodes
+[2026-11-25 02:37:11] DONE

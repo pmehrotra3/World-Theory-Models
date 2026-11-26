@@ -5,7 +5,7 @@
 # Which official file it ports:
 #   Port of WorldModelsExperiments/carracing/extract.py (and extract.bash, which starts 64 workers).
 # Which scripts use it:
-#   Run it directly:  python scripts/01_collect.py --seed 0
+#   Run it directly:  python scripts/01_collect.py --env cheetah_run
 #   Its output is read by scripts/02_train_vae.py and scripts/03_encode.py.
 #   scripts/07_adapt.py imports collect-style helpers for the held-out set later.
 

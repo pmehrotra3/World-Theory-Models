@@ -10,11 +10,11 @@
 #   None (the official World Models code has no changed worlds). It follows Algorithm 2 of the paper
 #   with rounds at fixed n instead of an error trigger.
 # Which scripts use it:
-#   Run it directly:  python scripts/07_adapt.py --algo world_theory_model --change SwapPedals --seed 0
+#   Run it directly:  python scripts/07_adapt.py --env cheetah_run --algo world_theory_model --change FlipAll
 #   It needs the held-out set of the change first:
-#     python scripts/01_collect.py --seed 0 --heldout-change SwapPedals
+#     python scripts/01_collect.py --env cheetah_run --heldout-change SwapPedals
 #     python scripts/03_encode.py  --seed 0 --heldout-change SwapPedals
-#   Its CSV is read by scripts/08_figures.py.
+#   Its CSV is read by scripts/09_figures.py.
 
 # argparse reads the command-line arguments.
 import argparse
@@ -121,7 +121,7 @@ def load_algorithm_parts(algo):
 
 
 # What it does:
-#   Loads the controller file: a PPO policy or the linear CMA-ES controller.
+#   Loads the linear CMA-ES controller file.
 # Inputs:
 #   parts: the algorithm parts.   paths: dictionary with "vae", "memory", "policy".   device: torch.device.
 # Returns:
@@ -137,7 +137,7 @@ def load_controller(parts, paths, device):
 # Inputs:
 #   agent: the controller.   parts: the algorithm parts.
 # Returns:
-#   True for the linear controller, False for a PPO policy.
+#   True for the linear controller.
 def is_linear(agent, parts):
     return isinstance(agent, parts["LinearController"])
 
@@ -343,7 +343,7 @@ def build_dream_starts(model, data):
 
 
 # What it does:
-#   Adapts the pre-change controller inside the adapted dream (no real data is used): PPO for a PPO policy,
+#   Adapts the pre-change controller inside the adapted dream (no real data is used):
 #   CMA-ES in the dream for the linear controller. Saves the result as policy.pt in the round folder.
 # Inputs:
 #   parts: the algorithm parts.   adapted: the adapted memory model.   starts: dream start states.
@@ -441,7 +441,7 @@ def run_round(context, data):
     os.makedirs(round_dir, exist_ok=True)
     round_paths = {"vae": context["paths"]["vae"], "memory": os.path.join(round_dir, "memory.pt"),
                    "policy": os.path.join(round_dir, "policy.pt")}
-    if data["count"] == 0 or (phase2_config["skip_ppo_if_model_unchanged"] and not changed) or not phase2_config["adapt_controller"]:
+    if data["count"] == 0 or (phase2_config["skip_controller_if_model_unchanged"] and not changed) or not phase2_config["adapt_controller"]:
         # Keep the pre-change controller (copied into the round folder for the evaluation workers).
         agent = load_controller(parts, context["paths"], context["device"])
         shutil.copy(context["paths"]["policy"], round_paths["policy"])

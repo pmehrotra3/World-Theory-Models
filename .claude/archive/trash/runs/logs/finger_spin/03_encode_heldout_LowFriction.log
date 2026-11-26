@@ -1,0 +1,3 @@
+[2026-11-24 07:26:48] encoding on device cuda:0
+[2026-11-24 07:26:49] saved /home/pmehrotra3/world_theory_models/runs/finger_spin/shared/0/series_heldout_LowFriction.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean -0.016, mu std 0.4578, mean sigma 0.8146
+[2026-11-24 07:26:49] DONE

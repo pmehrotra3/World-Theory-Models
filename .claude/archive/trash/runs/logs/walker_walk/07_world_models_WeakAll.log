@@ -1,0 +1,45 @@
+[2026-11-24 22:22:35] the world changed to WeakAll after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 22:22:54] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.2
+[2026-11-24 22:23:14] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 24.2
+[2026-11-24 22:23:32] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.8
+[2026-11-24 22:23:46] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.4
+[2026-11-24 22:23:54] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.9
+[2026-11-24 22:23:54] ROUND n=0 world_models WeakAll: held-out 1-step error 0.2642, rollout error 0.5095, native error 0.61994, reward error 0.00014, real return 26.9 +- 7.2, edits [], 79.2 s
+[2026-11-24 22:23:55] ROUND n=1 world_models WeakAll: held-out 1-step error 0.2642, rollout error 0.5095, native error 0.61994, reward error 0.00014, real return 26.9 +- 7.2, edits [no_fine_tune], 0.2 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-24 22:24:02] ROUND n=5 world_models WeakAll: held-out 1-step error 0.2642, rollout error 0.5095, native error 0.61994, reward error 0.00014, real return 26.9 +- 7.2, edits [no_fine_tune], 7.1 s
+[2026-11-24 22:24:13] ROUND n=20 world_models WeakAll: held-out 1-step error 0.2642, rollout error 0.5095, native error 0.61994, reward error 0.00014, real return 26.9 +- 7.2, edits [no_fine_tune], 4.9 s
+[2026-11-24 22:25:02] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.4
+[2026-11-24 22:25:17] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 24.5
+[2026-11-24 22:25:40] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.7
+[2026-11-24 22:26:02] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.8
+[2026-11-24 22:26:22] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.0
+[2026-11-24 22:26:23] ROUND n=50 world_models WeakAll: held-out 1-step error 0.5734, rollout error 0.8077, native error 1.01698, reward error 0.00037, real return 27.0 +- 7.1, edits [fine_tune:lr1e-05], 114.5 s
+[2026-11-24 22:26:57] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 24.2
+[2026-11-24 22:27:17] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.3
+[2026-11-24 22:27:31] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.1
+[2026-11-24 22:27:40] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 28.6
+[2026-11-24 22:27:55] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.8
+[2026-11-24 22:27:57] ROUND n=100 world_models WeakAll: held-out 1-step error 0.4483, rollout error 0.6648, native error 0.88343, reward error 0.00038, real return 27.8 +- 10.0, edits [fine_tune:lr1e-05], 92.4 s
+[2026-11-24 22:29:19] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.9
+[2026-11-24 22:29:36] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.0
+[2026-11-24 22:29:53] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.4
+[2026-11-24 22:30:02] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 28.0
+[2026-11-24 22:30:11] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.2
+[2026-11-24 22:30:13] ROUND n=500 world_models WeakAll: held-out 1-step error 0.3898, rollout error 0.5497, native error 0.78491, reward error 0.00015, real return 27.2 +- 7.5, edits [fine_tune:lr1e-05], 83.3 s
+[2026-11-24 22:33:24] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.3
+[2026-11-24 22:33:33] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.5
+[2026-11-24 22:33:40] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.4
+[2026-11-24 22:33:52] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 28.5
+[2026-11-24 22:34:12] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 27.2
+[2026-11-24 22:34:14] ROUND n=2500 world_models WeakAll: held-out 1-step error 0.4831, rollout error 0.5673, native error 0.8635, reward error 0.0002, real return 27.2 +- 8.2, edits [fine_tune:lr1e-05], 98.8 s
+[2026-11-24 22:46:04] evaluated 10/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.0
+[2026-11-24 22:46:14] evaluated 20/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 25.2
+[2026-11-24 22:46:26] evaluated 30/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 26.3
+[2026-11-24 22:46:32] evaluated 40/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 28.0
+[2026-11-24 22:46:41] evaluated 50/50 episodes in WalkerWalkWM-WeakAll-v0, mean return so far 28.4
+[2026-11-24 22:46:42] ROUND n=10000 world_models WeakAll: held-out 1-step error 2.1212, rollout error 2.171, native error 2.61956, reward error 0.00022, real return 28.4 +- 9.9, edits [fine_tune:lr0.0001], 72.1 s
+[2026-11-24 22:46:43] DONE

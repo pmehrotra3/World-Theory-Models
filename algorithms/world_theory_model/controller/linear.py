@@ -81,7 +81,7 @@ class LinearController(nn.Module):
 
     # What it does:
     #   The action used for real evaluation (the linear controller is deterministic: the same as forward).
-    #   This gives the controller the same interface as the PPO policy, so the real-episode code is shared.
+    #   This gives the controller the interface the real-episode code expects, so the real-episode code is shared.
     # Inputs:
     #   features: tensor of shape (batch, 288).
     # Returns:

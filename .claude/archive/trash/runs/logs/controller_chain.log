@@ -1,0 +1,11 @@
+cheetah_run world_models controller done Tue Nov 24 08:22:30 AM UTC 2026
+cheetah_run world_theory_model controller done Tue Nov 24 11:10:20 AM UTC 2026
+cheetah_run world_theory_model_aux controller done Tue Nov 24 12:16:43 PM UTC 2026
+cheetah_run controllers done Tue Nov 24 12:16:43 PM UTC 2026
+cheetah_run retraining done Tue Nov 24 12:52:27 PM UTC 2026
+walker_walk world_models controller done Tue Nov 24 12:55:28 PM UTC 2026
+walker_walk world_theory_model controller done Tue Nov 24 01:56:57 PM UTC 2026
+walker_walk world_theory_model_aux controller done Tue Nov 24 03:13:51 PM UTC 2026
+walker_walk controllers done Tue Nov 24 03:13:51 PM UTC 2026
+walker_walk retraining done Tue Nov 24 04:10:37 PM UTC 2026
+hopper_stand world_models controller done Tue Nov 24 04:14:43 PM UTC 2026

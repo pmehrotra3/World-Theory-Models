@@ -1,0 +1,46 @@
+[2026-11-25 09:04:09] the world changed to SwapSides after 60 warm-up steps
+[2026-11-25 09:04:20] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 140.9
+[2026-11-25 09:04:23] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 98.7
+[2026-11-25 09:04:26] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 103.5
+[2026-11-25 09:04:30] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 86.0
+[2026-11-25 09:04:33] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 87.7
+[2026-11-25 09:04:34] ROUND n=0 world_theory_model SwapSides: held-out 1-step error 1.1993, rollout error 9.369, native error 1.26346, reward error 0.06426, real return 87.7 +- 131.9, edits [], 24.4 s
+[2026-11-25 09:04:37] ROUND n=1 world_theory_model SwapSides: held-out 1-step error 1.1993, rollout error 9.369, native error 1.26346, reward error 0.06426, real return 87.7 +- 131.9, edits [], 3.0 s
+[2026-11-25 09:04:46] ROUND n=5 world_theory_model SwapSides: held-out 1-step error 1.1993, rollout error 9.369, native error 1.26346, reward error 0.06426, real return 87.7 +- 131.9, edits [], 9.5 s
+[2026-11-25 09:05:41] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 181.2
+[2026-11-25 09:05:44] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 109.8
+[2026-11-25 09:05:48] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 144.5
+[2026-11-25 09:05:51] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 119.9
+[2026-11-25 09:05:53] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 138.0
+[2026-11-25 09:05:54] ROUND n=20 world_theory_model SwapSides: held-out 1-step error 0.6801, rollout error 4.4704, native error 0.79601, reward error 0.07133, real return 138.0 +- 226.2, edits [relink:dim0->rule1;relink:dim1->rule0], 67.2 s
+[2026-11-25 09:07:59] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 155.4
+[2026-11-25 09:08:02] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 93.3
+[2026-11-25 09:08:05] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 114.4
+[2026-11-25 09:08:08] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 95.7
+[2026-11-25 09:08:12] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 105.9
+[2026-11-25 09:08:12] ROUND n=50 world_theory_model SwapSides: held-out 1-step error 0.9515, rollout error 8.4212, native error 1.02392, reward error 0.09642, real return 105.9 +- 183.1, edits [relink:dim0->rule1;relink:dim1->rule0;fine_tune:dim-1->rulelr 0.001], 138.4 s
+[2026-11-25 09:12:03] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 156.7
+[2026-11-25 09:12:05] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 109.8
+[2026-11-25 09:12:09] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 142.2
+[2026-11-25 09:12:14] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 119.9
+[2026-11-25 09:12:17] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 138.0
+[2026-11-25 09:12:17] ROUND n=100 world_theory_model SwapSides: held-out 1-step error 0.6801, rollout error 4.4704, native error 0.79601, reward error 0.07133, real return 138.0 +- 226.2, edits [relink:dim0->rule1;relink:dim1->rule0], 244.7 s
+[2026-11-25 09:14:29] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 85.7
+[2026-11-25 09:14:31] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 105.8
+[2026-11-25 09:14:35] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 131.7
+[2026-11-25 09:14:38] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 103.0
+[2026-11-25 09:14:41] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 107.9
+[2026-11-25 09:14:41] ROUND n=500 world_theory_model SwapSides: held-out 1-step error 1.1312, rollout error 10.1399, native error 1.24495, reward error 0.07321, real return 107.9 +- 204.4, edits [relink:dim0->rule1;relink:dim1->rule0;fine_tune:dim-1->rulelr 0.001], 140.9 s
+[2026-11-25 09:17:07] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 181.2
+[2026-11-25 09:17:09] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 109.8
+[2026-11-25 09:17:15] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 147.5
+[2026-11-25 09:17:18] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 138.7
+[2026-11-25 09:17:21] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 138.0
+[2026-11-25 09:17:22] ROUND n=2500 world_theory_model SwapSides: held-out 1-step error 0.6801, rollout error 4.4704, native error 0.79601, reward error 0.07133, real return 138.0 +- 226.2, edits [relink:dim0->rule1;relink:dim1->rule0], 149.0 s
+[2026-11-25 09:20:18] evaluated 10/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 123.1
+[2026-11-25 09:20:22] evaluated 20/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 92.6
+[2026-11-25 09:20:25] evaluated 30/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 99.9
+[2026-11-25 09:20:28] evaluated 40/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 88.2
+[2026-11-25 09:20:31] evaluated 50/50 episodes in ReacherEasyWM-SwapSides-v0, mean return so far 78.9
+[2026-11-25 09:20:31] ROUND n=10000 world_theory_model SwapSides: held-out 1-step error 0.777, rollout error 5.7224, native error 0.8898, reward error 0.04645, real return 78.9 +- 125.1, edits [relink:dim0->rule1;relink:dim1->rule0;fine_tune:dim-1->rulelr 0.0001], 145.6 s
+[2026-11-25 09:20:31] DONE

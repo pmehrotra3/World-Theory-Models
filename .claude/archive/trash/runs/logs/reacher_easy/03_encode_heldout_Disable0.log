@@ -1,0 +1,3 @@
+[2026-11-24 16:58:25] encoding on device cuda:0
+[2026-11-24 16:58:26] saved /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/series_heldout_Disable0.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean 0.0466, mu std 0.5947, mean sigma 0.7212
+[2026-11-24 16:58:26] DONE

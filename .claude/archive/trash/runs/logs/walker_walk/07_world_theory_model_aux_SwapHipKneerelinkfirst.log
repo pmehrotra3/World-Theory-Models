@@ -1,0 +1,31 @@
+[2026-11-25 00:54:23] the world changed to SwapHipKnee after 60 warm-up steps
+[2026-11-25 00:54:54] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 53.2
+[2026-11-25 00:55:04] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 49.3
+[2026-11-25 00:55:20] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.7
+[2026-11-25 00:55:32] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 50.1
+[2026-11-25 00:55:47] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.3
+[2026-11-25 00:55:47] ROUND n=0 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 83.3 s
+[2026-11-25 00:55:51] ROUND n=1 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 3.9 s
+[2026-11-25 00:57:29] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 53.2
+[2026-11-25 00:57:44] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 49.3
+[2026-11-25 00:57:56] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.7
+[2026-11-25 00:58:07] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 50.8
+[2026-11-25 00:58:21] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.3
+[2026-11-25 00:58:22] ROUND n=5 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.4908, rollout error 6.0266, native error 1.56662, reward error 0.00184, real return 51.3 +- 31.1, edits [settings:dim2->rule2;settings:dim0->rule0], 151.0 s
+[2026-11-25 01:01:08] ROUND n=20 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 165.1 s
+[2026-11-25 01:07:39] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.0
+[2026-11-25 01:07:53] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 49.5
+[2026-11-25 01:08:06] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.2
+[2026-11-25 01:08:23] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.2
+[2026-11-25 01:08:40] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.3
+[2026-11-25 01:08:41] ROUND n=50 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.4994, rollout error 5.1579, native error 1.58154, reward error 0.00184, real return 51.3 +- 31.1, edits [relink:dim0->rule5;relink:dim5->rule0], 452.1 s
+[2026-11-25 01:20:24] evaluated 10/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.0
+[2026-11-25 01:20:37] evaluated 20/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 49.3
+[2026-11-25 01:20:51] evaluated 30/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.3
+[2026-11-25 01:21:01] evaluated 40/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 50.8
+[2026-11-25 01:21:15] evaluated 50/50 episodes in WalkerWalkWM-SwapHipKnee-v0, mean return so far 51.3
+[2026-11-25 01:21:16] ROUND n=100 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.3281, rollout error 4.9099, native error 1.50952, reward error 0.00184, real return 51.3 +- 31.1, edits [relink:dim0->rule4;relink:dim4->rule0;new_rule:dim1->rule6], 753.5 s
+[2026-11-25 01:28:04] ROUND n=500 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 389.3 s
+[2026-11-25 01:36:42] ROUND n=2500 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 436.1 s
+[2026-11-25 01:49:44] ROUND n=10000 world_theory_model_aux SwapHipKnee: held-out 1-step error 1.389, rollout error 5.1331, native error 1.55716, reward error 0.00184, real return 51.3 +- 31.1, edits [], 440.8 s
+[2026-11-25 01:49:44] DONE

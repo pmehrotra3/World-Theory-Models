@@ -1,0 +1,181 @@
+world,start,model,step,error
+WeakGas,60,World Models (MDN-RNN),1,2.4873
+WeakGas,60,World Models (MDN-RNN),2,2.4882
+WeakGas,60,World Models (MDN-RNN),3,2.4404
+WeakGas,60,World Models (MDN-RNN),4,2.1767
+WeakGas,60,World Models (MDN-RNN),5,2.3258
+WeakGas,60,World Models (MDN-RNN),6,2.4162
+WeakGas,60,World Models (MDN-RNN),7,2.5021
+WeakGas,60,World Models (MDN-RNN),8,2.0406
+WeakGas,60,World Models (MDN-RNN),9,2.0748
+WeakGas,60,World Models (MDN-RNN),10,2.4412
+WeakGas,60,World Models (MDN-RNN),11,3.1831
+WeakGas,60,World Models (MDN-RNN),12,4.1442
+WeakGas,60,World Models (MDN-RNN),13,4.9035
+WeakGas,60,World Models (MDN-RNN),14,5.3535
+WeakGas,60,World Models (MDN-RNN),15,5.1815
+WeakGas,60,World Models (MDN-RNN),16,4.3705
+WeakGas,60,World Models (MDN-RNN),17,3.6284
+WeakGas,60,World Models (MDN-RNN),18,3.4138
+WeakGas,60,World Models (MDN-RNN),19,4.0179
+WeakGas,60,World Models (MDN-RNN),20,4.4195
+WeakGas,60,World Models (MDN-RNN),21,5.0550
+WeakGas,60,World Models (MDN-RNN),22,6.0601
+WeakGas,60,World Models (MDN-RNN),23,7.0472
+WeakGas,60,World Models (MDN-RNN),24,6.1168
+WeakGas,60,World Models (MDN-RNN),25,4.6947
+WeakGas,60,World Models (MDN-RNN),26,3.4729
+WeakGas,60,World Models (MDN-RNN),27,3.0283
+WeakGas,60,World Models (MDN-RNN),28,3.2768
+WeakGas,60,World Models (MDN-RNN),29,3.7025
+WeakGas,60,World Models (MDN-RNN),30,4.3692
+WeakGas,60,WTM,1,0.1325
+WeakGas,60,WTM,2,0.3657
+WeakGas,60,WTM,3,0.7153
+WeakGas,60,WTM,4,0.8984
+WeakGas,60,WTM,5,1.1718
+WeakGas,60,WTM,6,1.1307
+WeakGas,60,WTM,7,1.3151
+WeakGas,60,WTM,8,1.1401
+WeakGas,60,WTM,9,1.0840
+WeakGas,60,WTM,10,1.2277
+WeakGas,60,WTM,11,1.5826
+WeakGas,60,WTM,12,1.7676
+WeakGas,60,WTM,13,2.1826
+WeakGas,60,WTM,14,3.0044
+WeakGas,60,WTM,15,3.6327
+WeakGas,60,WTM,16,3.9968
+WeakGas,60,WTM,17,3.6608
+WeakGas,60,WTM,18,3.6893
+WeakGas,60,WTM,19,4.1164
+WeakGas,60,WTM,20,4.6509
+WeakGas,60,WTM,21,4.5160
+WeakGas,60,WTM,22,4.8919
+WeakGas,60,WTM,23,5.2374
+WeakGas,60,WTM,24,5.7653
+WeakGas,60,WTM,25,5.9240
+WeakGas,60,WTM,26,6.3596
+WeakGas,60,WTM,27,6.7425
+WeakGas,60,WTM,28,6.6957
+WeakGas,60,WTM,29,7.7184
+WeakGas,60,WTM,30,8.4954
+WeakGas,60,WTM aux,1,0.1194
+WeakGas,60,WTM aux,2,0.3186
+WeakGas,60,WTM aux,3,0.5865
+WeakGas,60,WTM aux,4,1.0406
+WeakGas,60,WTM aux,5,1.3646
+WeakGas,60,WTM aux,6,1.2078
+WeakGas,60,WTM aux,7,1.1575
+WeakGas,60,WTM aux,8,1.0304
+WeakGas,60,WTM aux,9,1.0420
+WeakGas,60,WTM aux,10,1.3566
+WeakGas,60,WTM aux,11,1.7142
+WeakGas,60,WTM aux,12,2.0066
+WeakGas,60,WTM aux,13,2.7742
+WeakGas,60,WTM aux,14,3.5458
+WeakGas,60,WTM aux,15,3.6742
+WeakGas,60,WTM aux,16,3.6910
+WeakGas,60,WTM aux,17,3.5236
+WeakGas,60,WTM aux,18,3.7759
+WeakGas,60,WTM aux,19,4.2862
+WeakGas,60,WTM aux,20,6.3495
+WeakGas,60,WTM aux,21,9.7807
+WeakGas,60,WTM aux,22,12.2133
+WeakGas,60,WTM aux,23,15.4096
+WeakGas,60,WTM aux,24,16.8747
+WeakGas,60,WTM aux,25,16.7227
+WeakGas,60,WTM aux,26,17.4913
+WeakGas,60,WTM aux,27,17.7807
+WeakGas,60,WTM aux,28,16.0398
+WeakGas,60,WTM aux,29,13.7702
+WeakGas,60,WTM aux,30,11.0617
+WeakGas,130,World Models (MDN-RNN),1,3.3169
+WeakGas,130,World Models (MDN-RNN),2,3.0774
+WeakGas,130,World Models (MDN-RNN),3,2.9183
+WeakGas,130,World Models (MDN-RNN),4,2.2599
+WeakGas,130,World Models (MDN-RNN),5,1.9232
+WeakGas,130,World Models (MDN-RNN),6,1.8402
+WeakGas,130,World Models (MDN-RNN),7,1.8064
+WeakGas,130,World Models (MDN-RNN),8,1.9017
+WeakGas,130,World Models (MDN-RNN),9,2.1904
+WeakGas,130,World Models (MDN-RNN),10,2.2264
+WeakGas,130,World Models (MDN-RNN),11,2.1403
+WeakGas,130,World Models (MDN-RNN),12,1.9401
+WeakGas,130,World Models (MDN-RNN),13,1.9741
+WeakGas,130,World Models (MDN-RNN),14,2.3339
+WeakGas,130,World Models (MDN-RNN),15,2.9975
+WeakGas,130,World Models (MDN-RNN),16,3.3663
+WeakGas,130,World Models (MDN-RNN),17,3.5508
+WeakGas,130,World Models (MDN-RNN),18,3.3910
+WeakGas,130,World Models (MDN-RNN),19,3.0722
+WeakGas,130,World Models (MDN-RNN),20,2.8471
+WeakGas,130,World Models (MDN-RNN),21,2.2798
+WeakGas,130,World Models (MDN-RNN),22,2.1048
+WeakGas,130,World Models (MDN-RNN),23,2.2185
+WeakGas,130,World Models (MDN-RNN),24,2.6681
+WeakGas,130,World Models (MDN-RNN),25,2.9681
+WeakGas,130,World Models (MDN-RNN),26,3.1135
+WeakGas,130,World Models (MDN-RNN),27,2.9769
+WeakGas,130,World Models (MDN-RNN),28,3.1313
+WeakGas,130,World Models (MDN-RNN),29,3.2449
+WeakGas,130,World Models (MDN-RNN),30,3.5381
+WeakGas,130,WTM,1,0.6896
+WeakGas,130,WTM,2,0.9696
+WeakGas,130,WTM,3,1.2767
+WeakGas,130,WTM,4,1.2053
+WeakGas,130,WTM,5,1.0969
+WeakGas,130,WTM,6,1.0897
+WeakGas,130,WTM,7,1.1479
+WeakGas,130,WTM,8,1.2592
+WeakGas,130,WTM,9,1.5034
+WeakGas,130,WTM,10,1.4872
+WeakGas,130,WTM,11,1.3889
+WeakGas,130,WTM,12,1.5281
+WeakGas,130,WTM,13,1.6462
+WeakGas,130,WTM,14,1.9670
+WeakGas,130,WTM,15,1.9558
+WeakGas,130,WTM,16,1.8279
+WeakGas,130,WTM,17,2.0064
+WeakGas,130,WTM,18,1.9004
+WeakGas,130,WTM,19,1.9214
+WeakGas,130,WTM,20,1.8677
+WeakGas,130,WTM,21,1.7583
+WeakGas,130,WTM,22,1.6153
+WeakGas,130,WTM,23,1.6819
+WeakGas,130,WTM,24,1.6342
+WeakGas,130,WTM,25,1.5186
+WeakGas,130,WTM,26,1.8253
+WeakGas,130,WTM,27,2.2287
+WeakGas,130,WTM,28,2.4529
+WeakGas,130,WTM,29,2.5267
+WeakGas,130,WTM,30,2.4748
+WeakGas,130,WTM aux,1,0.3599
+WeakGas,130,WTM aux,2,0.5276
+WeakGas,130,WTM aux,3,0.6141
+WeakGas,130,WTM aux,4,0.4174
+WeakGas,130,WTM aux,5,0.3718
+WeakGas,130,WTM aux,6,0.5499
+WeakGas,130,WTM aux,7,0.6361
+WeakGas,130,WTM aux,8,0.4881
+WeakGas,130,WTM aux,9,0.5614
+WeakGas,130,WTM aux,10,0.6350
+WeakGas,130,WTM aux,11,0.6793
+WeakGas,130,WTM aux,12,0.7195
+WeakGas,130,WTM aux,13,0.8167
+WeakGas,130,WTM aux,14,1.0894
+WeakGas,130,WTM aux,15,1.3444
+WeakGas,130,WTM aux,16,1.5783
+WeakGas,130,WTM aux,17,2.1441
+WeakGas,130,WTM aux,18,2.3425
+WeakGas,130,WTM aux,19,2.5321
+WeakGas,130,WTM aux,20,2.5560
+WeakGas,130,WTM aux,21,2.5661
+WeakGas,130,WTM aux,22,2.7864
+WeakGas,130,WTM aux,23,3.1424
+WeakGas,130,WTM aux,24,2.6475
+WeakGas,130,WTM aux,25,2.3540
+WeakGas,130,WTM aux,26,2.3473
+WeakGas,130,WTM aux,27,2.3863
+WeakGas,130,WTM aux,28,2.4634
+WeakGas,130,WTM aux,29,2.2071
+WeakGas,130,WTM aux,30,1.8941

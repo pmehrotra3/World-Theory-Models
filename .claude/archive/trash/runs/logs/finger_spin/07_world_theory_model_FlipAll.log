@@ -1,0 +1,46 @@
+[2026-11-25 07:49:01] the world changed to FlipAll after 60 warm-up steps
+[2026-11-25 07:49:14] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 2.5
+[2026-11-25 07:49:19] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 1.5
+[2026-11-25 07:49:29] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 1.0
+[2026-11-25 07:49:39] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.9
+[2026-11-25 07:49:48] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 1.4
+[2026-11-25 07:49:48] ROUND n=0 world_theory_model FlipAll: held-out 1-step error 2.0196, rollout error 6.0343, native error 2.03387, reward error 0.0039, real return 1.4 +- 3.3, edits [], 47.5 s
+[2026-11-25 07:49:52] ROUND n=1 world_theory_model FlipAll: held-out 1-step error 2.0196, rollout error 6.0343, native error 2.03387, reward error 0.0039, real return 1.4 +- 3.3, edits [], 3.3 s
+[2026-11-25 07:50:11] ROUND n=5 world_theory_model FlipAll: held-out 1-step error 2.0196, rollout error 6.0343, native error 2.03387, reward error 0.0039, real return 1.4 +- 3.3, edits [], 19.6 s
+[2026-11-25 07:51:27] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:51:31] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:51:37] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:51:42] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:51:47] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:51:48] ROUND n=20 world_theory_model FlipAll: held-out 1-step error 1.2522, rollout error 3.4149, native error 1.2423, reward error 0.00366, real return 0.0 +- 0.0, edits [relink:dim0->rule-1;relink:dim1->rule-1], 96.4 s
+[2026-11-25 07:55:06] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:55:13] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:55:25] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:55:34] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:55:39] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 07:55:40] ROUND n=50 world_theory_model FlipAll: held-out 1-step error 1.28, rollout error 3.4799, native error 1.25999, reward error 0.0037, real return 0.0 +- 0.0, edits [relink:dim0->rule1;settings:dim1->rule1], 229.6 s
+[2026-11-25 08:01:17] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:01:25] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:01:33] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:01:43] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:01:49] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:01:49] ROUND n=100 world_theory_model FlipAll: held-out 1-step error 1.2398, rollout error 3.4035, native error 1.23037, reward error 0.00369, real return 0.0 +- 0.0, edits [relink:dim0->rule-1;settings:dim1->rule1], 369.4 s
+[2026-11-25 08:05:56] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:06:02] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:06:12] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:06:22] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:06:32] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:06:33] ROUND n=500 world_theory_model FlipAll: held-out 1-step error 1.2485, rollout error 3.5171, native error 1.238, reward error 0.00365, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1], 281.4 s
+[2026-11-25 08:10:14] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.2
+[2026-11-25 08:10:17] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.1
+[2026-11-25 08:10:21] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.1
+[2026-11-25 08:10:26] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.1
+[2026-11-25 08:10:29] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.1
+[2026-11-25 08:10:30] ROUND n=2500 world_theory_model FlipAll: held-out 1-step error 1.3318, rollout error 7.2507, native error 1.35426, reward error 0.00369, real return 0.1 +- 0.5, edits [settings:dim0->rule0;settings:dim1->rule1;fine_tune:dim-1->rulelr 0.0001], 226.1 s
+[2026-11-25 08:13:46] evaluated 10/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:13:49] evaluated 20/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:13:52] evaluated 30/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:13:55] evaluated 40/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:13:58] evaluated 50/50 episodes in FingerSpinWM-FlipAll-v0, mean return so far 0.0
+[2026-11-25 08:13:59] ROUND n=10000 world_theory_model FlipAll: held-out 1-step error 0.8223, rollout error 4.0168, native error 0.80019, reward error 0.0022, real return 0.0 +- 0.0, edits [settings:dim0->rule0;settings:dim1->rule1;fine_tune:dim-1->rulelr 0.0003], 179.3 s
+[2026-11-25 08:13:59] DONE

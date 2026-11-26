@@ -4,8 +4,8 @@
 # Which official file it ports:
 #   Port of the evaluation in WorldModelsExperiments/carracing/model.py lines 274-287 ("norender" mode).
 # Which scripts use it:
-#   Run it directly:  python scripts/06_evaluate.py --algo world_models --seed 0
-#   scripts/10_report.py reads its result file runs/<experiment>/<algo>/<seed>/eval_<env id>.txt.
+#   Run it directly:  python scripts/06_evaluate.py --env cheetah_run --algo world_models
+#   It writes the scores to runs/<experiment>/<algo>/<seed>/eval_<env id>.txt.
 
 # argparse reads the command-line arguments.
 import argparse

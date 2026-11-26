@@ -1,0 +1,13 @@
+[2026-11-24 22:49:30] evaluating world_theory_model on 100 episodes of FingerSpinWM-HugeDamping-v0
+[2026-11-24 22:49:46] evaluated 10/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 8.3
+[2026-11-24 22:49:55] evaluated 20/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.8
+[2026-11-24 22:49:58] evaluated 30/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 7.1
+[2026-11-24 22:50:04] evaluated 40/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.4
+[2026-11-24 22:50:10] evaluated 50/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.3
+[2026-11-24 22:50:13] evaluated 60/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.1
+[2026-11-24 22:50:22] evaluated 70/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.2
+[2026-11-24 22:50:24] evaluated 80/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.0
+[2026-11-24 22:50:31] evaluated 90/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.1
+[2026-11-24 22:50:34] evaluated 100/100 episodes in FingerSpinWM-HugeDamping-v0, mean return so far 6.3
+[2026-11-24 22:50:36] EVAL RESULT world_theory_model policy.pt (memory.pt, mean actions) in FingerSpinWM-HugeDamping-v0: mean return 6.3 +- 8.6 over 100 episodes
+[2026-11-24 22:50:36] DONE

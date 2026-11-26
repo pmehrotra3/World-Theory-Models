@@ -1,0 +1,45 @@
+[2026-11-25 08:52:29] the world changed to HugeDamping after 60 warm-up steps
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 08:52:37] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 79.0
+[2026-11-25 08:52:39] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 65.3
+[2026-11-25 08:52:43] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 92.0
+[2026-11-25 08:52:46] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 69.0
+[2026-11-25 08:52:50] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 58.9
+[2026-11-25 08:52:50] ROUND n=0 world_models HugeDamping: held-out 1-step error 14.5208, rollout error 16.7248, native error 14.85555, reward error 0.01805, real return 58.9 +- 162.9, edits [], 21.2 s
+[2026-11-25 08:52:51] ROUND n=1 world_models HugeDamping: held-out 1-step error 14.5208, rollout error 16.7248, native error 14.85555, reward error 0.01805, real return 58.9 +- 162.9, edits [no_fine_tune], 0.1 s
+/home/pmehrotra3/world_theory_models/.venv/lib/python3.12/site-packages/torch/nn/modules/rnn.py:1164: UserWarning: RNN module weights are not part of single contiguous chunk of memory. This means they need to be compacted at every call, possibly greatly increasing memory usage. To compact weights again call flatten_parameters(). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/cudnn/RNN.cpp:1481.)
+  result = _VF.lstm(
+[2026-11-25 08:52:53] ROUND n=5 world_models HugeDamping: held-out 1-step error 14.5208, rollout error 16.7248, native error 14.85555, reward error 0.01805, real return 58.9 +- 162.9, edits [no_fine_tune], 2.7 s
+[2026-11-25 08:53:04] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 82.5
+[2026-11-25 08:53:07] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 60.5
+[2026-11-25 08:53:11] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 85.1
+[2026-11-25 08:53:14] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 66.8
+[2026-11-25 08:53:17] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 57.2
+[2026-11-25 08:53:17] ROUND n=20 world_models HugeDamping: held-out 1-step error 27.7443, rollout error 30.99, native error 28.03766, reward error 0.02019, real return 57.2 +- 159.3, edits [fine_tune:lr1e-05], 23.9 s
+[2026-11-25 08:53:20] ROUND n=50 world_models HugeDamping: held-out 1-step error 14.5208, rollout error 16.7248, native error 14.85555, reward error 0.01805, real return 58.9 +- 162.9, edits [no_fine_tune], 2.2 s
+[2026-11-25 08:53:30] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 74.3
+[2026-11-25 08:53:33] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 60.5
+[2026-11-25 08:53:38] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 88.6
+[2026-11-25 08:53:41] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 66.4
+[2026-11-25 08:53:44] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 57.0
+[2026-11-25 08:53:44] ROUND n=100 world_models HugeDamping: held-out 1-step error 28.098, rollout error 30.3043, native error 28.16245, reward error 0.01769, real return 57.0 +- 158.9, edits [fine_tune:lr1e-05], 24.7 s
+[2026-11-25 08:53:57] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 78.9
+[2026-11-25 08:54:00] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 63.9
+[2026-11-25 08:54:04] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 56.7
+[2026-11-25 08:54:07] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 69.3
+[2026-11-25 08:54:10] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 59.0
+[2026-11-25 08:54:10] ROUND n=500 world_models HugeDamping: held-out 1-step error 24.1464, rollout error 25.7324, native error 24.16188, reward error 0.01317, real return 59.0 +- 161.2, edits [fine_tune:lr1e-05], 24.3 s
+[2026-11-25 08:54:27] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 122.4
+[2026-11-25 08:54:29] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 83.4
+[2026-11-25 08:54:34] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 100.2
+[2026-11-25 08:54:37] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 78.7
+[2026-11-25 08:54:41] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 66.3
+[2026-11-25 08:54:41] ROUND n=2500 world_models HugeDamping: held-out 1-step error 25.7886, rollout error 26.5956, native error 25.89791, reward error 0.01492, real return 66.3 +- 167.5, edits [fine_tune:lr1e-05], 24.7 s
+[2026-11-25 08:55:12] evaluated 10/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 83.8
+[2026-11-25 08:55:15] evaluated 20/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 59.0
+[2026-11-25 08:55:19] evaluated 30/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 60.6
+[2026-11-25 08:55:21] evaluated 40/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 68.8
+[2026-11-25 08:55:25] evaluated 50/50 episodes in ReacherEasyWM-HugeDamping-v0, mean return so far 67.9
+[2026-11-25 08:55:25] ROUND n=10000 world_models HugeDamping: held-out 1-step error 116.6233, rollout error 117.9874, native error 115.75268, reward error 0.05456, real return 67.9 +- 168.6, edits [fine_tune:lr0.0001], 23.3 s
+[2026-11-25 08:55:25] DONE

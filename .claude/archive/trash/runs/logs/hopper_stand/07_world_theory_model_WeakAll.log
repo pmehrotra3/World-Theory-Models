@@ -1,0 +1,51 @@
+[2026-11-25 04:35:28] the world changed to WeakAll after 60 warm-up steps
+[2026-11-25 04:35:53] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 5.5
+[2026-11-25 04:36:02] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.3
+[2026-11-25 04:36:08] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.2
+[2026-11-25 04:36:18] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.4
+[2026-11-25 04:36:29] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.2
+[2026-11-25 04:36:30] ROUND n=0 world_theory_model WeakAll: held-out 1-step error 0.136, rollout error 1.4365, native error 0.33259, reward error 0.00314, real return 2.2 +- 5.8, edits [], 61.6 s
+[2026-11-25 04:36:35] ROUND n=1 world_theory_model WeakAll: held-out 1-step error 0.136, rollout error 1.4365, native error 0.33259, reward error 0.00314, real return 2.2 +- 5.8, edits [], 4.6 s
+[2026-11-25 04:37:33] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 4.2
+[2026-11-25 04:37:42] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.6
+[2026-11-25 04:37:49] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.6
+[2026-11-25 04:37:57] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.9
+[2026-11-25 04:38:07] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.8
+[2026-11-25 04:38:07] ROUND n=5 world_theory_model WeakAll: held-out 1-step error 0.0697, rollout error 0.923, native error 0.27828, reward error 0.00306, real return 1.8 +- 4.7, edits [settings:dim1->rule1;settings:dim2->rule2], 92.5 s
+[2026-11-25 04:40:43] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 4.0
+[2026-11-25 04:40:55] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.1
+[2026-11-25 04:41:02] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.6
+[2026-11-25 04:41:08] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.9
+[2026-11-25 04:41:15] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.9
+[2026-11-25 04:41:16] ROUND n=20 world_theory_model WeakAll: held-out 1-step error 0.076, rollout error 1.5721, native error 0.3429, reward error 0.00307, real return 1.9 +- 4.8, edits [settings:dim1->rule1;settings:dim2->rule2;fine_tune:dim-1->rulelr 0.001], 188.7 s
+[2026-11-25 04:47:50] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 4.1
+[2026-11-25 04:47:58] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.1
+[2026-11-25 04:48:04] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.5
+[2026-11-25 04:48:13] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.9
+[2026-11-25 04:48:24] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.8
+[2026-11-25 04:48:24] ROUND n=50 world_theory_model WeakAll: held-out 1-step error 0.0596, rollout error 0.9584, native error 0.30351, reward error 0.00267, real return 1.8 +- 4.6, edits [settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0;fine_tune:dim-1->rulelr 0.001], 427.8 s
+[2026-11-25 04:54:30] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 4.1
+[2026-11-25 04:54:41] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.0
+[2026-11-25 04:54:47] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.5
+[2026-11-25 04:54:54] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.8
+[2026-11-25 04:54:59] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.8
+[2026-11-25 04:55:00] ROUND n=100 world_theory_model WeakAll: held-out 1-step error 0.0387, rollout error 0.5675, native error 0.22875, reward error 0.00293, real return 1.8 +- 4.5, edits [settings:dim1->rule1;settings:dim2->rule2;settings:dim0->rule0], 394.7 s
+[2026-11-25 04:58:27] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 5.2
+[2026-11-25 04:58:32] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.7
+[2026-11-25 04:58:44] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.1
+[2026-11-25 04:58:55] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.3
+[2026-11-25 04:59:02] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.2
+[2026-11-25 04:59:02] ROUND n=500 world_theory_model WeakAll: held-out 1-step error 0.0216, rollout error 0.3251, native error 0.19878, reward error 0.00287, real return 2.2 +- 5.6, edits [settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 235.3 s
+[2026-11-25 05:03:07] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 5.1
+[2026-11-25 05:03:13] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.7
+[2026-11-25 05:03:22] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 3.0
+[2026-11-25 05:03:37] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.3
+[2026-11-25 05:03:47] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.1
+[2026-11-25 05:03:47] ROUND n=2500 world_theory_model WeakAll: held-out 1-step error 0.0251, rollout error 0.3566, native error 0.207, reward error 0.00292, real return 2.1 +- 5.5, edits [settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 254.9 s
+[2026-11-25 05:08:54] evaluated 10/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 4.1
+[2026-11-25 05:09:00] evaluated 20/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.9
+[2026-11-25 05:09:06] evaluated 30/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 2.4
+[2026-11-25 05:09:12] evaluated 40/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.8
+[2026-11-25 05:09:18] evaluated 50/50 episodes in HopperStandWM-WeakAll-v0, mean return so far 1.7
+[2026-11-25 05:09:19] ROUND n=10000 world_theory_model WeakAll: held-out 1-step error 0.0191, rollout error 0.2691, native error 0.19373, reward error 0.00255, real return 1.7 +- 4.5, edits [settings:dim1->rule1;settings:dim0->rule0;settings:dim2->rule2], 218.4 s
+[2026-11-25 05:09:19] DONE

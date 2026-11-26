@@ -1,0 +1,31 @@
+[2026-11-24 15:50:05] the world changed to Swap03 after 60 warm-up steps
+[2026-11-24 15:50:31] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 370.2
+[2026-11-24 15:50:36] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 364.0
+[2026-11-24 15:50:43] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 351.7
+[2026-11-24 15:50:54] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 341.9
+[2026-11-24 15:51:06] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 336.7
+[2026-11-24 15:51:07] ROUND n=0 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 62.0 s
+[2026-11-24 15:51:13] ROUND n=1 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 5.8 s
+[2026-11-24 15:52:29] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 370.2
+[2026-11-24 15:52:40] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 364.0
+[2026-11-24 15:52:48] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 353.1
+[2026-11-24 15:52:54] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 341.9
+[2026-11-24 15:53:07] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 336.7
+[2026-11-24 15:53:08] ROUND n=5 world_theory_model_aux Swap03: held-out 1-step error 0.6475, rollout error 3.5838, native error 1.14665, reward error 0.0009, real return 336.7 +- 109.9, edits [settings:dim0->rule0;settings:dim-1->rulebackground;new_rule:dim4->rule6], 114.2 s
+[2026-11-24 15:55:43] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 297.3
+[2026-11-24 15:55:50] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 314.0
+[2026-11-24 15:56:03] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 325.8
+[2026-11-24 15:56:15] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 330.8
+[2026-11-24 15:56:28] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 318.2
+[2026-11-24 15:56:29] ROUND n=20 world_theory_model_aux Swap03: held-out 1-step error 0.6944, rollout error 3.4706, native error 0.96449, reward error 0.00075, real return 318.2 +- 88.1, edits [fine_tune:dim-1->rulelr 0.0003], 199.8 s
+[2026-11-24 16:03:15] evaluated 10/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 370.2
+[2026-11-24 16:03:28] evaluated 20/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 360.3
+[2026-11-24 16:03:34] evaluated 30/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 351.7
+[2026-11-24 16:03:39] evaluated 40/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 341.9
+[2026-11-24 16:03:53] evaluated 50/50 episodes in WalkerWalkWM-Swap03-v0, mean return so far 336.7
+[2026-11-24 16:03:54] ROUND n=50 world_theory_model_aux Swap03: held-out 1-step error 0.6463, rollout error 2.5737, native error 0.95222, reward error 0.0009, real return 336.7 +- 109.9, edits [settings:dim0->rule0], 445.4 s
+[2026-11-24 16:13:31] ROUND n=100 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 574.8 s
+[2026-11-24 16:19:00] ROUND n=500 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 311.7 s
+[2026-11-24 16:25:21] ROUND n=2500 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 342.0 s
+[2026-11-24 16:33:49] ROUND n=10000 world_theory_model_aux Swap03: held-out 1-step error 0.6446, rollout error 2.5309, native error 0.88558, reward error 0.0009, real return 336.7 +- 109.9, edits [], 339.6 s
+[2026-11-24 16:33:49] DONE

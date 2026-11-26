@@ -1,0 +1,13 @@
+[2026-11-23 02:25:20] evaluating wtm on 100 episodes of CarRacingWM-v0
+[2026-11-23 02:25:44] evaluated 10/100 episodes in CarRacingWM-v0, mean return so far 902.3
+[2026-11-23 02:25:47] evaluated 20/100 episodes in CarRacingWM-v0, mean return so far 891.5
+[2026-11-23 02:25:48] evaluated 30/100 episodes in CarRacingWM-v0, mean return so far 880.2
+[2026-11-23 02:25:50] evaluated 40/100 episodes in CarRacingWM-v0, mean return so far 878.7
+[2026-11-23 02:25:51] evaluated 50/100 episodes in CarRacingWM-v0, mean return so far 852.0
+[2026-11-23 02:25:52] evaluated 60/100 episodes in CarRacingWM-v0, mean return so far 841.6
+[2026-11-23 02:25:53] evaluated 70/100 episodes in CarRacingWM-v0, mean return so far 839.8
+[2026-11-23 02:25:53] evaluated 80/100 episodes in CarRacingWM-v0, mean return so far 842.6
+[2026-11-23 02:25:57] evaluated 90/100 episodes in CarRacingWM-v0, mean return so far 847.7
+[2026-11-23 02:25:58] evaluated 100/100 episodes in CarRacingWM-v0, mean return so far 843.7
+[2026-11-23 02:25:59] EVAL RESULT wtm policy.pt (memory.pt, mean actions) in CarRacingWM-v0: mean return 843.7 +- 106.8 over 100 episodes
+[2026-11-23 02:25:59] DONE
