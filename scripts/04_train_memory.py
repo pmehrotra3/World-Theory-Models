@@ -234,7 +234,17 @@ def train(model, model_config, make_sequence_batch, series, train_indices, heldo
     for parameter in model.parameters():
         if parameter.requires_grad:
             trainable_parameters.append(parameter)
-    optimizer = torch.optim.Adam(trainable_parameters, lr=model_config["learning_rate"])
+    # Ours: an optional L2 weight penalty ("weight_decay" in the model config; 0 = the official recipe).
+    weight_decay = 0.0
+    if "weight_decay" in model_config:
+        weight_decay = model_config["weight_decay"]
+    optimizer = torch.optim.Adam(trainable_parameters, lr=model_config["learning_rate"], weight_decay=weight_decay)
+    # Ours: with --keep-best, memory.pt is the checkpoint with the lowest held-out loss so far (memory_last.pt is the
+    # latest one); without it, memory.pt is simply the latest checkpoint, as in the official recipe.
+    best_heldout_loss = None
+    eval_every = experiment_config["memory"]["eval_every_steps"]
+    if args.eval_every is not None:
+        eval_every = args.eval_every
     # The random numbers that pick the batches (a different stream after a resume, so the batches differ).
     random_generator = np.random.default_rng(args.seed + args.resume_step)
     # Build the held-out batch once, so every evaluation uses exactly the same data and the same z samples.
@@ -260,18 +270,26 @@ def train(model, model_config, make_sequence_batch, series, train_indices, heldo
             minutes = (time.time() - start_time) / 60.0
             log_message("step " + str(step) + "/" + str(model_config["num_steps"]) + " loss "
                         + str(round(loss_values["loss"], 4)) + " state " + str(round(loss_values["state_loss"], 4))
-                        + " reward " + str(round(loss_values["reward_loss"], 4)) + ", " + str(round(minutes, 1)) + " min")
+                        + " reward " + str(round(loss_values["reward_loss"], 4)) + ", "
+                        + str(round(minutes, 1)) + " min")
             log_file.write(str(step) + ",train," + str(loss_values["loss"]) + "," + str(loss_values["state_loss"])
                            + "," + str(loss_values["reward_loss"]) + "\n")
         # Ours: measure the held-out loss and save a checkpoint every eval_every_steps steps.
-        if step % experiment_config["memory"]["eval_every_steps"] == 0 or step == model_config["num_steps"]:
+        if step % eval_every == 0 or step == model_config["num_steps"]:
             heldout_loss, heldout_state, heldout_reward = evaluate_heldout(model, heldout_batch)
             log_message("held-out at step " + str(step) + ": loss " + str(round(heldout_loss, 4)) + " state "
                         + str(round(heldout_state, 4)) + " reward " + str(round(heldout_reward, 4)))
             log_file.write(str(step) + ",heldout," + str(heldout_loss) + "," + str(heldout_state) + ","
                            + str(heldout_reward) + "\n")
             log_file.flush()
-            save_checkpoint(model, model_config, args.algo, os.path.join(run_dir, "memory.pt"))
+            if args.keep_best:
+                save_checkpoint(model, model_config, args.algo, os.path.join(run_dir, "memory_last.pt"))
+                if best_heldout_loss is None or heldout_loss < best_heldout_loss:
+                    best_heldout_loss = heldout_loss
+                    save_checkpoint(model, model_config, args.algo, os.path.join(run_dir, "memory.pt"))
+                    log_message("best held-out so far: kept the checkpoint of step " + str(step))
+            else:
+                save_checkpoint(model, model_config, args.algo, os.path.join(run_dir, "memory.pt"))
     # Close the CSV log.
     log_file.close()
 
@@ -300,12 +318,19 @@ def main():
     # Iterative training: extra encoded series files (paths relative to the project root) added to the training
     # episodes, a checkpoint to start the weights from, and a shorter number of steps for the retrain.
     parser.add_argument("--extra-series", nargs="*", default=[])
+    # The encoded series file in runs/<experiment>/shared/<seed>/ to train on (default: the training worlds' series.npz;
+    # for example series_normal1000.npz to train on normal-world episodes only).
+    parser.add_argument("--series", default="series.npz")
     parser.add_argument("--init-from", default=None)
     parser.add_argument("--num-steps", type=int, default=None)
     # The World Theory Model config file (default: configs/<environment>/<algo>.yaml).
     parser.add_argument("--wtm-config", default=None)
     # The World Models config file (default: configs/<environment>/world_models.yaml).
     parser.add_argument("--wm-config", default=None)
+    # Keep the checkpoint with the lowest held-out loss as memory.pt (early stopping); the latest one is memory_last.pt.
+    parser.add_argument("--keep-best", action="store_true")
+    # Measure the held-out loss every this many steps (default: the experiment config's eval_every_steps).
+    parser.add_argument("--eval-every", type=int, default=None)
     args = parser.parse_args()
     if args.experiment_config is None:
         args.experiment_config = "configs/" + args.env + "/experiment.yaml"
@@ -335,7 +360,8 @@ def main():
     torch.manual_seed(args.seed)
     device = pick_device(experiment_config["compute"])
     # Official: rnn_train.py lines 61-66 — load the encoded series.
-    series = load_series(os.path.join(shared_dir, "series.npz"))
+    series = load_series(os.path.join(shared_dir, args.series))
+    log_message("training series: " + args.series)
     # Iterative training: append the episodes of the extra series files (all of them are training data).
     for extra_path in args.extra_series:
         extra = load_series(os.path.join(PROJECT_ROOT, extra_path))
@@ -364,12 +390,20 @@ def main():
             old_rows = saved["theta_per_episode"].shape[0]
             new_table[:old_rows] = saved["theta_per_episode"]
             saved["theta_per_episode"] = new_table
+            # An older World Theory Model has no motor knobs saved: use the fresh ones (all 1).
+            from algorithms.world_theory_model.memory.wtm import complete_state_dict
+            saved = complete_state_dict(model, saved)
         model.load_state_dict(saved)
         log_message("initialised the weights from " + args.init_from)
     # When resuming, copy the saved weights into the freshly built model.
     if args.resume_step > 0:
         checkpoint = torch.load(os.path.join(run_dir, "memory.pt"), map_location="cpu")
-        model.load_state_dict(checkpoint["state_dict"])
+        saved = checkpoint["state_dict"]
+        if args.algo != "world_models":
+            # An older World Theory Model has no motor knobs saved: use the fresh ones (all 1).
+            from algorithms.world_theory_model.memory.wtm import complete_state_dict
+            saved = complete_state_dict(model, saved)
+        model.load_state_dict(saved)
         log_message("resuming from the checkpoint at step " + str(args.resume_step))
     model = model.to(device)
     # The optional multi-step loss is switched on for training only.

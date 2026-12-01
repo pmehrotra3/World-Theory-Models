@@ -142,11 +142,16 @@ def best_fine_tune(start, data, num_heldout, change_scale, phase2_config):
     train_data, unused_heldout_data = split_data(start, data, num_heldout)
     start_error = heldout_error(start, data, num_heldout, change_scale)
     best = {"model": start, "error": start_error, "learning_rate": None}
+    tried = []
     for learning_rate in phase2_config["finetune_learning_rates"]:
         tuned = fine_tune(start, train_data, learning_rate, phase2_config["wm_finetune_num_steps"])
         error = heldout_error(tuned, data, num_heldout, change_scale)
+        tried.append("lr " + str(learning_rate) + ": " + str(round(error, 4)))
         if error < best["error"] and error < (1.0 - phase2_config["finetune_min_improvement"]) * start_error:
             best = {"model": tuned, "error": error, "learning_rate": learning_rate}
+    # A record of every try, for the run's log (the held-out part is the last 20% of the buffer).
+    print("fine-tune tries at n=" + str(data["count"]) + ": start " + str(round(start_error, 4)) + ", " + ", ".join(tried)
+          + ", kept lr " + str(best["learning_rate"]), flush=True)
     return best["model"], best["error"], best["learning_rate"]
 
 

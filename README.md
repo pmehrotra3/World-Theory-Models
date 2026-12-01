@@ -3,49 +3,50 @@
 Can an agent understand *why* its world behaves the way it does, so that it can fix its understanding quickly when the
 world changes?
 
-This project compares two agents that learn to act from camera pictures alone:
+This project compares two memories that learn to predict the world from camera pictures alone, with the same eyes (a
+VAE that turns a 64x64 picture into 32 numbers), the same training data and the same test:
 
 - **World Models** (Ha & Schmidhuber, 2018). One recurrent network learns to predict what comes next. When the world
-  changes, it has to retrain its weights.
+  changes, it can only fine-tune its weights.
 - **World Theory Model (WTM).** It learns a small *theory* of the world: one rule per motor (what the motor does), a
-  setting per rule (how strongly), and a link that says which rule each motor follows. When the world changes, it
-  repairs the part of the theory that is wrong: a setting, a link, or a new rule. It only retrains as a last resort.
+  setting per rule (how strongly), a gain and a direction per motor (the "motor knobs"), a link that says which rule
+  each motor follows, and a background term. When the world changes, it searches for the smallest edit of the theory
+  that explains the new transitions: a setting, a knob, a link, a new rule; it fine-tunes only as a last resort, and
+  every edit must pass a held-out check.
 
-Both agents have the same eyes (a VAE that turns a 64x64 picture into 32 numbers) and the same kind of controller (a
-linear map trained with CMA-ES). Only the memory, the part that predicts the world, is different.
+The question is how many transitions of the changed world each memory needs before it predicts it well again.
 
-## The tasks
+## The tasks and the changes
 
-| Task | What the agent must do | Motors |
+| Task | Motors | Source |
 |---|---|---|
-| `carracing` | drive a car round a track | 3 (steer, gas, brake) |
-| `cheetah_run` | run forward | 6 |
-| `walker_walk` | stand up and walk | 6 |
-| `hopper_stand` | stand up on one leg | 4 |
-| `finger_spin` | flick a body so it keeps spinning | 2 |
-| `reacher_easy` | touch a target with an arm | 2 |
+| `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy` | 6, 6, 4, 2, 2 | DeepMind Control Suite (MuJoCo) |
+| `carracing` | 3 (steer, gas, brake) | Gymnasium Box2D |
 
-The five robot tasks come from the DeepMind Control Suite.
+Each robot task has ten changed worlds: five that touch one motor (dead, weak, crossed with another, reversed, and a
+change of the ground or the joints) and five massive ones (half the motors dead, every motor weak, left and right
+swapped, every motor reversed, gravity or damping changed). The car has eight (pedals crossed, gas weak or dead, brake
+dead, steering reversed or weak, low grip, two at once). They are defined in `envs/<task>/changed.py`.
 
-## How the world breaks
+## The setting of the reported results
 
-In the middle of an episode the world changes. Each robot task has five big changes, one for each kind of repair:
+- Both memories are trained on 1,000 random-policy episodes of the **normal world only**: no changed or randomised
+  world is ever seen in training, by either model.
+- After the change, both get the same n transitions of random exploration, for n = 0, 1, 5, 20, 50, 100, 500, 2,500
+  and 10,000 (the car stops at 100), three times with different random numbers.
+- The fair test (`scripts/08_fair_test.py`) scores every adapted memory on the same 20 fixed held-out episodes of the
+  changed world: the 10-step open-loop prediction error, in units of one typical normal-world step, next to a baseline
+  that predicts that nothing changes.
+- Fine-tuning uses the same learning rates and the same held-out acceptance rule for both memories; both may continue
+  from their last adapted model if it predicts held-out transitions better.
 
-| Change | What happens | The repair the WTM should find |
-|---|---|---|
-| DisableHalf | half of the motors stop working | unlink them |
-| WeakAll | every motor has a fifth of its strength | turn the settings down |
-| SwapSides | the motors' wires are crossed (walker: hip and knee) | re-link them |
-| FlipAll | every motor pushes the wrong way | learn new rules |
-| HeavyGravity or HugeDamping | gravity 3 times as strong, or joints 20 times as stiff | change the background setting |
-
-Smaller changes (one motor dead, weak, crossed or reversed) are also available; see `envs/<task>/changed.py`.
+The results, tables, figures and the settings of every run are in `report_material/` (see its README).
 
 ## How to run it
 
 Install once:
 
-    git clone --recurse-submodules https://github.com/pmehrotra3/World-Theory-Models.git
+    git clone https://github.com/pmehrotra3/World-Theory-Models.git
     cd World-Theory-Models
     python -m venv .venv
     .venv/bin/pip install -r requirements.txt
@@ -54,7 +55,7 @@ Check that everything works:
 
     bash scripts/run_tests.sh
 
-Run the whole experiment for one task (collect data, train, score, break the world, adapt, test):
+Run the whole experiment for one task (collect data, train, break the world, adapt, test):
 
     bash scripts/run.sh cheetah_run
 
@@ -63,36 +64,28 @@ Give the run a name, run only some steps, or continue an earlier named run:
     bash scripts/run.sh cheetah_run --name first_try
     bash scripts/run.sh cheetah_run --name first_try adapt test
 
-Everything of a run (data, trained models, results and logs) goes to `runs/<name>/<task>/`, with the logs in
-`runs/<name>/<task>/logs/`. Without `--name` the name is today's date, so runs on the same day share a folder.
+Everything of a run (data, trained models, results and logs) goes to `runs/<name>/<task>/`. The steps are `data`,
+`vision`, `encode`, `memory`, `controller`, `score`, `adapt`, `test` and `figures`; each calls one or more of the
+numbered scripts in `scripts/`, which can also be run on their own (every one takes `--env`, and `--help` lists its
+options). The reported results use the prediction steps only (`data`, `vision`, `encode`, `memory`, `adapt`, `test`);
+the controller steps exist and work but were not part of the study.
 
-The steps are `data`, `vision`, `encode`, `memory`, `controller`, `score`, `adapt`, `test` and `figures`. Each step
-calls one or more of the numbered scripts in `scripts/`, which can also be run on their own (every one takes `--env`,
-and `--help` lists its options).
-
-## How the comparison is kept fair
-
-- Both agents see the same pictures, the same actions and the same transitions after the change.
-- When the world breaks, both may start again from their original model or continue from their last adapted one,
-  and both keep whichever predicts held-back transitions better.
-- World Models' retraining uses the same learning rates and the same rule for keeping a change as the WTM's last-resort
-  retraining.
-- The test (`scripts/08_fair_test.py`) runs every adapted model on new episodes of the broken world. It reports
-  the prediction error over 10 steps and the share of predictions that are close to the truth, next to a baseline that
-  predicts that nothing changes.
+The whole study ran on an HTCondor pool; the submit files and job scripts are in `cluster/`.
 
 ## What is where
 
 | Folder or file | What it holds |
 |---|---|
-| `scripts/run.sh` | runs the whole experiment, or some of its steps |
-| `scripts/run_tests.sh` | runs every test and prints PASS or FAIL |
-| `algorithms/world_models/` | World Models (a PyTorch port of the original code) |
-| `algorithms/world_theory_model/` | the World Theory Model and its repair |
-| `envs/` | one folder per task: its normal, training and broken worlds |
-| `configs/` | one folder per task: every size, count and learning rate |
-| `scripts/` | the two runners above and the steps of the experiment, numbered in order |
+| `scripts/run.sh`, `scripts/run_tests.sh` | run the experiment, or some of its steps; run every test |
+| `scripts/01_collect.py` … `08_fair_test.py` | the steps of the experiment, numbered in order |
+| `scripts/09_figures.py` … `13_report_tables.py` | figures, the base-model check, the filmstrips, the report data file and its tables |
+| `algorithms/world_models/` | World Models (a PyTorch port of the original code) and its fine-tuning adaptation |
+| `algorithms/world_theory_model/` | the World Theory Model and its repair (the search over theory edits) |
+| `envs/` | one folder per task: its normal world and its changed worlds |
+| `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity and ablation variants (held-out gate 0/5/10%, no fine-tune, no re-link, no settings edit, no knobs, stricter edits, hedged start, early-stopping retrains) |
 | `tests/` | the tests |
-| `runs/` | made by the scripts: one folder per run name, then per task |
+| `cluster/` | HTCondor submit files, job scripts and container recipes |
+| `report_material/` | results: tables, data file, the raw CSVs, filmstrips, hyper-parameters, findings |
+| `runs/` | made by the scripts, not in git: one folder per run name, then per task |
 
 The two algorithm folders share no code on purpose, so each can be read on its own.

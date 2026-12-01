@@ -1,11 +1,15 @@
 # What this file is for:
 #   Repairing the World Theory Model after the world changes (paper section 4.4, Algorithm 1).
 #   Given a few real transitions from the changed world, it fixes the model with the cheapest edit that works:
-#     settings  - refit the setting of one rule (or of the background),
-#     relink    - link an action dimension to another rule, or to none,
+#     settings  - refit the setting of one rule (or of the background), or (ours, config motor_knobs) a motor knob:
+#                 the gain of one action dimension, or one common factor on all of them,
+#     relink    - link an action dimension to another rule, or to none, or (ours, motor_knobs) reverse it,
 #     new_rule  - put a new rule in a spare code,
 #     fine_tune - train all weights (last resort).
 #   The order of the edits comes from the config. Every repair starts from the pre-change model.
+#   The motor knobs (wtm.py, model.gain) follow the state-based NEO-T: a command is multiplied by its gain before its
+#   rule reads it, so a reversed motor is gain -1 and a weaker one gain 0.5, each a one-number edit instead of a new
+#   rule. A re-link puts the moved dimension's gain back to 1 (its new rule is used as trained).
 # Which official file it ports:
 #   Port of our own .claude/neotm.py, PART 6 (relink_stage, theta_stage, new_rule_stage, fine_tune,
 #   fine_tune_stage, repair), adapted to latent sequences with an LSTM memory. Lines copied from it are
@@ -22,8 +26,8 @@ import math
 # torch is PyTorch: tensors and automatic gradients.
 import torch
 
-# fit_theta refits rows of the settings table; freeze_model switches all gradients off.
-from algorithms.world_theory_model.memory.wtm import fit_theta, freeze_model
+# fit_theta refits rows of the settings table; fit_gain refits motor knobs; freeze_model switches all gradients off.
+from algorithms.world_theory_model.memory.wtm import fit_theta, fit_gain, freeze_model
 
 # The data of a repair is always the same three things, so we pass them around as one dictionary "data":
 #   data["batch"]:  dictionary with "z", "mu" (1, n + 1, 32) and "action" (1, n + 1, 3): the n real transitions
@@ -166,13 +170,78 @@ def pick(candidates, limits):
 
 
 # What it does:
+#   Applies a re-link candidate to the model: moves the dimension(s) to their new rule(s) with the gain back to 1, or,
+#   for a "reverse" candidate, keeps the link and negates the gain. The caller saves the links and gains first, so
+#   the candidate can be undone by copying them back.
+# Inputs:
+#   model: the model being repaired (changed in place).   candidate: a dictionary from find_best_relink or
+#   find_best_swap ("dimension", "rule", "second_dimension", "second_rule", "reverse").
+# Returns: nothing.
+def apply_relink(model, candidate):
+    dimension = candidate["dimension"]
+    if candidate["reverse"]:
+        model.gain[dimension] = -model.gain[dimension]
+        return
+    model.link[dimension] = candidate["rule"]
+    model.gain[dimension] = 1.0
+    if candidate["second_dimension"] is not None:
+        model.link[candidate["second_dimension"]] = candidate["second_rule"]
+        model.gain[candidate["second_dimension"]] = 1.0
+
+
+# What it does:
+#   Measures the error of the model with a re-link candidate applied, then undoes the candidate.
+# Inputs:
+#   model: the model being repaired.   data: the repair data.   candidate: see apply_relink.
+# Returns:
+#   error: float.
+def try_relink(model, data, candidate):
+    old_links = model.link.clone()
+    old_gain = model.gain.clone()
+    apply_relink(model, candidate)
+    error = measure_error(model, data)
+    model.link.copy_(old_links)
+    model.gain.copy_(old_gain)
+    return error
+
+
+# What it does:
+#   Applies a settings candidate to the model: a refitted settings table, or refitted motor knobs.
+# Inputs:
+#   model: the model being repaired (changed in place).   candidate: dictionary with "theta" (a table or None) and
+#   "gain" (a gain tensor or None).
+# Returns: nothing.
+def apply_refit(model, candidate):
+    if candidate["theta"] is not None:
+        model.theta = candidate["theta"]
+    if candidate["gain"] is not None:
+        model.gain.copy_(candidate["gain"])
+
+
+# What it does:
+#   Measures the error of the model with a settings candidate applied, then undoes the candidate.
+# Inputs:
+#   model: the model being repaired.   data: the repair data.   candidate: see apply_refit.
+# Returns:
+#   error: float.
+def try_refit(model, data, candidate):
+    saved_theta = model.theta
+    saved_gain = model.gain.clone()
+    apply_refit(model, candidate)
+    error = measure_error(model, data)
+    model.theta = saved_theta
+    model.gain.copy_(saved_gain)
+    return error
+
+
+# What it does:
 #   Finds the swap of two action dimensions' links with the lowest error.
 #   (Ours, not in neotm.py: a crossed pair needs TWO single re-links, and the first one alone can make the
 #   error worse, so the one-at-a-time search can miss a swap. Trying the pair as one edit fixes that.)
 # Inputs:
 #   model: the model being repaired.   data: the repair data.
 # Returns:
-#   best: None, or a dictionary with "error", "dimension", "rule", "second_dimension" and "second_rule".
+#   best: None, or a dictionary with "error", "dimension", "rule", "second_dimension", "second_rule" and "reverse".
 def find_best_swap(model, data, limits=None):
     # Every possible swap, then choose one.
     candidates = []
@@ -185,44 +254,49 @@ def find_best_swap(model, data, limits=None):
             # Swapping two equal links changes nothing: skip.
             if first_rule == second_rule:
                 continue
-            # Try the swap, measure the error, and undo it.
-            model.link[first] = second_rule
-            model.link[second] = first_rule
-            error = measure_error(model, data)
-            model.link[first] = first_rule
-            model.link[second] = second_rule
+            # Try the swap (both gains back to 1), measure the error, and undo it.
+            candidate = {"dimension": first, "rule": second_rule, "second_dimension": second, "second_rule": first_rule,
+                         "reverse": False}
+            candidate["error"] = try_relink(model, data, candidate)
             # Remember the candidate.
-            candidates.append({"error": error, "dimension": first, "rule": second_rule, "second_dimension": second,
-                               "second_rule": first_rule})
+            candidates.append(candidate)
     # Give the chosen swap back (the lowest error unless sampling is on).
     return pick(candidates, limits)
 
 
 # What it does:
-#   Finds the single re-link with the lowest error: every action dimension, every other rule or "none".
+#   Finds the single re-link with the lowest error: every action dimension, every other rule or "none", and (with the
+#   motor knobs on) the dimension reversed.
 # Inputs:
-#   model: the model being repaired.   data: the repair data.
+#   model: the model being repaired.   data: the repair data.   limits: see pick.
+#   motor_knobs: True to also try reversing each dimension (gain -> -gain, link kept).
 # Returns:
-#   best: None, or a dictionary with "error", "dimension", "rule" (-1 means unlinked), and
-#   "second_dimension" = None (a single re-link moves only one dimension).
-def find_best_relink(model, data, limits=None):
+#   best: None, or a dictionary with "error", "dimension", "rule" (-1 means unlinked), "second_dimension" = None
+#   (a single re-link moves only one dimension), "second_rule" = None and "reverse" (True for a reversal).
+def find_best_relink(model, data, limits=None, motor_knobs=False):
     # Every possible re-link, then choose one.
     candidates = []
     # neotm.py line 542 — try every action dimension ...
     for dimension in range(model.action_size):
+        old_rule = int(model.link[dimension])
         # neotm.py line 544 — ... with every option: the rules 0..m-1, or -1 for "no rule".
         for rule in list(range(model.action_size)) + [-1]:
-            # neotm.py lines 546-547 — skip the option this dimension already uses.
-            old_rule = int(model.link[dimension])
-            if rule == old_rule:
+            # neotm.py lines 546-547 — skip the option this dimension already uses (unless its gain is not 1: then
+            # "the same rule, as trained" is a different theory).
+            if rule == old_rule and float(model.gain[dimension]) == 1.0:
                 continue
             # neotm.py lines 551-556 — try it, measure the error, and undo it.
-            model.link[dimension] = rule
-            error = measure_error(model, data)
-            model.link[dimension] = old_rule
+            candidate = {"dimension": dimension, "rule": rule, "second_dimension": None, "second_rule": None,
+                         "reverse": False}
+            candidate["error"] = try_relink(model, data, candidate)
             # neotm.py lines 558-559 — remember the candidate.
-            candidates.append({"error": error, "dimension": dimension, "rule": rule, "second_dimension": None,
-                               "second_rule": None})
+            candidates.append(candidate)
+        # Ours: the dimension reversed (its rule kept). An unlinked dimension has nothing to reverse.
+        if motor_knobs and old_rule >= 0:
+            candidate = {"dimension": dimension, "rule": old_rule, "second_dimension": None, "second_rule": None,
+                         "reverse": True}
+            candidate["error"] = try_relink(model, data, candidate)
+            candidates.append(candidate)
     # Give the chosen re-link back (the lowest error unless sampling is on).
     return pick(candidates, limits)
 
@@ -241,8 +315,8 @@ def relink_stage(model, data, limits, repair_config, edits):
     for round_index in range(model.action_size):
         # neotm.py line 537 — the error to beat this round.
         base_error = measure_error(model, data)
-        # Find the best single re-link.
-        best = find_best_relink(model, data, limits)
+        # Find the best single re-link (or reversal, with the motor knobs on).
+        best = find_best_relink(model, data, limits, repair_config["motor_knobs"])
         # Ours: also try swapping the links of two dimensions as ONE edit, if the config allows it.
         if repair_config["relink_try_swaps"]:
             best_swap = find_best_swap(model, data, limits)
@@ -250,7 +324,7 @@ def relink_stage(model, data, limits, repair_config, edits):
             if best_swap is not None and (best is None or best_swap["error"] < best["error"]):
                 best = best_swap
         # neotm.py line 562 — if the best re-link is "no rule" and we have at least 2 transitions,
-        # try keeping the link and refitting that rule's setting instead.
+        # try keeping the link and refitting that rule's setting (or, ours, the motor's gain) instead.
         if best is not None and best["rule"] == -1 and data["count"] >= repair_config["min_transitions_settings"]:
             # neotm.py lines 564-565 — the dimension and the rule it uses now.
             dimension = best["dimension"]
@@ -258,36 +332,49 @@ def relink_stage(model, data, limits, repair_config, edits):
             # neotm.py lines 567-572 — fit only that rule's setting, test it, then undo.
             fitted_theta = fit_theta(model, data["batch"], [rule], repair_config["theta_fit_steps"],
                                      repair_config["theta_fit_learning_rate"], data["state"])
-            saved_theta = model.theta
-            model.theta = fitted_theta
-            refit_error = measure_error(model, data)
-            model.theta = saved_theta
+            refit = {"theta": fitted_theta, "gain": None, "rule": rule}
+            refit["error"] = try_refit(model, data, refit)
+            # Ours: a weaker motor should be a gain change, not a dead motor: fit that dimension's gain too.
+            if repair_config["motor_knobs"]:
+                fitted_gain = fit_gain(model, data["batch"], [dimension], repair_config["theta_fit_steps"],
+                                       repair_config["theta_fit_learning_rate"], data["state"])
+                gain_refit = {"theta": None, "gain": fitted_gain,
+                              "rule": "gain " + str(round(float(fitted_gain[dimension]), 3))}
+                gain_refit["error"] = try_refit(model, data, gain_refit)
+                if gain_refit["error"] < refit["error"]:
+                    refit = gain_refit
             # neotm.py lines 574-577 — if the refit beats unlinking and clearly helps (also held out), keep the refit.
-            model.theta = fitted_theta
+            saved_theta = model.theta
+            saved_gain = model.gain.clone()
+            apply_refit(model, refit)
             refit_passes = passes_holdout(model, limits, repair_config)
             model.theta = saved_theta
-            if refit_error < best["error"] and accept_edit(refit_error, base_error, limits) and refit_passes:
-                model.theta = fitted_theta
+            model.gain.copy_(saved_gain)
+            if refit["error"] < best["error"] and accept_edit(refit["error"], base_error, limits) and refit_passes:
+                apply_refit(model, refit)
                 update_holdout(model, limits)
-                edits.append({"type": "settings", "action_dimension": dimension, "rule": rule,
-                              "error_before": base_error, "error_after": refit_error})
+                edits.append({"type": "settings", "action_dimension": dimension, "rule": refit["rule"],
+                              "error_before": base_error, "error_after": refit["error"]})
                 record_step(model, limits, edits)
                 continue
         # neotm.py lines 579-580 — stop if the best re-link does not clearly beat the base error.
         if best is None or not accept_edit(best["error"], base_error, limits):
             break
-        # Apply the re-link (and its second half for a swap) and check it on the held-out transitions.
+        # Apply the re-link (its second half for a swap, or the reversal) and check it on the held-out transitions.
         old_links = model.link.clone()
-        model.link[best["dimension"]] = best["rule"]
-        if best["second_dimension"] is not None:
-            model.link[best["second_dimension"]] = best["second_rule"]
+        old_gain = model.gain.clone()
+        apply_relink(model, best)
         if not passes_holdout(model, limits, repair_config):
             # The re-link fits the first transitions but not the later ones: undo it and stop re-linking.
             model.link.copy_(old_links)
+            model.gain.copy_(old_gain)
             break
-        # neotm.py line 582 — the re-link is kept; the next edit must beat it. Log it.
+        # neotm.py line 582 — the re-link is kept; the next edit must beat it. Log it ("reverse" for a reversal).
         update_holdout(model, limits)
-        edits.append({"type": "relink", "action_dimension": best["dimension"], "rule": best["rule"],
+        edit_type = "relink"
+        if best["reverse"]:
+            edit_type = "reverse"
+        edits.append({"type": edit_type, "action_dimension": best["dimension"], "rule": best["rule"],
                       "error_before": base_error, "error_after": best["error"]})
         # A swap also moved the second dimension; log it as a second re-link of the same edit.
         if best["second_dimension"] is not None:
@@ -328,24 +415,41 @@ def settings_stage(model, data, limits, repair_config, edits):
             # neotm.py line 610 — fit only this row on the changed-world data.
             fitted_theta = fit_theta(model, data["batch"], [row], repair_config["theta_fit_steps"],
                                      repair_config["theta_fit_learning_rate"], data["state"])
-            # neotm.py lines 612-618 — try the refitted settings, measure the error, and undo.
-            saved_theta = model.theta
-            model.theta = fitted_theta
-            error = measure_error(model, data)
-            model.theta = saved_theta
-            # neotm.py lines 620-621 — remember the candidate.
-            candidates.append({"error": error, "row": row, "theta": fitted_theta})
+            # neotm.py lines 612-621 — try the refitted settings, measure the error, undo, and remember the candidate.
+            candidate = {"row": row, "theta": fitted_theta, "gain": None}
+            candidate["error"] = try_refit(model, data, candidate)
+            candidates.append(candidate)
         # Ours: also try refitting every rule in use and the background TOGETHER as one edit (for example, every motor
         # weaker at once), once per stage. One row at a time, each refit alone may explain too little to be kept.
         if round_index == 0 and repair_config["settings_try_all_rows"]:
             all_rows = rows_in_use + [model.num_slots]
             fitted_theta = fit_theta(model, data["batch"], all_rows, repair_config["theta_fit_steps"],
                                      repair_config["theta_fit_learning_rate"], data["state"])
-            saved_theta = model.theta
-            model.theta = fitted_theta
-            error = measure_error(model, data)
-            model.theta = saved_theta
-            candidates.append({"error": error, "row": "all", "rows": all_rows, "theta": fitted_theta})
+            candidate = {"row": "all", "rows": all_rows, "theta": fitted_theta, "gain": None}
+            candidate["error"] = try_refit(model, data, candidate)
+            candidates.append(candidate)
+        # Ours: the motor knobs. The gain of each linked dimension on its own, and (once per stage) one common factor on
+        # all linked dimensions, so "every motor weaker by the same amount" is a one-number edit.
+        if repair_config["motor_knobs"]:
+            linked_dimensions = []
+            for dimension in range(model.action_size):
+                if int(model.link[dimension]) >= 0:
+                    linked_dimensions.append(dimension)
+            for dimension in linked_dimensions:
+                row = "gain " + str(dimension)
+                if row in fitted_rows:
+                    continue
+                fitted_gain = fit_gain(model, data["batch"], [dimension], repair_config["theta_fit_steps"],
+                                       repair_config["theta_fit_learning_rate"], data["state"])
+                candidate = {"row": row, "dimension": dimension, "theta": None, "gain": fitted_gain}
+                candidate["error"] = try_refit(model, data, candidate)
+                candidates.append(candidate)
+            if round_index == 0 and len(linked_dimensions) > 1:
+                fitted_gain = fit_gain(model, data["batch"], linked_dimensions, repair_config["theta_fit_steps"],
+                                       repair_config["theta_fit_learning_rate"], data["state"], shared=True)
+                candidate = {"row": "gain all", "dimension": -1, "theta": None, "gain": fitted_gain}
+                candidate["error"] = try_refit(model, data, candidate)
+                candidates.append(candidate)
         # Choose one refit (the lowest error unless sampling is on).
         best = pick(candidates, limits)
         # neotm.py lines 623-624 — stop if nothing was tried or the best refit does not clearly help.
@@ -353,9 +457,11 @@ def settings_stage(model, data, limits, repair_config, edits):
             break
         # The refit must also hold on the held-out transitions.
         saved_theta = model.theta
-        model.theta = best["theta"]
+        saved_gain = model.gain.clone()
+        apply_refit(model, best)
         if not passes_holdout(model, limits, repair_config):
             model.theta = saved_theta
+            model.gain.copy_(saved_gain)
             break
         # neotm.py lines 626-627 — the refit is kept (the next edit must beat it); mark the row(s) as done.
         update_holdout(model, limits)
@@ -366,6 +472,13 @@ def settings_stage(model, data, limits, repair_config, edits):
             record_step(model, limits, edits)
             continue
         fitted_rows.append(best["row"])
+        # A motor knob is logged with the dimension (-1 for the common factor) and the new gains.
+        if best["gain"] is not None:
+            edits.append({"type": "settings", "action_dimension": best["dimension"],
+                          "rule": best["row"] + " " + str(best["gain"].cpu().numpy().round(3).tolist()),
+                          "error_before": base_error, "error_after": best["error"]})
+            record_step(model, limits, edits)
+            continue
         # Log the edit. The background row is logged with rule = "background" and no action dimension.
         if best["row"] == model.num_slots:
             edits.append({"type": "settings", "action_dimension": -1, "rule": "background",
@@ -670,6 +783,12 @@ def repair(model, data, repair_config, start_model=None, rng=None):
     edits = []
     # With no transitions there is nothing to repair.
     if data["count"] == 0:
+        # Ours, a test of a hedged start (config prior_gain, default 1 = off): before any data, every motor's gain is
+        # scaled down, so the model trusts its action rules less until the data says they still hold.
+        prior_gain = repair_config.get("prior_gain", 1.0)
+        if prior_gain != 1.0:
+            repaired.gain.fill_(prior_gain)
+            edits.append({"type": "prior_gain", "action_dimension": -1, "rule": "gain " + str(prior_gain)})
         return repaired, edits
     # The noise floor: the model's held-out error in the normal world.
     epsilon_0 = model.epsilon_0.item()
@@ -723,22 +842,28 @@ def repair(model, data, repair_config, start_model=None, rng=None):
 #   model: the pre-change model.   data: the repair data.   repair_config: the "repair" config section.
 #   previous: None, or the previous round's repaired model.
 # Returns:
-#   repaired: the kept model.   edits: its edit log ("continue_previous" first if it continued).
+#   repaired: the kept model.   edits: its edit log ("continue_previous" first if it started there).
 def repair_with_previous(model, data, repair_config, previous=None):
     # Sample and vote (NEO's test-time search): with few enough transitions, many sampled repairs are made and the theory
     # most of them agree on is kept.
-    if repair_config["vote_samples"] > 1 and data["count"] <= repair_config["vote_max_transitions"]:
+    # (From 2 transitions on: with fewer there is nothing to repair, and nothing to score the repairs on.)
+    if repair_config["vote_samples"] > 1 and 2 <= data["count"] <= repair_config["vote_max_transitions"]:
         return repair_by_vote(model, data, repair_config, previous)
     repaired, edits = repair(model, data, repair_config)
     # Without a previous model, or too few transitions to hold any out, the fresh repair is kept.
-    if previous is None or not repair_config["holdout_check"] or data["count"] < repair_config["holdout_min_transitions"]:
+    if previous is None:
         return repaired, edits
-    continued, continued_edits = repair(model, data, repair_config, start_model=previous)
+    if not repair_config["holdout_check"] or data["count"] < repair_config["holdout_min_transitions"]:
+        return repaired, edits
     num_heldout = max(1, int(data["count"] * repair_config["holdout_fraction"]))
     limits = {"holdout": {"full_data": data, "num_heldout": num_heldout}}
-    if holdout_error(continued, limits) < holdout_error(repaired, limits):
-        return continued, [{"type": "continue_previous"}] + continued_edits
-    return repaired, edits
+    best = {"model": repaired, "edits": edits, "error": holdout_error(repaired, limits)}
+    # The other start: the previous round's model, kept only if its repair is better on the held-out part.
+    candidate, candidate_edits = repair(model, data, repair_config, start_model=previous)
+    error = holdout_error(candidate, limits)
+    if error < best["error"]:
+        best = {"model": candidate, "edits": [{"type": "continue_previous"}] + candidate_edits, "error": error}
+    return best["model"], best["edits"]
 
 
 # What it does:
@@ -749,7 +874,7 @@ def repair_with_previous(model, data, repair_config, previous=None):
 # Returns:
 #   A string.
 def theory_signature(model, edits):
-    pieces = ["links" + str(model.link.tolist())]
+    pieces = ["links" + str(model.link.tolist()), "gains" + str(model.gain.cpu().numpy().round(2).tolist())]
     for edit in edits:
         if edit["type"] in ["settings", "new_rule", "fine_tune"]:
             pieces.append(edit["type"] + ":" + str(edit["action_dimension"]) + ":" + str(edit["rule"]))

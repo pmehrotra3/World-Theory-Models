@@ -1,0 +1,10 @@
+# CHTC interactive build job for the Apptainer images (CHTC requires images to be built in such a job):
+#   cd ~/wtm/build && condor_submit -i build.sub
+# then, inside the job:  apptainer build wtm-cpu.sif wtm-cpu.def && cp wtm-cpu.sif ~/wtm/
+log = build.log
+transfer_input_files = wtm-cpu.def
++IsBuildJob = True
+request_cpus = 4
+request_memory = 8GB
+request_disk = 20GB
+queue

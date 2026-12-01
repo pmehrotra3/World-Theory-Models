@@ -1,11 +1,33 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- CHTC base check (cluster 9141695 after a pickling fix, 6 jobs, base.sub/run_base.sh/base_check.py): both trained memories scored on the UNCHANGED
+  normal world (official held-out + 20 matched episodes) -> outputs/base/base_<task>.tar.gz. Shows the hopper/walker base gap.
+- CHTC WTM retrain variants (cluster 9141693, 6 GPU jobs, train_fix.sub, train_jobs_fix.txt): hopper and walker x
+  {wtm_kb: keep best held-out checkpoint; wtm_kb_wd: + weight_decay 1e-4; wtm_kb_slow: lr 3e-4, 8000 steps}; outputs/train/
+  run_<task>_wtm_kb*.tar.gz. Pick by normal-world held-out only (base check with --extra-runs), then adapt + fair test.
 - mild_cheetah.sh (PID 2828494, log runs/logs/mild_cheetah.log, end "ALL DONE (mild_cheetah)"): the paper's one-motor worlds Disable0,
   Weak3, Swap03 (+relink-first), Flip0, LowFriction; WM and main WTM, fixed code; old mild results archived; then 11.
-- stages123.sh (PID 3017185, log runs/logs/stages123.log, end "ALL DONE (stages123)"): WAITS for mild_cheetah AND for
-  .claude/jobs/CODE_SYNCED_STAGES. TODO when mild_cheetah ends: rsync algorithms scripts configs tests to faistos, then
-  touch ~/world_theory_models/.claude/jobs/CODE_SYNCED_STAGES. Plan: .claude/EXPERIMENT_PLAN.md.
+- stages123.sh (PID 3501214, restarted 19:55 CST after the test fix, log runs/logs/stages123.log, tests in runs/logs/stages123_pytest.log, end "ALL DONE (stages123)"):
+  stages 1-3 on cheetah, 10 at once, prediction only, then 08_fair_test.py. Started 19:45 CST after code sync.
+- s1_split.sh (PID 3769481, started 2026-11-27 05:13 CST, log runs/logs/s1_split.log, end "ALL DONE (s1_split)"): stage 1 split,
+  s1a spare+repeated new rules, s1b joint settings alone, s1c joint settings + relink first; 10 worlds x 3, up to 30 at once;
+  then waits for stages123 and s3_redo and runs the fair test of all stages (logs 08_fair_test_all_<change>.log).
+- practice.sh and noise.sh FINISHED 2026-11-28 (see LOG).
+- physics.sh FINISHED 2026-11-28 19:31 UTC (see LOG).
+- carracing_data.sh FINISHED 05:56 UTC (series_normal1000 148M + 6 held-out sets). (was: PID 716139, log runs/logs/carracing_data.log, end "ALL DONE (carracing_data)"):
+  1000 CarRacing normal-world episodes + series_normal1000.npz + 6 missing held-out sets; then stage shared_carracing.tar.gz -> CHTC,
+  submit train_jobs_carracing.txt (train.sub with that list), the watcher does the rest.
+- normal_data_envs.sh FINISHED 19:41 UTC: series_normal1000.npz for walker (96M), hopper (84M), finger (68M), reacher; all on CHTC.
+- CHTC (ssh chtc = ap2002.chtc.wisc.edu, HTCondor; files in chtc:~/wtm, local copies .claude/chtc/; condor_q to watch):
+  image wtm-cpu.sif OK (585 MB); SMOKE TEST PASSED 19:42 UTC (07 ran with OSMesa, DONE). Layout: inputs/run_<task>_<name>.tar.gz,
+  outputs/train/, outputs/adapt/<task>/<change>/out_<task>_<name>_<change>_r<k>.tar.gz, outputs/fair/. WATCHER chtc_watch.sh
+  (PID 414227 on ap2002, restarted 22:25 UTC, releases memory-held jobs, log ~/wtm/jobs/watch.log): submits each task's 90 adaptation jobs when its 2 memories are in
+  outputs/train, cheetah's 60 WTM jobs when inputs/run_cheetah_run_world_theory_model_normal.tar.gz appears (copy it from
+  faistos when normal.sh's WTM memory is done), and each task's 10 fair tests when 90 results are back. Clusters: 9119192 GPU
+  cheetah WTM (backup); 9119320 6 GPU trainings walker/hopper/finger; 9119328 2 GPU trainings reacher; 9119335 30 cheetah WM
+  adaptation jobs. TODO by hand: cheetah WTM run tar -> chtc inputs; collect results (outputs/fair) when done.
+- normal_noknobs.sh FINISHED 2026-12-01 01:57 UTC (cheetah no-knobs replicate + fair test, faistos; local matched_normal_faistos).
 - Older notes (finished chains):
 - USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
   if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
@@ -281,6 +303,453 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-01 21:35 UTC — strips_rounds FINISHED: 58 strips (all worlds, 6 tasks; real + each model at n=0/20/500, car 0/20/100,
+  no error rows) -> runs/<task>/figures_rounds/, report_material/figures/rounds/, page v16 gallery grouped by task.
+- 2026-12-01 20:48 UTC — tick: retrains 4 running (12 min) / 2 idle (cluster 9141693); base check done (page v15);
+  strip checkpoints (1.06 GB) still being copied to faistos (7.1 GB free), strips start after. Nothing failed.
+- 2026-12-01 21:20 UTC — BASE CHECK in (cluster 9141695; runs/<task>/base_check/Normal.csv): 10-step error on the UNCHANGED
+  normal world, matched set, WM vs WTM: cheetah 2.64 vs 2.36, finger 5.08 vs 3.29, reacher 17.8 vs 8.2, car 3.12 vs 0.11,
+  hopper 7.63 vs 12.34, walker 5.61 vs 11.32. WTM 1-step error is lower everywhere (hopper 2.7 vs 6.1), so the hopper/walker
+  problem is 10-step DRIFT of an over-fitted base model, not the adaptation. USER: strips for all environments -> round
+  0/20/500 checkpoints of both main runs, all 58 worlds, staged from CHTC to faistos (1.06 GB); strips_rounds.sh (58 strips).
+- 2026-12-01 21:00 UTC — USER: strips should show n=0, 20, 500 per model and NO error rows -> filmstrip.py --rounds
+  option; strips_rounds.sh started on faistos.
+- 2026-12-01 20:45 UTC — USER: (1) say that CarRacing tracks are random -> page v14 + findings: same fixed episode/track
+  for every row and model, road beyond the start frame unknown to both. (2) 'I do not like failure, try more knobs, it
+  should work' -> diagnosis: WTM held-out loss RISES on hopper from step 1500 (0.69 -> 0.73) and is flat on walker
+  (0.78 -> 0.80) while train loss falls (over-fitting); cheetah/finger fine. Fix = early stopping (--keep-best, new in 04,
+  applies to both models; WM's last checkpoint is already its best) + 2 regularised variants; selection on the normal
+  world only (fair). 04 gained --keep-best, --eval-every, weight_decay. Base check + 6 GPU retrains submitted (see RUNNING).
+- 2026-12-01 20:18 UTC — tick: CHTC ssh master dropped (Duo needed again; no jobs were queued there anyway); faistos idle,
+  7.5 GB free. USER asked how hopper/walker were lost -> answered (base-model gap at n=0). Page v13 (big strips back after
+  the user said the strips were not the problem; waiting to hear what to undo).
+- 2026-12-01 19:15 UTC — tick: CHTC 0 jobs; faistos 7.5 GB free, 3.6 cores (checked what). Material complete, page v11.
+- 2026-12-01 18:45 UTC — tick: nothing running (CHTC 0 jobs, faistos 0.8 cores, 7.5 GB free). Material pack complete,
+  page v11. Nothing pending in the plan; the loop only watches from here.
+- 2026-12-01 18:30 UTC — cheetah HeavyGravity sensitivity fair test back (cluster 9140091.0); all 120 sweep runs now scored.
+  0% gate over 10 worlds = main run exactly (3.89 at n=20; no decision flipped). make_tables.py now writes the sweep and
+  hedged sections itself (tables.md 569 lines). findings/README: no missing cell. Page republish with new data next.
+- 2026-12-01 18:15 UTC — tick: the last sweep job (hold00 HeavyGravity) finished by itself at 17:56 UTC (DONE, 12 h). Cheetah
+  HeavyGravity sensitivity fair test resubmitted (cluster 9140091.0; the 9-world tarball kept as old_*). Waiting in the
+  background; then collect, rebuild report_data.json / tables.md, republish the page, fix the 'missing cell' sentences.
+  faistos idle, 7.5 GB free.
+- 2026-12-01 17:45 UTC — tick: CHTC one job left (9127078.9, cheetah hold00 HeavyGravity, 11.6 h, running); faistos idle
+  (0.8 cores, 7.5 GB free). Material complete (page v10, big strips, README/findings current). Next: at the first tick
+  after 18:15 UTC remove 9127078.9 if still running; that cell stays missing.
+- 2026-12-01 17:58 UTC — material text brought up to date: README (big strips are the ones to use; nothing pending;
+  one missing sweep cell), findings.md (pending sentences replaced by the sweep results, a 'what the pictures show'
+  section, seed note on the gate sweep). Verified the 0%-gate rows: config is 0.0 and Flip0 differs at n=10000, so the
+  identical numbers are real (no decision flipped). Last job 9127078.9 (hold00 HeavyGravity) still running at 11.5 h;
+  remove at the 18:37 UTC tick if still running.
+- 2026-12-01 17:50 UTC — USER: car strips not clearly visible -> filmstrip.py gained --diff (error rows) ; all strips regenerated
+  large (60 steps, every 10th, 4x, error rows): runs/<task>/figures_big/, report_material/figures/*_big_*; page v10 uses them.
+  CarRacing strips added (SwapPedals, FlipSteer, NoGas, WeakGas).
+- 2026-12-01 17:15 UTC — tick: the one cheetah sweep job (hold00 HeavyGravity) still running (11.2 h). Plan: if it is still
+  running at 18:15 UTC, remove it (condor_rm 9127078.9) and record that cell as missing; everything else is final.
+- 2026-12-01 16:45 UTC — tick: one cheetah sweep job left (hold00 HeavyGravity, 10.7 h, alive), 0 held, 0 failures; all
+  material final except that single cell.
+- 2026-12-01 16:15 UTC — tick: hopper sweep fair tests (complete) in -> data, tables.md and page refreshed (v7). One cheetah
+  sweep job left (hold00 HeavyGravity, 10 h, alive); its complete cheetah rerun auto-submits when it ends. 0 held, 0 failures.
+- 2026-12-01 15:45 UTC — tick: hopper sweep complete (40/40) -> its 10 fair tests rerun on the full set; cheetah 79/80 (hold00
+  HeavyGravity still running, 9.7 h) -> checking whether it is stuck. 0 held, 0 failures.
+- 2026-12-01 15:15 UTC — tick: 2 sweep jobs left (cheetah hold00 HeavyGravity, one hopper strict20), 0 held, 0 failures.
+- 2026-12-01 14:45 UTC — tick: 3 sweep jobs left (cheetah 79/80, hopper 38/40), 0 held, 0 failures.
+- 2026-12-01 14:15 UTC — tick: 4 sweep jobs left (cheetah 79/80, hopper 37/40), 0 held, 0 failures; nothing else pending.
+- 2026-12-01 13:45 UTC — tick: 5 sweep jobs left (cheetah 79/80, hopper 36/40), 0 held, 0 failures. Page v6 has the
+  sensitivity/ablation and hedged-start sections; material pack complete pending the final sweep rerun.
+- 2026-12-01 13:25 UTC — SWEEP RESULTS (cheetah, 1 repeat, matched; variant vs main on the same worlds): held-out gate 0/2/5%
+  identical within 0.1 (2.49/2.49/2.41 at n=20), 10% within 0.1 -> insensitive. No fine-tune: worse at n>=100 (3.66 vs 2.70;
+  3.19 vs 1.87) -> keep it. strict20: 10.8 vs 4.1 at n=20, equal later -> keep minimum 2. No relink: 5.05 vs 4.12 / 2.21 vs
+  1.96. No settings: 7.31 vs 3.89 at n=20. HOPPER: no variant moves it (> 0.2); strict20_hold05 worse early -> base-model
+  problem confirmed. 5 sweep jobs still running (complete fair rerun will follow). Material: findings.md + tables.md updated.
+- 2026-12-01 13:15 UTC — tick: sweep fair tests DONE (20, on 115/120 results; 5 jobs still running) -> analysing matched_sens.
+  0 held, 0 failures.
+- 2026-12-01 12:45 UTC — tick: sweeps 110/120, 10 long jobs left (6.7 h); submitted the 20 sweep fair tests now on the 110
+  results (a complete rerun follows automatically at 120). 0 held, 0 failures.
+- 2026-12-01 12:15 UTC — tick: sweeps 109/120 (11 running, the slow n=10000 rounds), 0 held, 0 failures. fair_sens auto-submits
+  at 80/40.
+- 2026-12-01 11:45 UTC — tick: sweeps 105/120 (15 running), 0 held, 0 failures. Material pack complete except the sweep
+  section (report_material/findings.md written).
+- 2026-12-01 11:30 UTC — MATERIAL PACK written to report_material/ (README, tables.md 467 lines, report_data.json, 29 figures,
+  hyperparameters.md, AI_USAGE_draft.md; findings.md to follow after the sweeps). Scripts: scratchpad report_data.py,
+  make_tables.py (copies worth keeping in .claude/chtc/ before the session ends).
+- 2026-12-01 11:15 UTC — tick: sweeps 102/120 (18 running), 0 held, 0 failures; fair_sens.sub ready. Page v5 (six tasks).
+  Building the material pack (report_material/: tables.md, hyperparameters.md, AI_USAGE_draft.md, figures, data).
+- 2026-12-01 10:50 UTC — CARRACING FAIR TEST (3 repeats, matched; rounds only up to n=100 in its config): WTM 5.13/3.26/3.07/
+  2.86 vs WM 6.69/7.24/7.44/7.16 at n=0/5/20/100 (-59% at n=20); 8/8 worlds at n=20; per world WTM ~0.01-0.16 vs WM ~3-4,
+  except NoBrake (24 vs 33, both bad). WTM better even at n=0. No knobs: 5.12 at n=20 (knobs matter for the car too).
+- 2026-12-01 10:45 UTC — tick: CarRacing fair tests DONE (8) -> analysing. Sweeps 87/120, 33 running, 0 held, 0 failures.
+- 2026-12-01 10:15 UTC — tick: CarRacing 72/72 results -> watcher submitted its 8 fair tests (10:09 UTC). Sweeps 71/120.
+  57 running, 0 held, 0 failures.
+- 2026-12-01 09:50 UTC — cause of the CarRacing no-knobs re-failure: resubmit_missing.sh built its submit file from the generic
+  adapt.sub (MuJoCo image, no Box2D). Fixed to use adapt_<task>.sub (wtm-car.sif for the car); resubmitted.
+- 2026-12-01 09:45 UTC — tick: sweeps 54/120 results; CarRacing 47 results but 24 noknobs jobs FAILED again after the
+  resubmission -> investigating. 67 running, 0 held.
+- 2026-12-01 09:25 UTC — CarRacing no-knobs config was missing (same mistake as before, 6th task) -> created, code re-staged,
+  16 doomed queued jobs removed, stubs deleted, missing lines resubmitted (64, deduplicated against running copies).
+- 2026-12-01 09:15 UTC — tick: CarRacing WTM memory done -> watcher submitted its 72 adaptation jobs (09:01 UTC); 7 FAILED outs
+  in 30 min -> checking (likely CarRacing). Sweeps: 32/120 results. 0 held.
+- 2026-12-01 08:45 UTC — tick: 113 running, sweep results 5 (cheetah) + 3 (hopper) of 120, 0 held, 0 failures; page v3 with
+  n=500 strips and two loss-case strips. CarRacing WTM training 2 h 43 min (checking its step).
+- 2026-12-01 08:15 UTC — tick: 119 running, first 2 sweep results in, 0 held, 0 failures. CarRacing WTM training 2 h 13 min.
+  Making n=500 push filmstrips + loss-case strips (hopper Disable0, walker Swap03) on faistos.
+- 2026-12-01 08:15 UTC — tick: unchanged, 121 running (sweeps 1 h 45 / 50 min in; CarRacing WTM training 1 h 43 min, its
+  episodes are twice as long), 0 held, 0 failures.
+- 2026-12-01 07:45 UTC — tick: 121 running (120 sweep/strictness jobs, CarRacing WTM training 1 h 13 min), 0 held, 0
+  failures. Page v2 published with walker + filmstrips. Waiting on: sweeps (~3 h), CarRacing memory -> 72 jobs -> 8 fair tests.
+- 2026-12-01 07:30 UTC — WALKER FAIR TEST (3 repeats, matched): WTM LOSES: 8.57/7.76/6.96/7.06/6.29/5.63 vs WM 5.21/5.21/5.28/
+  5.17/5.20/5.13 at n=0/5/20/100/500/10000; wins only HeavyGravity (1.09 vs 3.67) and WeakAll (0.23 vs 5.36); WTM n=0 (8.57) worse
+  than nothing-changes (7.04): the walker WTM memory itself rolls out badly. HEDGED START n=0 (prior gain 0.5): cheetah 9.54 (was
+  11.26; WM 11.25), hopper 9.56 (was 12.34; WM 8.71), finger 6.86 (was 8.34; WM 6.90): removes most of the n=0 gap; per world it
+  helps big changes and hurts small ones. Push filmstrips made for 6 worlds (runs/<task>/figures/*push*.png).
+- 2026-12-01 07:20 UTC — INCIDENT: an rsync meant to fetch 12 result tarballs from CHTC copied whole result folders (10 GB) to
+  the laptop scratch and then to faistos, filling faistos's disk (0 free). Deleted the copies on both machines (duplicates of
+  CHTC originals; nothing else touched); faistos back to 7.8 GB free. Lesson: never rsync with a pattern in the remote path;
+  extract the needed files on the access point and copy those.
+- 2026-12-01 07:00 UTC — filmstrips (.claude/chtc/filmstrip.py, run on faistos): real vs WM vs WTM imagined frames for cheetah
+  Swap03/FlipAll/WeakAll at n=20 and 500 -> runs/cheetah_run/figures/ (local copy). Walker 90/90 -> fair tests running. n=0
+  hedged-start runs done (30) -> fair tests submitted (matched_n0). CarRacing WM training 3rd try finished -> checking.
+- 2026-12-01 07:10 UTC — USER: test whether the shortfalls can be fixed. Submitted on CHTC: (a) hopper strict20 (min
+  transitions for relink/settings/new rule 2 -> 20), strict20_hold05, hold05, nofinetune x 10 worlds (40 jobs); cheetah strict20,
+  strict20_hold05 (20); (b) hedged start prior_gain 0.5 (repair.py, default off) at n=0 only (stages/experiment_n0.yaml) for
+  cheetah, hopper, finger (30 short jobs). Fair tests for all of these by hand when done (folders matched_sens*, matched_n0).
+- 2026-12-01 06:50 UTC — CarRacing WM training failed AGAIN on the same node: an RTX PRO 6000 Blackwell (capability 12.0), too
+  NEW for the cu126 torch build. train.sub now asks for capability 8.0-9.0. Resubmitted (3rd try). WTM CarRacing training runs
+  on another node.
+- 2026-12-01 06:45 UTC — tick: 62 running (walker's last job in its n=10000 round; 60 sweep jobs; CarRacing WTM training);
+  CarRacing WM training resubmitted and finished -> checking its log. 0 held.
+- 2026-12-01 06:25 UTC — CarRacing WM training FAILED on a P100 node (torch build has no kernel for it) and pip hit PEP 668 on
+  that node's image copy. Fixes: train.sub gpus_minimum_capability = 8.0; run_train.sh pip --break-system-packages with
+  fallback. Bad output set aside (outputs/train/FAILED_...), WM training resubmitted; the WTM one is running. The '30 sens
+  outputs' were a glob false alarm (matched noknobs); the sweep is running (26 jobs).
+- 2026-12-01 06:15 UTC — tick: results page published (https://claude.ai/artifact/GYdZUsRk2vXThTf9wDP6UX, data file
+  report_data.json; rebuild with scratchpad/report_data.py then republish). Walker 89/90 (one slow job), CarRacing WM memory
+  trained, WTM training; sensitivity/ablation 26 running; 1 FAILED .out in the last 30 min -> checking.
+- 2026-12-01 06:10 UTC — HOPPER FAIR TEST complete (3 repeats, matched set): WTM 12.34/13.71/11.25/8.62/8.01/7.63 vs WM
+  8.71/8.74/9.76/8.71/9.55/8.76 at n=0/5/20/100/500/10000; no knobs 12.34/14.35/12.52/9.03/8.62/7.87. LOSS at n<=20 (3/10 worlds),
+  tie at n=100, -16% at n=500 (5/10), -13% at n=10000. WTM n=0 worse than nothing-changes (12.3 vs 10.7): the hopper WTM memory
+  rolls out poorly on the matched episodes; on the 'official' set it wins from n=20. Weak spots: one-motor worlds (Disable0 13.6
+  vs 6.5, Weak2 14.7 vs 6.6, LowFriction 16.4 vs 8.4). CarRacing data done; shared tar -> CHTC; 2 GPU trainings submitted.
+- 2026-12-01 06:05 UTC — USER: all submission MATERIAL ready by end of 1 Dec (they write the report/slides). Launched on CHTC
+  (cluster 9127078, 60 cheetah jobs, 1 repeat, knobs on): SENSITIVITY holdout_min_improvement 0/0.05/0.10 (main 0.02) and
+  ABLATIONS norelink / nosettings / nofinetune (stages/world_theory_model_<v>.yaml). Fair test for them by hand when done
+  (output folder matched_sens, with the 3 main runs for reference). CarRacing: image wtm-car.sif OK (705 MB), data collecting
+  on faistos (carracing_data.sh PID 716139), 72+8 jobs pre-generated, watcher knows the task.
+- 2026-12-01 05:45 UTC — tick: hopper 90/90 -> fair tests submitted (05:39 UTC, running). Walker 88/90 (2 running). 0 held,
+  0 failures. Preparing the report data script meanwhile.
+- 2026-12-01 05:15 UTC — tick: 10 jobs left (walker 82/90, hopper 88/90), 0 held, 0 failures. When the queue empties: run
+  resubmit_missing.sh for any straggler, then the watcher submits the two fair tests.
+- 2026-12-01 04:50 UTC — FINGER FAIR TEST, 3 repeats, complete: WTM knobs 8.34/2.80/1.91/1.88/3.28/2.00 at n=0/5/20/100/500/10000;
+  no knobs 8.34/5.25/3.38/3.14/3.48/2.91; WM 6.90/6.91/6.91/6.97/6.96/6.92. WTM -72% at n=20, 10/10 worlds; at n=500 8/10
+  (Disable0/DisableHalf 7.0 vs 6.1: the late fine-tune undoes the n=20 repair 0.59 -> 7.0, back to 0.7 at 10000). n=0: WTM 8.34
+  worse than WM 6.90 and nothing-changes 5.11 (finger WTM over-confident before data). Knobs: Flip0 2.85 vs 9.55, FlipAll 3.2 vs 9.5.
+- 2026-12-01 04:45 UTC — tick: finger fair test (complete set) DONE -> analysing. Walker 66, hopper 86 real results; 28 running,
+  0 held, 0 failures.
+- 2026-12-01 04:15 UTC — tick: finger 90/90 -> fair tests resubmitted by the watcher (04:07 UTC, complete set). Walker 63, hopper
+  82 still running (45 jobs), 0 held, 0 failures.
+- 2026-12-01 03:50 UTC — CHEETAH FAIR TEST, CHTC, 3 REPEATS (strict, matched set): WTM knobs 11.26/6.40/4.43/2.72/2.26/1.84 at
+  n=0/5/20/100/500/10000; no knobs 11.26/9.07/6.55/4.37/3.30/2.30; WM 11.25/11.59/11.28/12.48/11.34/10.78. WTM -61% at n=20, -80%
+  at n=500; wins 10/10 worlds at n=20 (HeavyGravity 20.5 vs 21.3 marginal), 9/10 + tie at n=500. Repeat spread WTM n=20
+  3.89/5.33/4.07, WM 11.28/11.27/11.29. NOTE: this CHTC-trained WM never improved (10.8 at n=10000) while the faistos WM
+  replicate reached 2.38: the WM fine-tune acceptance is fragile; report both replicates.
+- 2026-12-01 03:45 UTC — tick: cheetah fair test (CHTC, 3 repeats) DONE -> analysing. 49 running (walker 63, hopper 69, finger
+  89 real results), 0 held, 0 failures. Local CSVs: runs/<task>/matched_normal/.
+- 2026-12-01 03:15 UTC — tick: cheetah 90/90 real results -> watcher submitted its 10 fair tests (03:01 UTC, queued). Walker 60,
+  hopper 69, finger 83 still running their last lines; 62 running, 0 held, 0 failures.
+- 2026-12-01 02:45 UTC — tick: CHTC 73 running, 0 held, 0 failures. Real results: cheetah 88/90, walker 60, hopper 66, finger 78,
+  reacher 90 (fair done). Waiting for the last long runs; fair tests follow via the watcher. faistos idle.
+- 2026-12-01 02:20 UTC — KNOBS ABLATION (cheetah, faistos, 1 repeat, fair test): mean n=5/20/100/500: knobs 6.11/3.88/2.94/1.90,
+  no knobs 9.10/5.49/3.81/2.98, WM 12.39/10.74/9.79/5.61. Knobs matter where motors are reversed or weak: FlipAll 1.78 vs 16.9,
+  Flip0 1.79 vs 4.10, WeakAll 0.11 vs 1.88 at n=20; elsewhere equal. Without knobs the WTM still beats WM at every n >= 5.
+- 2026-12-01 02:15 UTC — tick: CHTC 85 running, 0 held, 0 failures; real results cheetah 85, walker 60, hopper 66, finger 76,
+  reacher 90. faistos normal_noknobs.sh DONE (fair test with knobs vs no knobs, 1 repeat) -> analysing. Nothing left running on
+  faistos (2 cores, 9.1 GB free).
+- 2026-12-01 02:05 UTC — resubmit_missing.sh detection fixed (same bug); 68 stubs deleted; missing lines resubmitted (walker 32,
+  hopper 24, finger 14, cheetah 8; duplicates of still-running jobs removed). Fair test sets: 'matched' (on-the-fly 20 episodes
+  for worlds without a stored set; harder, errors ~2.5x) vs 'official' (adaptation held-out set). Hopper disagrees between them:
+  matched n=20 WTM 11.3 vs WM 9.8, official 3.84 vs 4.75; n=500 both favour WTM. Report both. Finger/reacher clear on both.
+- 2026-12-01 02:00 UTC — FAIR TESTS (CHTC, 3 repeats, matched set): finger WTM 1.91 vs WM 6.91 at n=20 (-72%), 10/10 worlds;
+  reacher 7.21 vs 27.9 (-74%), 10/10 at every n, knobs clearly better than no-knobs (Flip0 10.3 vs 22.9); hopper WEAK: n=20 11.3 vs
+  9.8 (loss), n=500 8.0 vs 9.6, WTM n=0 12.3 worse than nothing-changes 10.7 -> checking matched vs official sets. BUG: the
+  watcher counted FAILED stubs (the FAILED line is not the log's last line) -> hopper/finger fair tests ran before all no-knobs
+  results existed (noknobs columns mostly missing). Fixed detection, stubs deleted, fair markers for hopper/finger cleared ->
+  the watcher reruns them when the 90 real results are in. Reacher's fair test is complete and valid. Cheetah 82/90, walker 88/90.
+- 2026-12-01 01:20 UTC — CHTC back. hopper/finger/reacher adaptations COMPLETE (90 each); cheetah 72/90, walker 82/90. Their
+  30 fair-test jobs were HELD: the run list had commas, which split the submit file's queue line (wrong arguments, wrong output
+  name). Fix: ';' between runs in fair_jobs (make_jobs.sh), run_fair.sh converts back. Held jobs removed, markers cleared, the
+  watcher resubmits. No adaptation failures in the last hour.
+- 2026-12-01 01:15 UTC — tick: CHTC still unreachable (user login needed). faistos normal_noknobs.sh running, 0/10 done yet
+  (WTM runs take ~3-4 h), 13 cores, 9.2 GB free.
+- 2026-12-01 00:45 UTC — tick: CHTC still unreachable (needs user Duo login since ~23:30 UTC). faistos normal_noknobs.sh
+  running (10 adaptations, 12 cores), 9.2 GB free. Nothing else to do until CHTC is back.
+- 2026-12-01 00:15 UTC — STRICT SETTING, CHEETAH, FAIR TEST (faistos, 1 repeat, both trained on the normal world only; WTM =
+  search + knobs): mean 10-step error WTM vs WM: n=0 11.27 vs 11.22 (tie), n=5 6.11 vs 12.39 (-51%), n=20 3.88 vs 10.74 (-64%),
+  n=100 2.94 vs 9.79 (-70%), n=500 1.90 vs 5.61 (-66%), n=10000 1.54 vs 2.38 (-35%). Per world n=20: WTM wins 9/10 (loses
+  HeavyGravity 18.9 vs 14.3); n=500: 9/10 (HeavyGravity 5.68 vs 5.27 ~tie). Knobs did it: FlipAll 1.78 vs 27.2, Flip0 1.79 vs
+  11.8, WeakAll 0.11 vs 6.7 at n=20. Steps to 90% recovery: WTM 5-100 in 8 worlds; WM 2500-10000 almost everywhere. Also beats
+  the OLD randomised-world WTM (e.g. FlipAll 22.7). Caveat: 1 repeat; CHTC gives 3 repeats + no-knobs ablation. normal_noknobs.sh
+  now running on faistos. CHTC still unreachable (user Duo).
+- 2026-11-30 23:45 UTC — tick: CHTC connection dropped again (needs the user's Duo login); jobs and watcher run on without
+  it. faistos normal.sh 18/20 adaptations done, 2 cores, 9.9 GB free. First cheetah WTM results (DisableHalf, no knobs): 2.02 ->
+  0.16 at n=100 (true theory found), 0.39 at n=10000 (fine-tune after n=100 slightly hurts the fixed set); WM flat at 2.83.
+- 2026-11-30 23:15 UTC — tick: CHTC 227 running, 0 held, 0 new failures. Results: cheetah 32 (first 2 WTM done after ~2.5 h),
+  walker 61, hopper 57, finger 84, reacher 41. faistos normal.sh 13/20, 7 cores, 10 GB.
+- 2026-11-30 22:45 UTC — tick: CHTC ~255 running, no new failures, watcher auto-released one memory hold. Results: walker 60,
+  hopper 57, finger 65, reacher 18, cheetah WM 30; cheetah WTM 60 still running (2 h). faistos normal.sh 12/20, 8 cores, 11 GB.
+- 2026-11-30 22:26 UTC — peek into a running cheetah WTM job (Swap03, knobs): at round n=500 after ~80 min; its held-out
+  rollout error 0.54 vs World Models 3.01 on the same held-out set (07's own measure). Rounds 2500 and 10000 remain (~1-2 h).
+  Watcher now auto-releases memory-held jobs (+6 GB).
+- 2026-11-30 22:22 UTC — CHTC back (user re-logged). 250 running, 50 idle; reacher's 90 jobs submitted by the watcher (9120157).
+  3 adaptation jobs held at 10 GB (finger, reacher) -> RequestMemory 16 GB for held + idle jobs, released; adapt.sub 16GB.
+  Cheetah WTM jobs (60) 1 h 35 min in, none finished yet (the long ones). Results in: walker 60, hopper 56, finger 56, cheetah 30 WM.
+- 2026-11-30 22:15 UTC — tick: faistos normal.sh 10/20 adaptations done (WTM ones still running), 10 cores, 11 GB free.
+  CHTC UNREACHABLE: the ssh master connection dropped (Permission denied in BatchMode = new login needs Duo). Jobs keep running
+  there under HTCondor and the watcher. Asked the user to run `ssh chtc` once.
+- 2026-11-30 21:47 UTC — tick: faistos normal.sh 10/20 adaptations done, 10 cores, 11 GB free. CHTC 229 running: the 35 recent
+  FAILED outs are stragglers of the removed old finger batch (wrong worlds / old code), not new failures. Watcher now counts only
+  results whose 07 log says DONE, deletes FAILED stubs, ignores folders outside the task's world list; junk world folders
+  removed. One finger job held at 10 GB -> 16 GB, released. No cheetah WTM job finished yet (60 running, ~1 h).
+- 2026-11-30 21:27 UTC — code re-staged (4 new noknobs configs), per-task world lists regenerated, resubmitted missing jobs:
+  walker 30 (9119918), hopper 44 (9119919), finger 76 (9119920); old finger batch 9119874 removed; watcher resumed (PID 2976768).
+  Running: cheetah WTM 60 (9119833), walker/hopper knobs+WM remainder, reacher WTM training. Helper: .claude/chtc/resubmit_missing.sh.
+- 2026-11-30 21:20 UTC — tick: faistos normal.sh adapting (20 runs, 36 cores); WTM normal memory done (epsilon_0 0.188).
+  DISK: released reserve_07.bin (7 GB) at 3.7 GB free -> 11 GB. CHTC: 72 adaptation jobs FAILED fast for two reasons: (1) the
+  no-knobs stage config existed only for cheetah -> created for the 4 other tasks; (2) make_jobs.sh used cheetah's world names
+  for every task (hopper has Swap02/Weak2, finger/reacher Swap01/Weak1, no HeavyGravity for finger/reacher, reacher HighDamping)
+  -> per-task world lists. 1 job held (6 GB memory) -> request_memory 10 GB, released. Watcher paused; wrong queued jobs removed.
+  Next: re-stage code, regenerate lists, resubmit missing (resubmit_missing.sh), resume watcher.
+- 2026-11-30 20:45 UTC — tick: walker WTM memory trained on CHTC -> watcher submitted walker's 90 adaptation jobs (cluster
+  9119830). Cheetah WTM memory trained on CHTC too (run_world_theory_model_normal_chtc): DECISION: use it as THE cheetah WTM on
+  CHTC (all 5 tasks then CHTC-trained, same recipe); faistos's copy (step 3500/4000) stays as an independent replicate via
+  normal.sh. Building inputs/run_cheetah_run_world_theory_model_normal.tar.gz (memory + old WTM policy file) -> watcher submits
+  cheetah's 60 WTM jobs. faistos 1 core, 4.1 GB free; no failures anywhere.
+- 2026-11-30 20:15 UTC — tick: faistos WTM step 2500/4000 (held-out 0.383), ~21:10 UTC; 4 cores, 4.1 GB free. CHTC: 5 WTM
+  trainings running (cheetah 44 min, others ~33 min), 30 cheetah WM results in, no holds/failures, watcher alive. Job log file
+  names now carry the task. Next: WTM memories -> watcher submits 4 x 90 adaptations; copy cheetah WTM memory from faistos.
+- 2026-11-30 20:15 UTC — CHTC: all 30 cheetah WM adaptations DONE (~19 min each). Render check inside the container OK.
+  WM fine-tune accepted in 10/90 rounds (FlipAll etc.), never in the swap worlds; on faistos the same model accepted lr 1e-3 at
+  n=500 in Swap03 and its fixed held-out error went 2.25 -> 9.94 (over-fits a one-episode buffer): the baseline's honest
+  behaviour, same protocol as before. 07 fix: controller optional when policy.pt is missing (prediction-only runs; CHTC-trained
+  memories have none). adapt.py now logs every fine-tune try. Code re-staged to CHTC, watcher restarted. Clean-up: run folder
+  world_models_normal_smoke on faistos (smoke test only).
+- 2026-11-30 19:47 UTC — tick: faistos normal.sh alive (WTM step 1600/4000, ~21:10 UTC), 1 core, 4.1 GB free. CHTC: 34 jobs
+  running (30 cheetah WM adaptations, 4 GPU trainings), 3 idle; walker + hopper WM memories already trained (4 min each on an
+  L40S); watcher alive. No failures, no held jobs. Next: WTM memories -> watcher submits adaptations.
+- 2026-11-30 19:58 UTC — CHTC smoke test PASSED. Per-task output layout + watcher in place (see RUNNING JOBS). 30 cheetah
+  WM adaptation jobs running/queued (9119335); 9 GPU trainings queued/running. faistos: WTM memory step ~1700/4000 (slower, GPU
+  shared), ~21:20 UTC. Next: copy the cheetah WTM run tar to CHTC when done; watch outputs.
+- 2026-11-30 19:50 UTC — image OK (3rd build, OSMesa verified). Run-file names now carry the task (run_<task>_<name>.tar.gz)
+  to stop walker/hopper/finger trainings overwriting each other: cluster 9119266 removed, resubmitted as 9119320 (6 GPU jobs);
+  reacher trainings submitted; cheetah WM adaptation 30 jobs queued (9119295/6); smoke test 9119294 queued. 4-task data done.
+- 2026-11-30 19:40 UTC — CHTC: smoke test ran end to end but 07 failed: no OSMesa in the image (apt-get failed in the build
+  sandbox: no /tmp; %post did not stop). Def fixed (set -e, mkdir /tmp, -dev packages), 3rd build running. 30 WM adaptation jobs
+  removed before running. USER: plan + times given (stage table in chat): cheetah fair test ~20:30 CST, 4 tasks ~22:00 CST,
+  returns overnight, report Tue morning. ssh config: ControlPersist yes (new master 13:35 CST). Data: walker, hopper, finger
+  normal-world series done on faistos (reacher running); walker + hopper shared tars on CHTC. faistos disk 4.6 GB free.
+- 2026-11-30 19:28 UTC — CHTC: CPU image wtm-cpu.sif (503 MB, python 3.12 + torch 2.14.1 cpu + mujoco 4.0.1 + dm_control + OSMesa)
+  built in an interactive build job and placed in chtc:~/wtm/. Submit-file bug fixed ("env" is reserved -> "task"). Smoke test
+  adaptation job (cluster 9119183: world_models_normal, Weak3, rounds 0/1/5 + 1 episode) submitted. Next: check it, then the 90
+  cheetah adaptation jobs once the WTM memory (faistos) is done.
+- 2026-11-30 19:22 UTC — tick: normal.sh alive (WM normal trained: held-out 0.956, probe 0.83; WTM at step 1000/4000, held-out
+  0.543, no NaN), ~21:05 UTC done, then adaptation. 1 core, 7.2 GB free. CHTC: account works (ap2002, HTCondor 26.2), hello job
+  queued; job files in .claude/chtc/ (Dockerfile, run_*.sh, *.sub, make_jobs.sh, stage_inputs.sh); cheetah inputs (270 MB) and 90+10
+  job lines staged in chtc:~/wtm. BLOCKED on the container: needs Docker Desktop + docker login on the laptop (asked the user).
+  USER: leave faistos running, redo everything on CHTC, target 8 h. Next: build+push image, test 1 job of each kind, launch.
+- 2026-11-30 19:15 UTC — MOTOR KNOBS implemented (wtm.py model.gain + fit_gain; repair.py: reverse candidate in relink, gain
+  rows + one common gain in settings, relink resets gain to 1; config repair.motor_knobs, true in main configs, false in stages).
+  10 repair tests pass on faistos (reversed motor -> gain -1.01, weak motor -> gain 0.40). normal.sh: data done in 4 min (1000
+  episodes), both memories training since 18:47 UTC; its WTM adaptation will use the knobs (main config); the no-knobs ablation
+  is queued (normal_noknobs.sh). Next: memories done ~22:00 UTC, adaptation, fair test.
+- 2026-11-30 18:42 UTC — status loop restarted (cron 80445423, every 30 min, .claude/loop.md rewritten: report + recover,
+  no new phases without the user). normal.sh alive 6 min, still in pytest (machine load 31), 1 core, 9.6 GB free. Next: data collection.
+- 2026-11-30 18:30 UTC — USER DECISION: main method = search-only WTM, no programmer, no puzzles, no practice worlds,
+  no grounding ("the perfect thing: better without seeing those environments"). Code moved to
+  .claude/archive/neo_programmer_2026-11-30/ (programmer.py, practice.py x2, joint.py, grounding.py x2, practice_worlds.py,
+  test_wtm_programmer.py, stage s4* configs); repair.py, wtm.py, mdn_rnn.py, 04, 07, 01, envs/__init__.py and all configs
+  stripped. NOT YET SYNCED OR TESTED on faistos (VPN down). USER 2026-11-30 later: the rival is PLAIN World Models (no practice for either side); vs plain WM the search-only WTM wins at every n >= 5 (see EXPERIMENT_PLAN). For the record, vs practised WM (physics_nog):
+  n=5 9.27 vs 9.05, n=20 7.67 vs 5.15 (loss = FlipAll 22.7 vs 5.6, HeavyGravity 20.2 vs 7.5; other 8 worlds 4.23 vs 4.81),
+  n=50 4.78 vs 5.09, n=100 4.28 vs 4.75, n=500 3.38 vs 4.40, n=10000 2.29 vs 2.53. Next: sync + pytest; then motor knobs
+  (sign +-1 and gain per motor as settings, as the CS 839 state-based NEO-T had); check why the background settings edit
+  fails at n=20 in HeavyGravity (joint model reached 9.1 with the same search); rerun 10 worlds x 3.
+- 2026-11-30 16:15 UTC — wm_fix + neo DONE, results in runs/cheetah_run/matched_neo (copied local). Mean fair 10-step error
+  n=0/5/20/100/500/10000: WM physics_nog (no grounding, strongest WM) 4.43/9.05/5.15/4.75/4.40/2.53; WM physics2 (grounding on
+  most likely Gaussian) 16.23/16.62/16.37/15.24/8.45/3.47 = grounding still breaks WM; WTM joint 9.24/7.56/5.65/4.12/3.02/2.09;
+  WTM neo (trust programmer n<20) n=1 12.73 (joint 9.24), n=5 7.16, n=20 6.04: NOT KEPT. WTM joint loses n=0 and n=20 (FlipAll
+  20.68 vs 5.63), wins n=5 and n>=50. Next: fix FlipAll / n=0 (WTM too sure of its links), then stages 6-7.
+- 2026-11-29 17:00 CST: physics.sh results (matched_physics, 3-repeat means, n=0/5/20/100/500/2500/10000):
+  WTM joint 9.24/7.56/5.65/4.12/3.02/2.48/2.09 = best WTM everywhere; vs S0 (10.47/9.45/8.02/4.52/3.46/2.67/2.27)
+  n=20 -30%, n=500 -13%: STAGE KEPT (first one). WTM+sample 10.47/10.19/5.94/4.38/3.50/2.96/2.28: sampling alone no
+  gain (n=5 worse). WM+practice 5.06/6.13/5.80/5.26/4.35/3.28/2.51 vs WTM joint: WM better n<=5, tie n=20, WTM -22%
+  n=100, -31% n=500. WM+physics+grounding BROKEN (16.2 at n=0, worse than nothing-changes): grounding the mixture
+  mean is exploitable. Fixed (ground the most likely Gaussian) and started wm_fix.sh. Released reserve_08 (6.4 -> 14 GB).
+- 2026-11-28 08:58 CST: physics.sh training done. Joint WTM: train state 0.204, but normal-world held-out error
+  (epsilon_0) 0.332 vs 0.365 of the original WTM (-9%); link accuracy 0.94. WM physics held-out 0.953 (orig 0.972).
+  Sampling runs done; 51/90 adaptations done, 0 failed. Released disk reserve_09 (free was 4.2 GB, now 12 GB).
+  Next: remaining adaptations, then fair test in matched_physics.
+- 2026-11-28 02:55 CST: user asked "do all three" (NEO-S sampling, joint training with state grounding, physics
+  practice for both). Code: programmer.propose_theories, repair programmer_samples/starts, wtm soft links, joint.py,
+  grounding.py (both algos), 04 --grounding/--train-joint, practice_worlds.py, 01 --seed-offset. physics.sh started.
+  First lines: WM step 100 4.7 min/100 (GPUs shared at 99%); joint step 100 13 min/100 (~9 h), state 0.376 (trained
+  WTM 0.147): watch whether it recovers; link accuracy 0.92. Next: check joint state loss by step 500.
+- 2026-11-28 02:25 CST: practice.sh and noise.sh done (results copied to runs/cheetah_run/matched_practice, matched_noise).
+  Mean fair 10-step error, 10 worlds, mean of 3 repeats [min-max]: n=0/5/20/100/500/2500:
+  WM 9.35/10.20/12.39/8.24/5.47/3.23; WM+practice 5.06/6.13/5.80/5.26/4.35/3.28; WTM S0 10.47/9.45/8.02/4.52/3.46/2.67;
+  S4b 10.47/8.64/6.80/4.32/3.53/2.80; WTM+practice 10.47/8.22/5.99/4.21/3.44/2.93. Repeat spread of the 10-world mean is
+  small (n=500 about +-4%). Practice helps WM far more (n=20 -53%) than the WTM (-25%); both practised: tie at n=20, WTM
+  -20% at n=100 and -21% at n=500, WM better at n<=5. WTM+practice vs S0 fails the keep rule (n=500 -1%). WM practice
+  held-out normal loss 0.940 (before 0.972), no loss in the normal world. Next: stage 3 fair test (still running).
+- 2026-11-27 17:05 CST - USER: "world models should also be trained like that ... we want to see if wtm adapts better to
+  multiple worlds". Built shared practice puzzles (weak and reversed added; theta loss only where strength kept), 04
+  --practice (WM) and the programmer on the same puzzles; test_wtm_programmer.py adds test_practice_puzzles. STARTED
+  practice.sh. noise.sh near its end (48+/60).
+- 2026-11-27 16:57 CST - status: noise.sh 48 of 60 adapted (S0 repeats at their last round, S4b repeats n=500-10000).
+  s3: 5 worlds at n=500. Disk was 3.4 GB: RELEASED ~/disk_reserve/reserve_10.bin (7 GB), now 11 GB free (reserve_01-09 left).
+- 2026-11-27 14:33 CST - tick: noise.sh 15 of 60 adapted (WM repeats done), WTM repeats n=50-500. s3: 5 worlds at n=500.
+  No tracebacks. Disk 4.1 GB. The 20-minute loop cron (9642ae12) reached its 7-day end and was deleted; no more ticks
+  unless the user asks for it again.
+- 2026-11-27 14:13 CST - tick: noise.sh 3 of 60 adapted (WM repeats at their last round), WTM repeats n=20-100. s3 unchanged.
+  No tracebacks. Disk 4.2 GB. Next: noise fair test (2-3 h).
+- 2026-11-27 13:53 CST - tick: noise.sh: WM repeats near the end, WTM S0/S4b repeats at n=20-50. s3 unchanged. No tracebacks.
+  Disk 4.3 GB. Next: noise fair test.
+- 2026-11-27 13:33 CST - tick: noise.sh 1 of 60 adapted, 69 adapt workers; we use the full 100 cores (taskset), load 300 from
+  threads, so all runs are slower. s3: 4 worlds at n=500. No tracebacks. Disk 4.7 GB (falling ~1 GB/20 min with the
+  repeats' checkpoints): release reserve_10 if below 3 GB. Next: noise fair test.
+- 2026-11-27 13:14 CST - S4b FAIR TEST (matched_s4b, mean n=5/20/100/500): S0 9.27/8.17/4.32/3.38, S4 8.27/7.29/4.30/3.77,
+  S4b 8.26/7.07/4.33/3.74. The 10% margin changed only LowFriction n=20 (3.83 vs 6.00) and Disable0 n=500: the proposals win
+  by large margins. Not kept (n=500 +11%). NOISE FOUND: HeavyGravity n=500 S4b made the same edits as S0 (no programmer) but
+  got 8.68 vs 7.29 only through a different random-number state, so one run per stage cannot resolve 10%. Added 07 --repeat
+  and STARTED noise.sh (WM, S0, S4b x repeats 1, 2) to measure the spread before judging stages.
+- 2026-11-27 12:53 CST - tick: s4b 9 of 10 adapted (SwapSides at n=2500). s3: 3 worlds at n=500. No tracebacks. Disk 5.7 GB.
+  Next: s4b fair test (soon).
+- 2026-11-27 12:33 CST - tick: s4b 4 of 10 adapted, rest n=2500. s3: DisableHalf reached n=500 (votes end at 100, so faster
+  now). No tracebacks. Disk 5.7 GB. Next: s4b fair test.
+- 2026-11-27 12:13 CST - tick: s4b at n=500-2500, no tracebacks. s3 unchanged. Disk 5.8 GB. Next: s4b fair test (~1 h).
+- 2026-11-27 11:53 CST - tick: s4b at n=100-500, no tracebacks. s3 unchanged (7 at n=100). Disk 5.8 GB. Next: s4b fair test.
+- 2026-11-27 11:33 CST - tick: s4b at n=50-100, no tracebacks. s3: 7 worlds at n=100. Disk 5.9 GB. Next: s4b fair test.
+- 2026-11-27 11:13 CST - tick: s4b adapting (n=20-50), no tracebacks. s3: 6 worlds at n=100. Disk 5.9 GB. Next: s4b fair test.
+- 2026-11-27 10:57 CST - S4 FAIR TEST (matched_s4; mean 10-step error over 10 worlds, n=5/20/100/500): WM 10.40/12.41/8.26/5.49,
+  S0 9.27/8.17/4.32/3.38, S4 8.27/7.29/4.30/3.77. n=20 -11% (passes) but n=500 +12% (fails): NOT KEPT as is. Big wins:
+  Swap03 n=20 2.89 vs 9.17, FlipAll n=5 14.3 vs 22.7, SwapSides n=20 9.7 vs 13.2. Losses: DisableHalf n=20 6.09 vs 2.12,
+  LowFriction, WeakAll n=20 (the proposal for an unseen kind of change, e.g. wrong links in WeakAll, won on the short held-out
+  tail). Added repair.programmer_min_improvement (0.0 everywhere; s4b 0.1) and STARTED s4b (PID 98790). Test passed.
+- 2026-11-27 10:33 CST - tick: s4 5 of 10 adapted, rest at n=2500-10000. s3 unchanged. No tracebacks. Disk 6.4 GB.
+  Next: s4 fair test.
+- 2026-11-27 10:13 CST - tick: s4 1 of 10 adapted (DisableHalf), rest n=500-2500. s3: 5 worlds at n=100. No tracebacks.
+  Disk 6.4 GB. Next: s4 fair test.
+- 2026-11-27 09:53 CST - tick: s4 at n=100-2500, no tracebacks. s3 unchanged (3 worlds at n=100). Disk 6.5 GB.
+  Next: s4 fair test (likely within ~1 h).
+- 2026-11-27 09:33 CST - tick: all alive, no tracebacks. s4 at n=50-100 (rounds ~12-20 min). s3: 3 worlds at n=100.
+  Disk 6.6 GB (falling ~0.2 GB/20 min; release a reserve file below 3 GB). Next: wait for s4 fair test.
+- 2026-11-27 09:13 CST - tick: s4 adapting (n=20-50). First signs (07's own held-out 1-step error, S4 vs S0): Swap03 n=20
+  0.52 vs 2.32 (programmer proposed links [3,1,2,0,4,5], exactly the swap), SwapSides n=5 2.86 vs 4.24, Disable0 same,
+  DisableHalf WORSE n=20 1.35 vs 0.85, n=50 0.87 vs 0.46 (a programmer start won on the buffer's held-out tail). Fair test
+  decides. s3: Flip0, WeakAll reached n=100. Disk 7.0 GB.
+- 2026-11-27 08:53 CST - tick: PROGRAMMER TRAINED (20000 steps, 36 min): link loss 0.127, link accuracy 0.966 on training
+  windows, setting loss 0.013. s4 starts its adaptation within a minute. s3 still in n=100 vote round. Disk 7.2 GB.
+- 2026-11-27 08:33 CST - tick: programmer at step 8500/20000, link accuracy 0.90-0.93 (0.61 at step 500), setting loss 0.019.
+  s4 waiting for it. s3 all 10 worlds still in n=100 vote round. Disk 7.2 GB. Next: s4 adaptation (~20 min from now).
+- 2026-11-27 08:18 CST - STAGE 4 WIRED: programmer.py (+ "no rule" labels from random commands), repair_with_previous(...,
+  programmer) adds the proposal as one more start (held-out best wins; proposal made from the fitting part only), 07 loads
+  programmer.pt when repair.use_programmer, 04 --train-programmer, configs: use_programmer in every WTM config, programmer
+  section in cheetah, stages/world_theory_model_s4.yaml (= S0 + programmer). Main configs: settings_try_all_rows false.
+  New test tests/test_wtm_programmer.py: 4 passed on faistos. STARTED programmer training. s3 unchanged (n=50).
+- 2026-11-27 07:55 CST - S1 SPLIT VERDICT (runs/cheetah_run/matched_s1split, mean 10-step error n=20 / n=500, 10 worlds):
+  WM 12.41/5.49, S0 8.17/3.38, S1 8.51/4.15, s1a 8.17/3.38 (= S0 exactly: spare slots + repeated new rules never changed an
+  edit), s1b 8.51/4.15 (= S1: the joint settings edit is the whole S1 effect), s1c 7.99/3.87 (relink first; Swap03 n=20 2.64
+  vs 9.17, SwapSides n=500 2.52, but FlipAll and HeavyGravity worse). None passes the 10% rule: S0 stays the main WTM.
+  Joint settings wins WeakAll/DisableHalf but absorbs FlipAll/SwapSides. Next: stage 3 result, then stage 4.
+- 2026-11-27 07:33 CST - tick: s1_split ADAPTATION DONE, 30 of 30, no failures (its all-stages fair test still waits for
+  stages123). Added --output-folder to 08_fair_test.py (default unchanged) and STARTED s1_split_test (PID 4027781) so the
+  split is scored now. s3 still at its n=100 vote round. Disk 7.3 GB. Next: split verdict; pick the stage 1 part(s) to keep.
+- 2026-11-27 07:13 CST - tick: s1_split 16 of 30 adapted, no failures. s3 still in its n=100 vote round. No tracebacks.
+  Disk 7.4 GB. Next: wait; fair test after the three chains.
+- 2026-11-27 06:53 CST - tick: s1_split 7 of 30 adapted, rest at n=100-10000, no failures. s3 still in its n=100 vote round
+  (started ~08:00-10:30 UTC; workers at 100% CPU). No tracebacks. Disk 7.4 GB. Next: wait; fair test after the three chains.
+- 2026-11-27 06:33 CST - tick: s1_split 4 of 30 adapted, rest at n=100-10000, no failures. s3 unchanged (n=50, HeavyGravity
+  n=20). No tracebacks. Disk 7.5 GB. Next: wait; fair test of all stages after the three chains.
+- 2026-11-27 06:13 CST - tick: s1_split first two done (s1b DisableHalf, s1c WeakAll); the rest at n=50-2500. s3: 9 of 10
+  at n=50 (HeavyGravity n=20). No tracebacks. Disk 7.6 GB. Next: wait; fair test of all stages after the three chains.
+- 2026-11-27 05:53 CST - tick: all alive, no tracebacks. s1_split: most worlds n=50, s1b DisableHalf n=2500, s1b/s1c WeakAll
+  n=500. s3: 8 of 10 worlds at n=50. Disk 7.8 GB. Next: wait; fair test of all stages after the three chains.
+- 2026-11-27 05:33 CST - tick: all 30 s1_split runs alive and moving fast (n=20-100 in 20 min); 40 adapt workers, load 52.
+  Stage 3 unchanged (n=20-50). No tracebacks. Disk 7.9 GB. Next: wait; fair test of all stages after the three chains.
+- 2026-11-27 05:13 CST - tick: only 10 of 100 cores busy (stage 3), so STARTED s1_split (PID 3769481): configs
+  stages/world_theory_model_s1a/s1b/s1c.yaml. Stage 3 unchanged (n=20-50, 100% CPU each). Disk 8.4 GB.
+  Next: s1 parts' adaptation (hours), then one fair test for all stages after stages123 and s3_redo finish.
+- 2026-11-27 04:53 CST - tick: no change. 10 stage 3 workers alive, each at 100% CPU (one core each, so a 3-4 h n=100 round is
+  normal, not a stall). No tracebacks. Disk 8.4 GB. Next: stage 3 fair test; stage 1 split waits for the user.
+- 2026-11-27 04:33 CST - tick: stages 1 and 2 adaptation all done (s2 HeavyGravity finished 10:24 UTC); stages123 now on stage 3.
+  Stage 3: WeakAll reached n=50 (held-out 1-step 0.22, down from 0.65 at n=20); others at n=20-50. No tracebacks ("nan" is the
+  skipped real return). Disk 8.4 GB. Next: stage 3 fair test when done; stage 1 split waits for the user.
+- 2026-11-27 04:15 CST - tick: stages123 (PID 3501214) and s3_redo (3516511) alive, no errors. Stage 3 slow: 3-4 h per round,
+  most worlds at n=50 (FlipAll, SwapSides, HeavyGravity, WeakAll at n=20); votes stop after n=100 so later rounds are faster.
+  s2 HeavyGravity at n=2500, last s1/s2 world. Load 23, disk 8.4 GB. Next: fair test of stage 3; stage 1 split waits for the user.
+- 2026-11-27 04:05 CST - STAGES 1-2 FAIR TEST (cheetah, 10 worlds, mean 10-step error n=20 / n=500): WM 12.46 / 5.55; S0 8.18 / 3.40;
+  S1 8.53 / 4.15; S2 8.11 / 3.97. S0 beats WM by 34% / 39%. Stage 1 FAILS the keep rule as a bundle (helps WeakAll n=100 0.30 vs 0.75 and
+  DisableHalf, hurts SwapSides n=100 9.86 vs 3.33, Swap03, Disable0). Stage 2 gains <10% over S1. Plan updated. Proposal: split stage 1
+  into its three parts (likely the joint settings edit absorbs crossed wires before the re-link runs).
+- 2026-11-27 03:53 CST - tick: s1+s2 fair test at SwapSides (8/10). stages123 19/30 adapted. Next: compare stages 0/1/2 against the keep rule.
+- 2026-11-27 03:40 CST - VPN back. stages123: tests 35 passed; s1 all 10 worlds adapted, s2 9/10 (HeavyGravity left), s3 very slow (vote = 16
+  repairs per round up to n=100; rounds of 1-3 h). Fair test for s1+s2 started by hand (08_fair_test_s12_<world>.log), at Flip0 (4/10).
+  Stage 4 (theory programmer) module written on the laptop: algorithms/world_theory_model/memory/programmer.py (not yet wired or synced).
+  Disk 8.4 GB.
+- 2026-11-27 03:13 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 02:53 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 02:33 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 02:13 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 01:53 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 01:33 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 01:13 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 00:53 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 00:33 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-27 00:13 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 23:54 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 23:35 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 23:14 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 22:55 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 22:38 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 22:17 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 21:54 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 21:35 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 21:15 CST - tick: faistos still unreachable (no VPN). Jobs run on their own.
+- 2026-11-26 20:55 CST - tick: faistos unreachable (SSH timeout; VPN likely off). stages123 and s3_redo state unknown; they run without the laptop.
+- 2026-11-26 20:15 CST - BUG in stage 3 (mine): the vote scored repairs on an empty buffer at n=0 -> "stack expects a non-empty
+  TensorList"; 4 s3 worlds failed twice. Fixed (vote only for 2 <= n <= vote_max_transitions), synced repair.py, started s3_redo.sh.
+  s1 and s2 running fine (n=5-20). CPU 10 cores. Disk 9.3 GB.
+- 2026-11-26 19:55 CST - MILD_CHEETAH ALL DONE. FAIR TEST one-motor worlds, 10-step error at n=0/5/20/100/500/10000:
+  Disable0 WM 4.36/4.36/4.36/4.36/4.36/2.15, WTM 4.31/2.42/1.98/1.98/1.98/2.07; Weak3 WM 2.61/3.22/2.61/2.61/2.61/2.76, WTM
+  2.56/2.86/1.95/1.98/1.93/1.96; Swap03 WM 8.37/9.09/13.22/8.37/8.37/3.04, WTM relink-first 8.43/8.43/2.64/2.44/2.44/2.36; Flip0 WM
+  9.88/10.12/9.46/9.71/9.03/3.03, WTM 9.30/6.02/4.30/5.14/4.04/2.84; LowFriction WM 3.36/../3.36/2.58, WTM 3.33/../3.33/2.74 (no gain).
+  = the paper's pattern: WTM drops within 5-20 transitions, WM flat until 10000. stages123 first try stopped: tests/test_port.py could
+  not find the official code (faistos still had references/ at the old path). Moved it to .claude/references on faistos (4/4 pass),
+  moved stale old scripts to .claude/archive/scripts_removed, restarted stages123 (PID 3501214). Matched CSVs copied to the laptop.
+- 2026-11-26 19:45 CST - User asked why we used ~1 core. Stopped the waiting stage job, ARCHIVED every pre-stage run on faistos to
+  .claude/archive/runs_before_stages/ (4.2 GB; kept each task's shared/ data and the cheetah stage-0 runs + matched), archived old logs,
+  synced the cleaned code (md5 of repair.py and 07 match), restarted stages123 (10 at once, no wait for mild). mild_cheetah is in its
+  fair test (old 11_matched_heldout.py, still on faistos).
+- 2026-11-26 19:33 CST - tick: WTM Flip0 DONE (n=10000 1.04 vs WM 2.34, 07's own); LowFriction n=2500 1.06 (WM 1.33). Then the fair test. Disk 9.4 GB.
+- 2026-11-26 19:13 CST - tick: mild_cheetah last 2: WTM Flip0 n=2500 1.16 (WM 2.34 at 10000), LowFriction n=500 1.14 (WM 1.33). No errors. Disk 9.4 GB.
+- 2026-11-26 18:53 CST - tick: retries succeeded: WTM Swap03 relink-first and Weak3 DONE (07's own n=10000 0.75 / 0.62 vs WM 3.18 / 1.72). Left:
+  WTM Flip0 (n=100 1.47) and LowFriction (n=100 1.14), then the fair test. Disk 9.5 GB.
+- 2026-11-26 18:33 CST - tick: no new failures (the 2 OOM lines are the old try-1 ones). WM all 5 one-motor worlds DONE; WTM Swap03 and Disable0
+  DONE (07's own n=10000: 0.75 / 0.59 vs WM 3.18 / 1.62). WTM Weak3 n=500 0.56, Flip0 n=50 1.39, LowFriction n=20 1.48, relink-first n=2500.
+  obsidian: user asked its cores; no SSH entry, obsidian.ece.wisc.edu does not answer even with VPN; asked the user for the login. Disk 9.5 GB.
+- 2026-11-26 18:13 CST - tick: retries running fine (no new OOM; GPUs freer: 15-41 GB used). WTM Swap03 DONE (n=10000 0.75 vs WM 3.18, 07's own);
+  WM Flip0 done (2.34), WTM Flip0 at n=5 (1.64). Weak3 and relink-first retries at n=50-100. Disk 9.6 GB.
+- 2026-11-26 17:53 CST - tick: mild_cheetah: WTM Swap03 relink-first and WTM Weak3 try 1 FAILED with CUDA out of memory (GPUs 0/2/3 at
+  40-46 of 49 GB, other users); both on try 2 now. If try 2 fails, rerun by hand pinned to the freest GPU. WTM Swap03 settings-first n=2500
+  0.75, Disable0 n=2500 0.59 (07's own). Disk 9.7 GB.
+- 2026-11-26 17:13 CST - tick: mild_cheetah alive (49 min), no errors; stages123 waiting. WTM (07's own): Swap03 settings-first n=100 0.75
+  (relink-first n=500 0.72), Disable0 n=50 0.52, Weak3 n=100 0.56; WM Disable0/Weak3/Swap03 done (1.62/1.72/3.18 at n=10000). Disk 9.8 GB.
+  Agreed with user: after mild ends, move every pre-stage run on faistos to .claude/archive/runs_before_stages/ (keep each task's shared/
+  data and VAE), then sync and start stages.
+- 2026-11-26 16:53 CST - tick: mild_cheetah alive (28 min), no errors; stages123 waiting. 07's own 10-step, one-motor worlds: WTM Disable0 n=20
+  0.52 vs WM n=10000 1.62; WTM Weak3 n=50 0.56 vs WM n=10000 1.72; WTM Swap03 relink-first n=50 0.78 vs WM 3.18. Disk 9.8 GB.
+- 2026-11-26 16:45 CST - User-led clean-up (pushed): aux/ablations/variants removed; PPO removed; references -> .claude/references;
+  trash -> .claude/archive/trash; scripts renumbered (08_fair_test.py, 09_figures.py); scripts/run.sh (named runs ->
+  runs/<name>/<task>/) and scripts/run_tests.sh; config key skip_controller_if_model_unchanged; README rewritten.
+  SYNC NOTE: when mild_cheetah ends, rsync algorithms scripts configs tests (NOT --delete: stages123.sh still calls the old
+  scripts/11_matched_heldout.py on faistos, which must stay), then touch .claude/jobs/CODE_SYNCED_STAGES.
 - 2026-11-26 16:55 CST - User agreed to a STAGED plan (.claude/EXPERIMENT_PLAN.md): dev task cheetah, test tasks the other 4; keep a stage
   only if mean fair 10-step error at n=20 and 500 drops >=10%. CODED (laptop, unsynced): stage 2 MDL (acceptance: mdl, keep the prefix
   argmin mdl_lambda^k x held-out error), stage 3 sample-and-vote (vote_samples, softmax over candidate errors, theory_signature vote),

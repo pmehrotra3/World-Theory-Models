@@ -1,0 +1,28 @@
+# Apptainer definition of the small CPU image for CHTC: Python 3.12, CPU-only PyTorch, MuJoCo, the DeepMind Control
+# Suite and off-screen rendering (OSMesa). Used by the adaptation and fair-test jobs (no GPU needed). About 1 GB.
+# Built on CHTC in an interactive build job:  apptainer build wtm-cpu.sif wtm-cpu.def
+Bootstrap: docker
+From: python:3.12-slim-bookworm
+
+%post
+    # Stop at the first error (otherwise a failed apt-get still gives a "successful" image without the libraries),
+    # and give apt a writable /tmp (the build sandbox has none, which made apt-get update fail).
+    set -e
+    mkdir -p /tmp && chmod 1777 /tmp
+    export TMPDIR=/tmp
+    # The -dev packages add the unversioned libOSMesa.so / libGLEW.so links that PyOpenGL looks for.
+    apt-get update && apt-get install -y --no-install-recommends \
+        libgl1 libglvnd0 libegl1 libgles2 libosmesa6 libosmesa6-dev libglew2.2 libglew-dev libglib2.0-0 \
+        ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+    # CPU-only PyTorch (the same major version as faistos, without the CUDA libraries).
+    pip install --no-cache-dir torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+    # The project's packages (requirements.txt without Box2D, which only the car task needs) plus PyOpenGL for OSMesa.
+    pip install --no-cache-dir gymnasium numpy cma pyyaml pandas matplotlib pillow dm_control mujoco pytest PyOpenGL
+
+%environment
+    export MUJOCO_GL=osmesa
+    export PYOPENGL_PLATFORM=osmesa
+
+%runscript
+    exec "$@"

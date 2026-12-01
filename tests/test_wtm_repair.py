@@ -49,18 +49,19 @@ def build_strong_model():
 #   Makes repair data whose "real world" is the model itself with the given links.
 # Inputs:
 #   model: the WorldTheoryModel.   true_link: tensor (3,), the links of the "real world".
-#   num_transitions: whole number n.
+#   num_transitions: whole number n.   true_gain: None (all motors as trained) or tensor (3,), the real motor gains.
 # Returns:
 #   data: repair data: "batch" with "z", "mu" (1, n + 1, 32), "action" (1, n + 1, 3); "state"; "count".
-def make_data_from_model(model, true_link, num_transitions):
+def make_data_from_model(model, true_link, num_transitions, true_gain=None):
     # Random latents and random actions for n + 1 frames.
     z = torch.randn(1, num_transitions + 1, 32)
     action = torch.rand(1, num_transitions + 1, 3)
     # The memory starts at zero.
     state = model.initial_state(1)
-    # What the "real world" does: the model's own prediction with the true links. Shape (1, n, 32).
+    # What the "real world" does: the model's own prediction with the true links and gains. Shape (1, n, 32).
     with torch.no_grad():
-        changes, hidden, final_state = model.run_sequence(z[:, :-1], action[:, :-1], state, link=true_link)
+        changes, hidden, final_state = model.run_sequence(z[:, :-1], action[:, :-1], state, link=true_link,
+                                                          gain=true_gain)
     # Build latent means whose normalized one-step changes are exactly those predictions.
     mu = torch.zeros(1, num_transitions + 1, 32)
     for time_index in range(num_transitions):
@@ -136,9 +137,58 @@ def test_repair_unlinks_a_dead_action():
     assert repaired.link.tolist() == [0, 1, -1]
 
 
+# What it does:
+#   Checks that repair finds a reversed motor with the motor knobs: gain -1, links unchanged.
+# Inputs: none.   Returns: nothing (it raises an error if a check fails).
+def test_repair_reverses_a_flipped_action():
+    # Build the model, freeze it, and read the repair config (default edit order, motor knobs on).
+    model = build_strong_model()
+    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
+    # The "real world" has the gas reversed: gains [1, -1, 1], links unchanged. Use 10 transitions.
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([1.0, -1.0, 1.0]))
+    error_before = measure_error(model, data)
+    # Repair the model.
+    repaired, edits = repair(model, data, repair_config)
+    error_after = measure_error(repaired, data)
+    # Report what happened.
+    print("ok: reversed motor: error", round(error_before, 6), "->", round(error_after, 8), "gains",
+          repaired.gain.tolist(), "edits", [edit["type"] + ":" + str(edit["rule"]) for edit in edits])
+    # The gas gain must be close to -1 (found as a reversal or as a fitted gain), the links unchanged, the error tiny.
+    assert abs(float(repaired.gain[1]) + 1.0) < 0.15
+    assert abs(float(repaired.gain[0]) - 1.0) < 0.15 and abs(float(repaired.gain[2]) - 1.0) < 0.15
+    assert repaired.link.tolist() == [0, 1, 2]
+    assert error_after < 0.05 * error_before
+    # The pre-change model must be untouched.
+    assert model.gain.tolist() == [1.0, 1.0, 1.0]
+
+
+# What it does:
+#   Checks that repair finds a weaker motor with the motor knobs: a gain near 0.4 instead of unlinking it.
+# Inputs: none.   Returns: nothing (it raises an error if a check fails).
+def test_repair_fits_a_weak_action():
+    # Build the model, freeze it, and read the repair config (default edit order, motor knobs on).
+    model = build_strong_model()
+    repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
+    # The "real world" has the gas at 40% strength: gains [1, 0.4, 1]. Use 10 transitions.
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([1.0, 0.4, 1.0]))
+    error_before = measure_error(model, data)
+    # Repair the model.
+    repaired, edits = repair(model, data, repair_config)
+    error_after = measure_error(repaired, data)
+    # Report what happened.
+    print("ok: weak motor: error", round(error_before, 6), "->", round(error_after, 8), "gains",
+          repaired.gain.tolist(), "edits", [edit["type"] + ":" + str(edit["rule"]) for edit in edits])
+    # The gas must stay linked with a gain near 0.4, and the error must drop a lot.
+    assert repaired.link.tolist() == [0, 1, 2]
+    assert 0.25 < float(repaired.gain[1]) < 0.55
+    assert error_after < 0.1 * error_before
+
+
 # Run every test when this file is run directly.
 if __name__ == "__main__":
     test_repair_finds_swapped_links()
     test_repair_keeps_an_unchanged_world()
     test_repair_unlinks_a_dead_action()
+    test_repair_reverses_a_flipped_action()
+    test_repair_fits_a_weak_action()
     print("DONE: all WTM repair tests passed")

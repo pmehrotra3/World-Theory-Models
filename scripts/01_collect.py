@@ -205,6 +205,8 @@ def parse_arguments():
     parser.add_argument("--num-workers", type=int, default=None)
     parser.add_argument("--env-id", default=None)
     parser.add_argument("--output-dir", default=None)
+    # The first episode seed is experiment seed * 1,000,000 + this (None = the default of the chosen data set).
+    parser.add_argument("--seed-offset", type=int, default=None)
     # With this flag the script collects the NORMAL-world episodes (standard car) instead of the training
     # worlds: env, count and seeds come from the "normal_world" section of the experiment config.
     parser.add_argument("--normal-world", action="store_true")
@@ -279,6 +281,8 @@ def resolve_settings(args, experiment_config):
         settings["env_id"] = args.env_id
     if args.output_dir is not None:
         settings["output_dir"] = args.output_dir
+    if args.seed_offset is not None:
+        settings["seed_offset"] = args.seed_offset
     # The trained agent to collect with (None = the random policy).
     settings["policy"] = None
     if args.policy_run is not None:

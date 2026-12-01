@@ -18,3 +18,6 @@ runs/**/retrain/**/*.pt
 .claude/archive/**/*.pt
 .claude/archive/**/*.npz
 .claude/scheduled_tasks.lock
+# Every run folder (data, models, results): kept on the machines, not in git; the result CSVs are copied to
+# report_material/csv/ by hand when the report is made.
+runs/

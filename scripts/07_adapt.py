@@ -127,6 +127,9 @@ def load_algorithm_parts(algo):
 # Returns:
 #   agent: the linear controller (LinearController), on the device.
 def load_controller(parts, paths, device):
+    # A prediction-only run (--skip-returns, random exploration actions) needs no controller: without the file, None.
+    if not os.path.exists(paths["policy"]):
+        return None
     # real_env.load_agent knows both checkpoint formats; only the controller is needed here.
     vae, memory, agent = parts["load_agent"](paths, device)
     return agent
@@ -444,7 +447,8 @@ def run_round(context, data):
     if data["count"] == 0 or (phase2_config["skip_controller_if_model_unchanged"] and not changed) or not phase2_config["adapt_controller"]:
         # Keep the pre-change controller (copied into the round folder for the evaluation workers).
         agent = load_controller(parts, context["paths"], context["device"])
-        shutil.copy(context["paths"]["policy"], round_paths["policy"])
+        if agent is not None:
+            shutil.copy(context["paths"]["policy"], round_paths["policy"])
         policy_was_finetuned = False
     else:
         agent = finetune_policy(parts, adapted, starts, context["paths"], experiment_config, context["device"],
@@ -486,7 +490,9 @@ def run_round(context, data):
               "policy_finetuned": int(policy_was_finetuned), "wall_time_s": time.time() - start_time}
     # CPU copies of the adapted model and policy, and the acting memory, for the next real steps.
     result["memory"] = copy.deepcopy(adapted).to(torch.device("cpu"))
-    result["agent"] = copy.deepcopy(agent).to(torch.device("cpu"))
+    result["agent"] = None
+    if agent is not None:
+        result["agent"] = copy.deepcopy(agent).to(torch.device("cpu"))
     result["state"] = (acting_state[0].cpu(), acting_state[1].cpu())
     # Give the result back.
     return result
@@ -617,6 +623,10 @@ def build_context(args, parts):
     # latents of the held-out batch are the same for every algorithm.
     torch.manual_seed(args.seed)
     heldout_batch = parts["make_sequence_batch"](heldout_series, np.arange(len(heldout_series["mu"])), device)
+    # A repeat of the same run draws other random numbers from here on (sampled latents, fine-tuning batches), with the
+    # same held-out set, world, warm-up and actions. Repeat 0 changes nothing.
+    if args.repeat > 0:
+        torch.manual_seed(args.seed + 1000 * args.repeat)
     # The typical one-step change of each latent mean, from the Phase 1 training episodes. Shape (32,).
     train_series = parts["load_series"](os.path.join(shared_dir, "series.npz"))
     train_mu = train_series["mu"][~train_series["is_heldout"]]
@@ -669,6 +679,8 @@ def main():
     # Another experiment config (None = configs/<environment>/experiment.yaml).
     parser.add_argument("--experiment-config", default=None)
     parser.add_argument("--seed", type=int, default=0)
+    # Repeat number, to measure how much the result moves with the random numbers alone (use another --run-name too).
+    parser.add_argument("--repeat", type=int, default=0)
     # WTM only: try the re-link edit before the settings edit.
     parser.add_argument("--relink-first", action="store_true")
     # WTM only: another World Theory Model config to take the repair section from (None = configs/<env>/world_theory_model.yaml).

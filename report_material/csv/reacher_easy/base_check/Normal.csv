@@ -1,0 +1,7 @@
+algo,edit_order,n,test_set,error_step1,error_mean1to10,error_mean1to30,accuracy_step1,accuracy_mean1to10
+nothing_changes,none,0,official,1.089692,8.086801,16.415857,0.6464583,0.39834028
+nothing_changes,none,0,matched,2.915796,21.227385,43.126884,0.36024305,0.18720487
+world_models_normal,none,0,official,14.067039,15.320402,17.359838,0.17493054,0.15022221
+world_models_normal,none,0,matched,15.138783,17.825357,21.154593,0.1467014,0.12593749
+world_theory_model_normal,none,0,official,0.6904703,4.0323033,9.32483,0.696111,0.41632637
+world_theory_model_normal,none,0,matched,1.6251506,8.208193,18.257444,0.42118058,0.21819444

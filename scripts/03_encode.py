@@ -131,6 +131,8 @@ def main():
     # Any other episode folder (relative to the project root) and output file name, e.g. a data round's episodes.
     parser.add_argument("--episodes-dir", default=None)
     parser.add_argument("--output-name", default=None)
+    # With --episodes-dir: the share of the LAST episodes marked held out (default 0: all of them are training data).
+    parser.add_argument("--heldout-fraction", type=float, default=0.0)
     args = parser.parse_args()
     if args.experiment_config is None:
         args.experiment_config = "configs/" + args.env + "/experiment.yaml"
@@ -149,7 +151,7 @@ def main():
     if args.episodes_dir is not None:
         # A given folder (for example a data round); every episode is training data (none held out).
         episodes_dir = os.path.join(PROJECT_ROOT, args.episodes_dir)
-        heldout_fraction = 0.0
+        heldout_fraction = args.heldout_fraction
         output_name = args.output_name
         shared_dir_for_output = os.path.dirname(episodes_dir)
     elif args.normal_world:

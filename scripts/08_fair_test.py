@@ -7,7 +7,7 @@
 #   None.
 # Which scripts use it:
 #   Run it directly after scripts/07_adapt.py:  python scripts/08_fair_test.py --env cheetah_run --change Swap03
-#   It writes runs/<environment>/matched/<change>.csv.
+#   It writes runs/<environment>/matched/<change>.csv (or the folder given by --output-folder).
 
 # argparse reads the command-line arguments.
 import argparse
@@ -160,6 +160,8 @@ def main():
     parser.add_argument("--horizon", type=int, default=30)
     # More run folders to test, as "folder:algorithm" pairs separated by commas (for example the runs of a search).
     parser.add_argument("--extra-runs", default="")
+    # The folder (inside the experiment folder) the CSV is written to, so two tests can run at once without clashing.
+    parser.add_argument("--output-folder", default="matched")
     args = parser.parse_args()
     if args.experiment_config is None:
         args.experiment_config = os.path.join("configs", args.env, "experiment.yaml")
@@ -202,7 +204,7 @@ def main():
                 entries.append((run, "settings_first" if variant == "" else "relink_first", n, loaders[algo],
                                 os.path.join(folder, "round_" + str(n), "memory.pt")))
     # Test them and write the CSV.
-    out_dir = os.path.join(experiment_dir, "matched")
+    out_dir = os.path.join(experiment_dir, args.output_folder)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, args.change + ".csv"), "w") as csv_file:
         csv_file.write("algo,edit_order,n,test_set,error_step1,error_mean1to10,error_mean1to30,accuracy_step1,accuracy_mean1to10\n")
