@@ -129,6 +129,8 @@ def main():
                ["world_theory_model_normal", fair.load_world_theory_model,
                 os.path.join(experiment_dir, "world_theory_model_normal", "0", "memory.pt")]]
     loaders = {"world_models": fair.load_world_models, "world_theory_model": fair.load_world_theory_model}
+    for baseline_name in fair.BASELINE_NAMES:
+        loaders[baseline_name] = fair.load_baseline
     if args.extra_runs != "":
         for pair in args.extra_runs.split(","):
             run_name, algo = pair.split(":")

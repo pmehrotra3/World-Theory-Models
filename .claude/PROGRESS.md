@@ -1,6 +1,8 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- smoke_baselines.sh (faistos, log runs/logs/smoke_baselines.log, end 'ALL DONE (smoke_baselines)'): 20-step trainings of the
+  5 baselines on cheetah, 2 smoke adaptations (Swap03), 1 fair test. If clean -> submit cluster/train_baselines.sub (30 GPU jobs).
 - CHTC base check (cluster 9141695 after a pickling fix, 6 jobs, base.sub/run_base.sh/base_check.py): both trained memories scored on the UNCHANGED
   normal world (official held-out + 20 matched episodes) -> outputs/base/base_<task>.tar.gz. Shows the hopper/walker base gap.
 - CHTC WTM retrain variants (cluster 9141693, 6 GPU jobs, train_fix.sub, train_jobs_fix.txt): hopper and walker x
@@ -303,6 +305,19 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-01 21:50 UTC — smoke chain: 3 compact baselines train/adapt/test fine end to end; the 2 official ones hit CUDA OOM
+  (faistos GPUs full, another user) -> rerun on CPU (smoke_baselines2.sh). Retrains in: hopper kb best held-out 0.689 at
+  step 1250 (was 0.731 at 4000), kb_wd 0.803 (worse), walker kb 0.740 at step 750 (was 0.797); slow variants still running.
+  Base check of the retrained memories submitted (base_fix.sub; outputs/base/base_<task>_fix.tar.gz). New code.tar.gz on CHTC
+  (with algorithms/baselines and cluster/).
+- 2026-12-01 21:28 UTC — tick: retrains 5 running (52 min) / 1 idle; smoke_baselines started on faistos (first training
+  running, 6.8 GB free); nothing failed.
+- 2026-12-01 22:40 UTC — USER: baselines = World Models + DreamerV3 + TD-MPC2 (official where possible) + the compact
+  DreamerV3-/TD-MPC2-/RIM-style models of the NEO-T paper; final package = clean repo + the results page. Cleanup committed
+  (656864c; 10/10 test files pass on faistos). algorithms/baselines/ written: common LatentModel interface (same as the two
+  memories), dreamer_style, tdmpc2_style, rim_style, dreamerv3_official (vendored NM512 RSSM), tdmpc2_official (vendored
+  layers), adapt.py (WM's fine-tune rule); configs/<task>/baselines.yaml; 04/07/08/10/run.sh hooks; tests/test_baselines.py
+  PASSES on faistos. Smoke chain running; then 30 GPU trainings on CHTC, then 540 adaptation jobs + fair tests.
 - 2026-12-01 21:35 UTC — strips_rounds FINISHED: 58 strips (all worlds, 6 tasks; real + each model at n=0/20/500, car 0/20/100,
   no error rows) -> runs/<task>/figures_rounds/, report_material/figures/rounds/, page v16 gallery grouped by task.
 - 2026-12-01 20:48 UTC — tick: retrains 4 running (12 min) / 2 idle (cluster 9141693); base check done (page v15);

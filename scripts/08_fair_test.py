@@ -37,6 +37,8 @@ from algorithms.world_models.data import log_message, load_config, load_series, 
 from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
 from algorithms.world_models.memory.mdn_rnn import load_memory_model as load_world_models
 from algorithms.world_theory_model.memory.wtm import load_memory_model as load_world_theory_model
+# The baselines (DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 and TD-MPC2) share one loader.
+from algorithms.baselines.memory.common import BASELINE_NAMES, load_memory_model as load_baseline
 
 # The first seed of the matched test episodes (no other stage uses these seeds).
 MATCHED_SEED_START = 950000
@@ -186,6 +188,8 @@ def main():
     # The models to test: every round folder of every algorithm (also the runs with re-link first), and the baseline.
     entries = [("nothing_changes", "none", 0, None, None)]
     loaders = {"world_models": load_world_models, "world_theory_model": load_world_theory_model}
+    for baseline_name in BASELINE_NAMES:
+        loaders[baseline_name] = load_baseline
     # Every run folder to test and the algorithm that loads it: the three main ones, plus the extra ones.
     runs = [["world_models", "world_models"], ["world_theory_model", "world_theory_model"]]
     if args.extra_runs != "":

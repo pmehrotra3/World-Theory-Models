@@ -1,0 +1,63 @@
+# The baseline memories of the report (algorithms/baselines/): every one sees the same 32 VAE latents and actions as
+# World Models and the World Theory Model, trains with the same recipe (scripts/04_train_memory.py: 4,000 Adam steps,
+# 100 episodes per batch, learning rate 0.001, gradient values clipped to [-1, 1]; "shared" below) and adapts by
+# fine-tuning under World Models' rule. "action_size" is filled in from experiment.yaml at build time.
+# Model sizes follow the compact baselines of the NEO-T paper (256-unit memories, like the other two memories) and,
+# for the two official models, the authors' default sizes.
+shared:
+  z_size: 32
+  rnn_size: 256
+  hidden_size: 256
+  use_reward_head: true
+  batch_size: 100
+  num_steps: 4000
+  learning_rate: 0.001
+  grad_clip: 1.0
+  aux_weight: 1.0
+
+# DreamerV3-style RSSM: GRU memory, 16 x 16 categorical stochastic state, KL balancing 0.5 / 0.1, free bits 1 nat.
+dreamer_style:
+  stoch_groups: 16
+  stoch_classes: 16
+  unimix: 0.01
+  kl_free: 1.0
+  dyn_scale: 0.5
+  rep_scale: 0.1
+
+# TD-MPC2-style latent dynamics with a GRU memory: 128-number SimNorm state (groups of 8), consistency term weight 1.
+tdmpc2_style:
+  latent_size: 128
+  simnorm_group: 8
+
+# RIM-style: 6 recurrent modules of 64 numbers, 3 active per step, 64-number tokens, 4 attention heads.
+rim_style:
+  num_modules: 6
+  active_modules: 3
+  module_size: 64
+  token_size: 64
+  num_heads: 4
+
+# Official DreamerV3 RSSM (NM512 PyTorch port; its GRU, categorical state, learned initial state, unimix 1%, KL
+# balancing and free bits) at the port's small size: 256-unit memory and hidden layers, 32 x 32 stochastic state.
+dreamerv3_official:
+  deter: 256
+  hidden: 256
+  stoch: 32
+  discrete: 32
+  unimix: 0.01
+  kl_free: 1.0
+  dyn_scale: 0.5
+  rep_scale: 0.1
+
+# Official TD-MPC2 encoder and dynamics at the authors' default sizes (latent 512, MLP 512, encoder 256, SimNorm 8,
+# consistency over 3 steps with rho 0.5 and coefficient 20) and the authors' learning rate; no memory across steps.
+tdmpc2_official:
+  latent_dim: 512
+  mlp_dim: 512
+  enc_dim: 256
+  num_enc_layers: 2
+  simnorm_dim: 8
+  consistency_coef: 20.0
+  rho: 0.5
+  horizon: 3
+  learning_rate: 0.0003

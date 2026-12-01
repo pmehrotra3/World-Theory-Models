@@ -31,6 +31,11 @@ import torch
 
 # The World Theory Model config file (set in main before build_memory_model runs).
 WTM_CONFIG_PATH = "configs/carracing/world_theory_model.yaml"
+# The baselines' config file (the --baseline-config option changes it).
+BASELINE_CONFIG_PATH = "configs/carracing/baselines.yaml"
+# Every memory this script can train: the two main ones and the five baselines of algorithms/baselines/.
+ALGO_CHOICES = ["world_models", "world_theory_model", "dreamer_style", "tdmpc2_style", "rim_style", "dreamerv3_official",
+                "tdmpc2_official"]
 # The World Models config file (set in main before build_memory_model runs).
 WM_CONFIG_PATH = "configs/carracing/world_models.yaml"
 
@@ -57,6 +62,20 @@ def build_memory_model(algo, experiment_config, series, train_indices):
         model_config["use_reward_head"] = experiment_config["memory"]["wm_use_reward_head"]
         # Build the MDN-RNN.
         model = MDNRNN(model_config)
+    elif algo in ["dreamer_style", "tdmpc2_style", "rim_style", "dreamerv3_official", "tdmpc2_official"]:
+        # A baseline: its data helpers, the shared section of the baselines config plus the model's own section.
+        from algorithms.baselines.data import load_config, make_sequence_batch
+        from algorithms.baselines.memory.common import build_baseline, compute_change_scale
+        config_file = load_config(os.path.join(PROJECT_ROOT, BASELINE_CONFIG_PATH))
+        model_config = dict(config_file["shared"])
+        model_config.update(config_file[algo])
+        model_config["algo"] = algo
+        model_config["action_size"] = experiment_config["environment"]["action_size"]
+        # Controlled comparison: the experiment config decides whether the reward head is on.
+        model_config["use_reward_head"] = experiment_config["memory"]["wm_use_reward_head"]
+        # The error unit, from the training episodes. Shape (32,).
+        change_scale = compute_change_scale(series["mu"][train_indices])
+        model = build_baseline(algo, model_config, change_scale)
     else:
         # World Theory Model: its data helpers and the WTM.
         from algorithms.world_theory_model.data import load_config, make_sequence_batch
@@ -300,7 +319,7 @@ def train(model, model_config, make_sequence_batch, series, train_indices, heldo
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Train a memory model (official rnn_train.py).")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
+    parser.add_argument("--algo", choices=ALGO_CHOICES, required=True)
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")
     # Another experiment config (None = configs/<environment>/experiment.yaml).
@@ -327,6 +346,8 @@ def main():
     parser.add_argument("--wtm-config", default=None)
     # The World Models config file (default: configs/<environment>/world_models.yaml).
     parser.add_argument("--wm-config", default=None)
+    # The baselines' config file (default: configs/<environment>/baselines.yaml).
+    parser.add_argument("--baseline-config", default=None)
     # Keep the checkpoint with the lowest held-out loss as memory.pt (early stopping); the latest one is memory_last.pt.
     parser.add_argument("--keep-best", action="store_true")
     # Measure the held-out loss every this many steps (default: the experiment config's eval_every_steps).
@@ -337,16 +358,21 @@ def main():
     # Make the chosen WTM config visible to build_memory_model (a module-level name set once, before use).
     if args.wtm_config is not None:
         globals()["WTM_CONFIG_PATH"] = args.wtm_config
-    elif args.algo != "world_models":
+    elif args.algo == "world_theory_model":
         globals()["WTM_CONFIG_PATH"] = "configs/" + args.env + "/" + args.algo + ".yaml"
     globals()["WM_CONFIG_PATH"] = "configs/" + args.env + "/world_models.yaml"
     if args.wm_config is not None:
         globals()["WM_CONFIG_PATH"] = args.wm_config
+    globals()["BASELINE_CONFIG_PATH"] = "configs/" + args.env + "/baselines.yaml"
+    if args.baseline_config is not None:
+        globals()["BASELINE_CONFIG_PATH"] = args.baseline_config
     # Each algorithm folder is self-contained, so take the helpers from the chosen algorithm's folder.
     if args.algo == "world_models":
         from algorithms.world_models.data import log_message, load_config, save_config, load_series, pick_device
-    else:
+    elif args.algo == "world_theory_model":
         from algorithms.world_theory_model.data import log_message, load_config, save_config, load_series, pick_device
+    else:
+        from algorithms.baselines.data import log_message, load_config, save_config, load_series, pick_device
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])
@@ -374,7 +400,7 @@ def main():
     # Build the model and move it to the device.
     model, model_config, make_sequence_batch = build_memory_model(args.algo, experiment_config, series, train_indices)
     # The WTM's reward network convention ("persistent" or "fresh") comes from the experiment config.
-    if args.algo != "world_models":
+    if args.algo == "world_theory_model":
         model.reward_mode = experiment_config["memory"]["wtm_reward_mode"]
         log_message("wtm reward mode " + model.reward_mode)
     # A shorter retrain (iterative training) overrides the number of steps.
@@ -399,15 +425,15 @@ def main():
     if args.resume_step > 0:
         checkpoint = torch.load(os.path.join(run_dir, "memory.pt"), map_location="cpu")
         saved = checkpoint["state_dict"]
-        if args.algo != "world_models":
+        if args.algo == "world_theory_model":
             # An older World Theory Model has no motor knobs saved: use the fresh ones (all 1).
             from algorithms.world_theory_model.memory.wtm import complete_state_dict
             saved = complete_state_dict(model, saved)
         model.load_state_dict(saved)
         log_message("resuming from the checkpoint at step " + str(args.resume_step))
     model = model.to(device)
-    # The optional multi-step loss is switched on for training only.
-    if model.rollout_weight > 0.0:
+    # The optional multi-step loss is switched on for training only (the two main memories have it).
+    if getattr(model, "rollout_weight", 0.0) > 0.0:
         if args.algo == "world_models":
             # The unit of its error: the typical one-step change, as in the World Theory Model.
             from algorithms.world_models.memory.adapt import compute_change_scale
@@ -446,7 +472,7 @@ def main():
         probe_file.write("r_squared_z_and_h " + str(r_squared_z_and_h) + "\n")
         probe_file.write("r_squared_z_only " + str(r_squared_z_only) + "\n")
     # The WTM has one more step after training: fit one setting to normal-world data and record epsilon_0.
-    if args.algo != "world_models":
+    if args.algo == "world_theory_model":
         from algorithms.world_theory_model.memory.wtm import finish_training
         # The settings of fit_theta (steps, learning rate) from the World Theory Model config.
         fit_config = load_config(os.path.join(PROJECT_ROOT, WTM_CONFIG_PATH))["fit_theta"]

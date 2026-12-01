@@ -3,8 +3,8 @@
 Can an agent understand *why* its world behaves the way it does, so that it can fix its understanding quickly when the
 world changes?
 
-This project compares two memories that learn to predict the world from camera pictures alone, with the same eyes (a
-VAE that turns a 64x64 picture into 32 numbers), the same training data and the same test:
+This project compares memories that learn to predict the world from camera pictures alone, with the same eyes (a
+VAE that turns a 64x64 picture into 32 numbers), the same training data and the same test. The two main ones:
 
 - **World Models** (Ha & Schmidhuber, 2018). One recurrent network learns to predict what comes next. When the world
   changes, it can only fine-tune its weights.
@@ -13,6 +13,9 @@ VAE that turns a 64x64 picture into 32 numbers), the same training data and the 
   each motor follows, and a background term. When the world changes, it searches for the smallest edit of the theory
   that explains the new transitions: a setting, a knob, a link, a new rule; it fine-tunes only as a last resort, and
   every edit must pass a held-out check.
+
+Five further rivals adapt like World Models, by fine-tuning: DreamerV3-style, TD-MPC2-style and RIM-style
+re-implementations and the official DreamerV3 and TD-MPC2 world models (`algorithms/baselines/`).
 
 The question is how many transitions of the changed world each memory needs before it predicts it well again.
 
@@ -81,6 +84,7 @@ The whole study ran on an HTCondor pool; the submit files and job scripts are in
 | `scripts/09_figures.py` … `13_report_tables.py` | figures, the base-model check, the filmstrips, the report data file and its tables |
 | `algorithms/world_models/` | World Models (a PyTorch port of the original code) and its fine-tuning adaptation |
 | `algorithms/world_theory_model/` | the World Theory Model and its repair (the search over theory edits) |
+| `algorithms/baselines/` | the other rivals: DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official DreamerV3 and TD-MPC2 world models, all over the same latents (`third_party/` holds the vendored official code, MIT) |
 | `envs/` | one folder per task: its normal world and its changed worlds |
 | `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity and ablation variants (held-out gate 0/5/10%, no fine-tune, no re-link, no settings edit, no knobs, stricter edits, hedged start, early-stopping retrains) |
 | `tests/` | the tests |

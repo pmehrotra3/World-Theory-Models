@@ -46,3 +46,20 @@ stage files under `configs/<task>/stages/` hold the ablation and sensitivity var
 | Repeats | 3 per model and world (different exploration random numbers); cheetah also a second training run on another machine | the report's bands and spread tables |
 | Fair test | 20 fixed episodes per changed world (seeds 950,000+), 10-step open-loop rollouts from every 10th frame, mean over episodes and starts; a second score on the adaptation held-out set | one measure for every model, independent of each model's own loss |
 | Worlds | 10 per task: 5 one-motor changes (dead, weak, swapped, reversed, background) and 5 massive ones (half the motors dead, all weak, sides swapped, all reversed, gravity or damping); CarRacing its 8 pedal/steering/grip changes | the user's requirement that massive changes be included |
+
+## The baselines (added 1 December; `configs/<task>/baselines.yaml`, `algorithms/baselines/`)
+
+Every baseline sees the same 32 VAE latents and actions, trains with the same recipe as the two main memories (4,000
+Adam steps, 100 episodes per batch, learning rate 0.001 unless stated, gradient values clipped to [-1, 1], early
+stopping on the held-out loss), and adapts by fine-tuning under World Models' rule (same learning-rate menu, same
+held-out acceptance). Its training loss is the squared error of the next latent mean in the common unit plus its own
+term.
+
+| Baseline | What it is | Sizes and own term |
+|---|---|---|
+| DreamerV3-style | compact RSSM (GRU memory, categorical stochastic state), as in the NEO-T paper | 256-unit GRU, 16 x 16 classes, 1% uniform mix; KL with balancing 0.5 / 0.1 and free bits 1 nat |
+| TD-MPC2-style | compact latent dynamics with a SimNorm state and a GRU memory, as in the NEO-T paper | 128-number state (groups of 8), 256-unit GRU; consistency term (predicted vs stop-gradient encoded next state), weight 1 |
+| RIM-style | recurrent independent mechanisms: modules chosen by input attention, as in the NEO-T paper | 6 modules of 64, 3 active per step, 64-number tokens, 4 heads; no extra term |
+| official DreamerV3 | the RSSM of the NM512 PyTorch port (its GRU cell, learned initial state, unimix, KL balancing, free bits), with the port's vector encoder/decoder style | 256-unit memory and hidden layers, 32 x 32 classes; decoder loss in the common unit instead of symlog MSE |
+| official TD-MPC2 | the encoder and latent dynamics of nicklashansen/tdmpc2 (its layers, SimNorm, initialisation, multi-step consistency), plus a read-out to the next latent since TD-MPC2 has no decoder; no memory across steps | latent 512, MLP 512, encoder 256, SimNorm 8; consistency over 3 steps, rho 0.5, coefficient 20; learning rate 0.0003 (the authors') |
+

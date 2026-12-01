@@ -98,6 +98,16 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.real_env import evaluate_policy, load_agent
         from algorithms.world_models.controller.linear import LinearController
         from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
+    elif algo != "world_theory_model":
+        # A baseline: its memory comes from algorithms/baselines; the dream, the real environment and the controller
+        # are World Models' (the baselines are compared on prediction, so these are only here for completeness).
+        from algorithms.baselines import data
+        from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
+        from algorithms.baselines.memory.common import load_memory_model, save_memory_model
+        from algorithms.world_models.dream_env import DreamEnv
+        from algorithms.world_models.real_env import evaluate_policy, load_agent
+        from algorithms.world_models.controller.linear import LinearController
+        from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
     else:
         # World Theory Model: everything comes from algorithms/world_theory_model.
         from algorithms.world_theory_model import data
@@ -161,6 +171,10 @@ def adapt_memory(algo, base_model, data, configs, change_scale, previous):
         # World Models: fine-tune the MDN-RNN on the transitions since the change.
         from algorithms.world_models.memory.adapt import adapt
         adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
+    elif algo != "world_theory_model":
+        # A baseline: fine-tune under World Models' rule (algorithms/baselines/memory/adapt.py).
+        from algorithms.baselines.memory.adapt import adapt
+        adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
     else:
         # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
         from algorithms.world_theory_model.memory.repair import repair_with_previous
@@ -182,6 +196,10 @@ def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
     if algo == "world_models":
         # World Models: the fair rollout errors, plus the mixture mean's own error.
         from algorithms.world_models.memory.adapt import heldout_errors
+        errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
+    elif algo != "world_theory_model":
+        # A baseline: the fair rollout errors, plus its own one-step error.
+        from algorithms.baselines.memory.adapt import heldout_errors
         errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
     else:
         # World Theory Model: the fair rollout errors, plus the predicted change's own error.
@@ -672,7 +690,8 @@ def write_result(csv_file, args, result, log_message):
 def main():
     # Read the command-line arguments.
     parser = argparse.ArgumentParser(description="Phase 2: adapt to a changed world in rounds.")
-    parser.add_argument("--algo", choices=["world_models", "world_theory_model"], required=True)
+    parser.add_argument("--algo", choices=["world_models", "world_theory_model", "dreamer_style", "tdmpc2_style", "rim_style",
+                                           "dreamerv3_official", "tdmpc2_official"], required=True)
     parser.add_argument("--change", required=True)
     # The environment: its configs are in configs/<environment>/ and its results in runs/<environment>/.
     parser.add_argument("--env", choices=["carracing", "cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy"], default="carracing")

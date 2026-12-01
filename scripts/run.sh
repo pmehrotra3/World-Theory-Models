@@ -52,7 +52,10 @@ STEPS="$*"
 if [ -z "$STEPS" ]; then STEPS="data vision encode memory controller score adapt test figures"; fi
 
 # The two algorithms, and this task's altered worlds and environment ID prefix (from its experiment config).
-ALGORITHMS="world_models world_theory_model"
+# The memories: the two main ones and the five baselines (set ALGORITHMS in the environment to run fewer).
+ALGORITHMS=${ALGORITHMS:-"world_models world_theory_model dreamer_style tdmpc2_style rim_style dreamerv3_official tdmpc2_official"}
+# The controller steps exist for the two main memories only (the baselines are compared on prediction).
+MAIN_ALGORITHMS="world_models world_theory_model"
 CHANGES=$($PYTHON -c "import yaml; print(' '.join(yaml.safe_load(open('configs/$ENV/experiment.yaml'))['phase2']['changes']))")
 PREFIX=$($PYTHON -c "import yaml; print(yaml.safe_load(open('configs/$ENV/experiment.yaml'))['environment']['id_prefix'])")
 # This run's folder, and a copy of the task's experiment config that points every script at it.
@@ -98,9 +101,9 @@ for STEP in $STEPS; do
     memory)
       for A in $ALGORITHMS; do run 04_train_memory_$A scripts/04_train_memory.py --env $ENV --algo $A; done ;;
     controller)
-      for A in $ALGORITHMS; do run 05_$A scripts/05_train_controller.py --env $ENV --algo $A; done ;;
+      for A in $MAIN_ALGORITHMS; do run 05_$A scripts/05_train_controller.py --env $ENV --algo $A; done ;;
     score)
-      for A in $ALGORITHMS; do
+      for A in $MAIN_ALGORITHMS; do
         run 06_$A scripts/06_evaluate.py --env $ENV --algo $A
         for C in $CHANGES; do run 06_${A}_$C scripts/06_evaluate.py --env $ENV --algo $A --env-id $PREFIX-$C-v0; done
       done ;;
