@@ -321,6 +321,21 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 11:20 UTC — the jobs held on the quota and released 'completed' WITHOUT delivering: ~210 baseline
+  adaptation outputs missing (cheetah/walker/finger 30 each, hopper/reacher 60 each). Fix: the sweep-variant outputs
+  (hold*, nofinetune, norelink, nosettings, strict20*, prior05; their CSVs are collected) archived to the laptop and
+  removed from the AP; cluster/resubmit_missing_list.sh resubmits exactly the missing lines of each baseline list.
+- 2026-12-02 10:50 UTC — AP DISK QUOTA HIT (51.2 GB hard limit; outputs/adapt 42 GB): 29 jobs held on output transfer.
+  Freed 5 GB of staging duplicates, released all; archiving the superseded car outputs (uniform/unbounded/bounded, 5.3 GB)
+  and bad trainings to the laptop's trash/chtc_archive/ then deleting them on the AP. Remaining jobs need ~15 GB more ->
+  per task: run fair-all as soon as a task is complete, then archive that task's outputs to the laptop.
+- 2026-12-02 10:15 UTC — tick: 130 running / 73 idle, 0 held. Car WTM guarded 45/72; kb 58/60; ms 72/120; baseline
+  adaptations 594/930. faistos idle, 4.7 GB free.
+- 2026-12-02 09:45 UTC — tick: all 30 baseline trainings in; the car's 180 baseline adaptations submitted (9144245).
+  81 running / 49 idle, 0 held. Baseline adaptations 539; kb 56/60; ms 67/120; car WTM guarded run 0/72 (queued).
+- 2026-12-02 10:05 UTC — guard tested: 14 tests pass; the car smoke keeps an OFFSET edit on the steering at n=20
+  (settings:dim0->offset). Car WTM adaptations resubmitted a third time (72, with bounds + offsets + rollout guard);
+  previous outputs in outputs/adapt/carracing_bounded/. Folder split + guard committed.
 - 2026-12-02 09:55 UTC — repair.py: rollout_guard (config, car only): a kept edit must not raise the open-loop rollout
   error on the buffer (up to 20 steps, fed back, real actions) above 2x its value before the edit; checked in
   passes_holdout, so settings, re-link, new-rule and fine-tune edits all pass through it. Testing on faistos.
