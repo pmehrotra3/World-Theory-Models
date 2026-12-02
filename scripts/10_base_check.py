@@ -47,10 +47,11 @@ def load_fair_test_module(root):
 #   fair test builds its matched set for a changed world (same seeds, same policy).
 # Inputs:
 #   fair: the loaded fair-test module.   args: the parsed arguments.   experiment_config: dictionary.
-#   shared_dir: string.   max_frames: integer.   device: torch.device.
+#   shared_dir: string.   max_frames: integer.   device: torch.device.   wm_config: the World Models config (the
+#   official matched policy needs its sizes).
 # Returns:
 #   series: dictionary with "mu", "logvar", "action", "reward", "terminated".
-def matched_normal_series(fair, args, experiment_config, shared_dir, max_frames, device):
+def matched_normal_series(fair, args, experiment_config, shared_dir, max_frames, device, wm_config):
     suffix = ""
     if args.matched_policy != "uniform":
         suffix = "_" + args.matched_policy
@@ -118,7 +119,8 @@ def main():
     heldout_indices = np.where(train_series["is_heldout"])[0][:args.max_heldout]
     fair.log_message("official set: " + str(len(heldout_indices)) + " held-out episodes of " + args.series)
     # The matched set: new normal-world episodes with uniformly random actions.
-    matched = matched_normal_series(fair, args, experiment_config, shared_dir, wm_config["collect"]["max_frames"], device)
+    matched = matched_normal_series(fair, args, experiment_config, shared_dir, wm_config["collect"]["max_frames"], device,
+                                    wm_config)
     torch.manual_seed(0)
     batches = {"official": fair.make_sequence_batch(train_series, heldout_indices, device),
                "matched": fair.make_sequence_batch(matched, np.arange(len(matched["mu"])), device)}

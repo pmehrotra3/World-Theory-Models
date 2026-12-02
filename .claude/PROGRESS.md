@@ -1,6 +1,10 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- CHTC car redo (cluster 9143695, 108 jobs: 12 worlds x WM/WTM/noknobs x 3 repeats, official exploration): outputs/adapt/
+  carracing/<world>/ (old uniform-exploration results moved to outputs/adapt/carracing_uniform/). A watcher submits
+  fair_car_official.sub (12 jobs -> matched_official) when all 108 are in; then collect, stage round memories to faistos,
+  strips_carnew-style regeneration of the 7 main car strips, tables/page.
 - CHTC wtm_kb adaptations (clusters 9143408 hopper, 9143409 walker; 30 each). CHTC multi-step retrains (train_ms.sub:
   wtm_ms + wm_ms on hopper and walker, --keep-best, rollout loss weight 1 / horizon 10 / 8 starts): then base check with
   --extra-runs wtm_ms,wm_ms; if the WTM gap closes, adapt both ms memories (make_jobs_extra kind to add).
@@ -314,6 +318,20 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 06:30 UTC — 4 multi-step retrains done (hopper WTM: best held-out at step 4000 = no over-fitting under the
+  rollout loss); base_ms submitted (9143917).
+- 2026-12-02 06:15 UTC — tick: 273 running / 131 idle, 0 held. Baselines trained 28/30; reacher baseline adaptations
+  submitted (9143890); baseline adaptations done 63; car official fair tests 0/12 (running); ms 3/4, shared 1/4; kb 10/60.
+- 2026-12-02 06:00 UTC — car redo: 108/108 adaptations, 0 failed; 12 official-policy fair tests submitted; round memories
+  of the 7 main worlds staged to faistos, strips_car_official.sh rendering -> runs/carracing/figures_official/.
+- 2026-12-02 05:45 UTC — tick: 174 running / 183 idle, 0 held. Baselines trained 27/30; finger baseline adaptations
+  submitted (9143820); baseline adaptations done 12; car redo 105/108; ms 3/4; kb 2/60. faistos 4.4 GB free.
+- 2026-12-02 05:15 UTC — tick: 123 running / 2 idle, 0 held. Baselines trained 25/30; walker and hopper baseline
+  adaptations submitted (clusters 9143726/9143727, 150 each); car redo 54/108; ms retrains 2/4; kb adaptations 0/60
+  (long rounds). faistos 4.4 GB free.
+- 2026-12-02 05:00 UTC — smoke of the official exploration in 07 passes on faistos (StuckRight rounds 0/5/20 DONE); 08
+  with --matched-policy official gives moving test episodes (nothing-changes 27 on StuckRight). 108 car adaptation jobs
+  queued (9143695). Committed a560a62.
 - 2026-12-02 05:40 UTC — CAR ROOT CAUSE: the training data and held-out sets come from the OFFICIAL random policy (a
   random linear controller: the car drives), but the adaptation exploration (07) and the matched test (08) used uniformly
   random pedals (the car crawls). On 'driving' test episodes both models are poor (14-27) and the WTM adapted on crawling
