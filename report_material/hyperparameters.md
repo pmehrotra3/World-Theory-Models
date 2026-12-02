@@ -39,6 +39,9 @@ stage files under `configs/<task>/stages/` hold the ablation and sensitivity var
 | Hedged start (test only) | every motor gain 0.5 before any data | tested at n = 0 only (`prior05`) |
 | Early stopping (retrains, 2 Dec) | the checkpoint with the lowest held-out loss is kept (`--keep-best`, checked every 250 steps) | the WTM's held-out loss rose after step 1,500 on hopper and walker; applied to every memory trained from then on |
 | Multi-step loss (retrains, 2 Dec) | 10-step open-loop rollout loss, weight 1, 8 start frames per batch, for BOTH memories on hopper and walker (`stages/*_ms.yaml`) | against the 10-step drift of the base-model check; selected on the normal world only |
+| Offset knob (2 Dec, CarRacing) | one offset per motor added after the gain (command' = gain x command + offset), fitted like a gain by the settings stage, reset to 0 by a re-link (`motor_offsets`) | a command stuck at some value (the steering stuck full right) becomes a one-number edit |
+| Fit bounds (2 Dec, CarRacing) | settings within +-3 (twice the largest trained value), gains within +-3, offsets within +-1 | settings fitted from four transitions ran away on the car |
+| Rollout guard (2 Dec, CarRacing) | a kept edit must not raise the open-loop rollout error on the buffer (up to 20 fed-back steps, real actions) above twice its value before the edit (`rollout_guard`, factor 2) | bounded edits still passed the one-step held-out check and blew up open loop |
 | Shared settings table (retrains, 2 Dec) | one settings row for every training episode instead of one per episode (`shared_theta`) | all training episodes are the same world, so a per-episode table only memorises episodes |
 
 ## Rounds, repeats and the fair test

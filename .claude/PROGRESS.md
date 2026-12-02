@@ -321,6 +321,13 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 12:00 UTC — tick: 123 running / 72 idle, 0 held, AP 39.5 GB. Baselines: cheetah 127, walker 121, hopper
+  90, finger 120, reacher 90 (resubmits running), car 156 (24 missing resubmitted now); kb 59/60; ms 96/120; car fair
+  (guarded) 1/12. Final car strips rendered. USER: finish it off, run extensively.
+- 2026-12-02 11:45 UTC — car WTM guarded adaptations 72/72 (0 failed); 12 fair tests running; car strips re-rendering
+  from these final runs (staging via the laptop, no leftovers on the AP).
+- 2026-12-02 11:35 UTC — variants archived (trash/chtc_archive); 210 missing MuJoCo baseline adaptations resubmitted
+  (clusters 9144351-9144355); the car's 24 missing ones after its queued 5 finish. Queue 256 (46 running).
 - 2026-12-02 11:20 UTC — the jobs held on the quota and released 'completed' WITHOUT delivering: ~210 baseline
   adaptation outputs missing (cheetah/walker/finger 30 each, hopper/reacher 60 each). Fix: the sweep-variant outputs
   (hold*, nofinetune, norelink, nosettings, strict20*, prior05; their CSVs are collected) archived to the laptop and
