@@ -16,5 +16,6 @@ request_memory = 12GB
 request_disk = 10GB
 # (two extra run files per line; a task with one extra run names it twice, which is harmless)
 queue task, extra, run1, run2 from (
-  hopper_stand, wtm_kb:world_theory_model;wtm_kb_wd:world_theory_model, ../inputs/run_hopper_stand_wtm_kb.tar.gz, ../inputs/run_hopper_stand_wtm_kb_wd.tar.gz
+  hopper_stand, wtm_kb:world_theory_model, ../inputs/run_hopper_stand_wtm_kb.tar.gz, ../inputs/run_hopper_stand_wtm_kb.tar.gz
+  walker_walk, wtm_kb:world_theory_model, ../inputs/run_walker_walk_wtm_kb.tar.gz, ../inputs/run_walker_walk_wtm_kb.tar.gz
 )

@@ -1,6 +1,12 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- CHTC wtm_kb adaptations (clusters 9143408 hopper, 9143409 walker; 30 each). CHTC multi-step retrains (train_ms.sub:
+  wtm_ms + wm_ms on hopper and walker, --keep-best, rollout loss weight 1 / horizon 10 / 8 starts): then base check with
+  --extra-runs wtm_ms,wm_ms; if the WTM gap closes, adapt both ms memories (make_jobs_extra kind to add).
+- CHTC car new worlds (cluster 9143287, 27 jobs: WM / WTM / noknobs x 3 repeats x StuckRight, AlwaysGas, NoSteer):
+  outputs/adapt/carracing/<world>/. Then fair tests of the 3 worlds (make_jobs_extra.sh carracing fair, or a 3-line list),
+  strips, tables/page: car main set = SwapPedals NoGas FlipSteer StuckRight AlwaysGas NoSteer; subtle 5 in the appendix.
 - CHTC baseline trainings (cluster 9143178, 30 GPU jobs, corrected code; dreamer-type ones take ~3 h): outputs/train/
   run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, condor_submit adapt_baselines_<task>.sub (lists made by
   make_jobs_extra.sh; 900 jobs), then make_jobs_extra.sh <task> fair -> fair_all_<task>.sub (writes matched_normal).
@@ -308,6 +314,18 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 03:40 UTC — multi-step-loss configs (stages/world_theory_model_ms.yaml, world_models_ms.yaml) for hopper and
+  walker; 4 GPU trainings submitted (train_ms.sub). code.tar.gz refreshed.
+- 2026-12-02 03:30 UTC — BASE CHECK of the real early-stopped memories (matched, 10-step): hopper WTM 12.34 -> wtm_kb 10.64
+  (WM 7.63); walker 11.32 -> 8.37 (WM 5.61); 1-step better than WM on both. Helps, does not close the gap: drift over
+  10 steps remains. wtm_kb adaptations submitted anyway (60 jobs). Next lever: the multi-step training loss (rollout
+  loss already in both memories' code), applied to BOTH memories on hopper and walker, selected on the normal world.
+- 2026-12-02 03:15 UTC — tick: 11 running / 12 idle, 0 held. Baselines trained 10/30; wtm_kb retrains (fixed) done ->
+  staged, base_fix resubmitted; car new-world adaptations 24/27. faistos 5.2 GB free.
+- 2026-12-02 02:55 UTC — car: env tests pass (5), 3 held-out sets (20 episodes each) encoded; shared_carracing.tar.gz
+  (370 MB, 11 worlds) and code.tar.gz on CHTC; 27 car adaptation jobs submitted (9143287); baseline car list now 165.
+- 2026-12-02 02:47 UTC — tick: CHTC 4 running / 27 idle, 0 held, 1 baseline training done; car held-out sets for
+  StuckRight/AlwaysGas/NoSteer encoded on faistos (packing shared_carracing next). faistos 5.5 GB free.
 - 2026-12-02 02:40 UTC — USER: update the page; CarRacing's changes are not visible in next-state prediction -> reduce
   to drastic ones ('turn extreme right no matter what'). Added car worlds StuckRight (steer gain 0 + offset 1), AlwaysGas
   (gas gain 0 + offset 1), NoSteer (steer gain 0) in envs/carracing (steer_offset/gas_offset in the base env). Plan: car
