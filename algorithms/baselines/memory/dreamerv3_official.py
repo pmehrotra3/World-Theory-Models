@@ -5,11 +5,12 @@
 #   encoder and decoder style (symlog inputs, Linear + LayerNorm + SiLU layers) map the 32 latents in and out.
 #   The memory state is the RSSM's prior for the current step: h = its deterministic part, c = its stochastic part
 #   (flattened); reading a latent gives the posterior, the action moves the RSSM on and gives the next prior, whose
-#   features predict the next latent mean. In open-loop prediction the most likely states are used.
+#   features predict the change of the latent (see common.py). In open-loop prediction the most likely states are used.
 # Which official file it ports:
 #   networks.py (class RSSM) and tools.py of NM512/dreamerv3-torch, vendored unchanged in
-#   algorithms/baselines/third_party/; the decoder loss here is the shared normalized squared error of the project
-#   instead of the port's symlog MSE, so that every memory is trained on the same target.
+#   algorithms/baselines/third_party/; the decoder predicts the normalized change of the latent with the shared
+#   squared-error loss of the project instead of the port's symlog MSE, so that every memory is trained on the same
+#   target.
 # Which scripts use it:
 #   Built by algorithms/baselines/memory/common.py build_baseline ("dreamerv3_official").
 
@@ -122,6 +123,6 @@ class DreamerV3Official(LatentModel):
         return torch.stack(features, dim=1), final_state, aux
 
     # What it does:
-    #   The next latent mean from the prior's features: symexp of the decoder output (see LatentModel.predict_mean).
-    def predict_mean(self, features):
-        return tools.symexp(self.decoder(features))
+    #   The normalized change of the latent from the prior's features (see LatentModel.predict_change).
+    def predict_change(self, features):
+        return self.decoder(features)

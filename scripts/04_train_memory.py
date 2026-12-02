@@ -471,6 +471,12 @@ def main():
     with open(os.path.join(run_dir, "speed_probe.txt"), "w") as probe_file:
         probe_file.write("r_squared_z_and_h " + str(r_squared_z_and_h) + "\n")
         probe_file.write("r_squared_z_only " + str(r_squared_z_only) + "\n")
+    # With --keep-best, memory.pt holds the best held-out checkpoint: load it back, so the steps below (the WTM's
+    # finishing step and its save) work on the kept weights and not on the last ones.
+    if args.keep_best and not args.refit_reward_only:
+        best_checkpoint = torch.load(os.path.join(run_dir, "memory.pt"), map_location=device)
+        model.load_state_dict(best_checkpoint["state_dict"])
+        log_message("loaded the best held-out checkpoint back for the finishing steps")
     # The WTM has one more step after training: fit one setting to normal-world data and record epsilon_0.
     if args.algo == "world_theory_model":
         from algorithms.world_theory_model.memory.wtm import finish_training

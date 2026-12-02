@@ -69,6 +69,6 @@ class TDMPC2Style(LatentModel):
         return features, final_state, aux
 
     # What it does:
-    #   The next latent mean from (memory, next state) (see LatentModel.predict_mean).
-    def predict_mean(self, features):
+    #   The normalized change of the latent from (memory, next state) (see LatentModel.predict_change).
+    def predict_change(self, features):
         return self.readout(features)

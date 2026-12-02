@@ -98,6 +98,6 @@ class DreamerStyle(LatentModel):
         return torch.stack(features, dim=1), final_state, aux
 
     # What it does:
-    #   The next latent mean from (h, s) (see LatentModel.predict_mean).
-    def predict_mean(self, features):
+    #   The normalized change of the latent from (h, s) (see LatentModel.predict_change).
+    def predict_change(self, features):
         return self.decoder(features)

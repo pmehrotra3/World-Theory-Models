@@ -5,10 +5,16 @@
 #   memories, keeps a memory state (h, c) like them, and follows the same interface, so scripts/04_train_memory.py,
 #   scripts/07_adapt.py and scripts/08_fair_test.py run it unchanged:
 #     initial_state, observe, step, step_mean, sequence_loss, sequence_hidden, sequence_final_state.
-#   A baseline only has to write two things: run_core (its own network over a sequence) and predict_mean (the next
-#   latent mean from the network's features), plus an optional extra training term (aux) of its own.
-#   The training loss shared by every baseline is the squared error of the predicted next latent mean in units of the
-#   typical one-step change (the World Theory Model's unit), plus the model's own term, plus the reward head's error.
+#   A baseline only has to write two things: run_core (its own network over a sequence) and predict_change (the
+#   CHANGE of the latent, in units of the typical one-step change, from the network's features), plus an optional extra
+#   training term (aux) of its own. The next latent mean is the latent seen plus that change (the same parametrisation
+#   as the World Theory Model: predicting the absolute next latent from scratch starts at an error of hundreds of units,
+#   where the element-wise gradient clipping of the shared recipe turns every gradient into its sign and nothing is
+#   learned).
+#   The training loss shared by every baseline is the World Theory Model's: the squared error of the predicted change
+#   against the change of the latent MEAN, in units of the typical one-step change (the sampled latents the model reads
+#   carry VAE noise whose variance is thousands of those units, so a loss against sampled targets measures nothing but
+#   that noise), plus the model's own term, plus the reward head's error.
 # Which official file it ports:
 #   None (the interface follows algorithms/world_models/dream_env.py MemoryModel).
 # Which scripts use it:
@@ -112,10 +118,16 @@ class LatentModel(nn.Module):
         raise NotImplementedError("run_core must be written by the baseline")
 
     # What it does:
-    #   The next latent mean from the features (written by each baseline).
+    #   The change of the latent over one step, in units of the typical change (written by each baseline).
     # Inputs: features: (batch, T, feature_size).   Returns: (batch, T, 32).
-    def predict_mean(self, features):
-        raise NotImplementedError("predict_mean must be written by the baseline")
+    def predict_change(self, features):
+        raise NotImplementedError("predict_change must be written by the baseline")
+
+    # What it does:
+    #   The next latent mean: the latent seen plus the predicted change, back in latent units.
+    # Inputs: features: (batch, T, feature_size).   z: (batch, T, 32), the latents seen.   Returns: (batch, T, 32).
+    def predict_mean(self, features, z):
+        return z + self.change_scale * self.predict_change(features)
 
     # What it does:
     #   Reads one real transition and gives the new memory (used while the real episode is replayed).
@@ -130,7 +142,7 @@ class LatentModel(nn.Module):
     # Returns: next_z_mean: (batch, 32).   next_state: (h, c).
     def step_mean(self, z, action, state):
         features, next_state, aux = self.run_core(z.unsqueeze(1), action.unsqueeze(1), state)
-        next_z_mean = self.predict_mean(features)[:, 0]
+        next_z_mean = self.predict_mean(features, z.unsqueeze(1))[:, 0]
         return next_z_mean, next_state
 
     # What it does:
@@ -139,7 +151,7 @@ class LatentModel(nn.Module):
     # Returns: next_z: (batch, 32).   reward: (batch,).   next_state: (h, c).
     def step(self, z, action, state):
         features, next_state, aux = self.run_core(z.unsqueeze(1), action.unsqueeze(1), state)
-        next_z = self.predict_mean(features)[:, 0]
+        next_z = self.predict_mean(features, z.unsqueeze(1))[:, 0]
         if self.reward_head is not None:
             reward = self.reward_head(features[:, 0]).squeeze(-1)
         else:
@@ -152,22 +164,21 @@ class LatentModel(nn.Module):
     # Inputs:
     #   batch: dictionary from make_sequence_batch ("z", "mu", "action", "reward", "reward_mask").
     #   state: None (memory starts at zero) or (h, c) before the first frame (adaptation passes the stored memory).
-    #   target_latent: "sampled" (train on the sampled next z, as World Models does) or "mean" (adaptation: the clean
-    #   next latent means, the same targets the World Theory Model adapts on).
+    #   target_latent: kept for the shared interface; the target is always the change of the latent means (as for the
+    #   World Theory Model), whatever is given.
     # Returns:
     #   losses: dictionary of tensors "loss", "state_loss", "reward_loss", "aux_loss".
     def sequence_loss(self, batch, state=None, target_latent="sampled"):
         input_z = batch["z"][:, :-1, :]
         input_action = batch["action"][:, :-1, :]
-        target = batch["z"][:, 1:, :]
-        if target_latent == "mean":
-            target = batch["mu"][:, 1:, :]
+        # The target: the change of the latent mean, in units of the typical change (World Theory Model, Eq. 12).
+        change_target = (batch["mu"][:, 1:, :] - batch["mu"][:, :-1, :]) / self.change_scale
         if state is None:
             state = self.initial_state(input_z.shape[0])
-        features, final_state, aux = self.run_core(input_z, input_action, state, next_z=target)
-        predicted = self.predict_mean(features)
-        normalized = (predicted - target) / self.change_scale
-        state_loss = (normalized ** 2).mean()
+        # The model's own term sees the next latent the way the model would read it (the sampled one).
+        features, final_state, aux = self.run_core(input_z, input_action, state, next_z=batch["z"][:, 1:, :])
+        predicted_change = self.predict_change(features)
+        state_loss = ((predicted_change - change_target) ** 2).mean()
         if self.reward_head is not None:
             predicted_reward = self.reward_head(features).squeeze(-1)
             squared = (predicted_reward - batch["reward"][:, 1:]) ** 2 * batch["reward_mask"][:, 1:]

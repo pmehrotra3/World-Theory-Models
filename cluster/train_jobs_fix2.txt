@@ -1,0 +1,2 @@
+hopper_stand, world_theory_model, wtm_kb, series_normal1000.npz, --keep-best --eval-every 250
+walker_walk, world_theory_model, wtm_kb, series_normal1000.npz, --keep-best --eval-every 250

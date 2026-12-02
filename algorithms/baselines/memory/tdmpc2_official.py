@@ -1,8 +1,8 @@
 # What this file is for:
 #   The official TD-MPC2 world model as a baseline: the encoder and the latent dynamics of nicklashansen/tdmpc2
 #   (its own layers, sizes, SimNorm latent, weight initialisation and multi-step consistency loss), run over the VAE
-#   latents as a state observation. TD-MPC2 has no decoder, so a read-out that predicts the next VAE latent mean from
-#   the predicted next latent state is added, as in the NEO-T paper. The official model keeps no memory across steps
+#   latents as a state observation. TD-MPC2 has no decoder, so a read-out that predicts the change of the VAE latent
+#   from the predicted next latent state is added, as in the NEO-T paper. The official model keeps no memory across steps
 #   (its latent state is a function of the current observation), so h is a constant placeholder here.
 #   Training: the shared next-latent error plus the official consistency loss over a horizon of 3 steps with the
 #   official weights (rho 0.5 per step, coefficient 20).
@@ -68,6 +68,6 @@ class TDMPC2Official(LatentModel):
         return next_latent, state, aux
 
     # What it does:
-    #   The next latent mean from the predicted next latent state (see LatentModel.predict_mean).
-    def predict_mean(self, features):
+    #   The normalized change of the latent from the predicted next latent state (see LatentModel.predict_change).
+    def predict_change(self, features):
         return self.readout(features)

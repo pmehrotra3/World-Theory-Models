@@ -101,8 +101,8 @@ class RIMStyle(LatentModel):
         return torch.stack(features, dim=1), final_state, 0.0
 
     # What it does:
-    #   The next latent mean: the sum of the active modules' read-outs (see LatentModel.predict_mean).
-    def predict_mean(self, features):
+    #   The normalized change of the latent: the sum of the active modules' read-outs (see LatentModel.predict_change).
+    def predict_change(self, features):
         shape = features.shape[:-1]
         memories = features.view(*shape, self.num_modules, self.module_size)
         total = 0.0

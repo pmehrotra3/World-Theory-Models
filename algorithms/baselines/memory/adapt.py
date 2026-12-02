@@ -74,14 +74,16 @@ def split_data(model, data, num_heldout):
 
 
 # What it does:
-#   The model's one-step error on the transitions of data (teacher forcing), in units of the typical change.
+#   The model's one-step error on the transitions of data (teacher forcing): the predicted change against the change
+#   of the latent means, in units of the typical change (the training loss without the model's own term).
 # Inputs: model: a LatentModel.   data: as in fine_tune.   change_scale: tensor (32,).   Returns: float.
 def mean_error(model, data, change_scale):
     with torch.no_grad():
         features, final_state, aux = model.run_core(data["batch"]["z"][:, :-1], data["batch"]["action"][:, :-1],
                                                      data["state"])
-        predicted_mean = model.predict_mean(features)
-        normalized_error = (predicted_mean - data["batch"]["mu"][:, 1:]) / change_scale
+        # The same error as in training: the predicted change against the change of the latent means.
+        mu = data["batch"]["mu"]
+        normalized_error = model.predict_change(features) - (mu[:, 1:] - mu[:, :-1]) / change_scale
     return (normalized_error ** 2).mean().item()
 
 
@@ -153,8 +155,7 @@ def heldout_errors(model, batch, change_scale, rollout_config):
     with torch.no_grad():
         state = model.initial_state(batch["z"].shape[0])
         features, final_state, aux = model.run_core(batch["z"][:, :-1], batch["action"][:, :-1], state)
-        predicted_mean = model.predict_mean(features)
-        normalized_error = (predicted_mean - batch["mu"][:, 1:]) / change_scale
+        normalized_error = model.predict_change(features) - (batch["mu"][:, 1:] - batch["mu"][:, :-1]) / change_scale
         native_error = (normalized_error ** 2).mean().item()
         reward_error = model.sequence_loss(batch)["reward_loss"].item()
     one_step_error, rollout_error = rollout_state_errors(model, batch, change_scale, rollout_config["horizon"],

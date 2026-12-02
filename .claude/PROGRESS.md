@@ -1,8 +1,9 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
-- smoke_baselines.sh (faistos, log runs/logs/smoke_baselines.log, end 'ALL DONE (smoke_baselines)'): 20-step trainings of the
-  5 baselines on cheetah, 2 smoke adaptations (Swap03), 1 fair test. If clean -> submit cluster/train_baselines.sub (30 GPU jobs).
+- CHTC baseline trainings (train_baselines.sub, 30 GPU jobs: 5 baselines x 6 tasks, --keep-best): outputs/train/
+  run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, make_jobs for the baselines (adapt 10 worlds x 3 repeats),
+  fair tests with the baselines as extra runs, report data/tables/page.
 - CHTC base check (cluster 9141695 after a pickling fix, 6 jobs, base.sub/run_base.sh/base_check.py): both trained memories scored on the UNCHANGED
   normal world (official held-out + 20 matched episodes) -> outputs/base/base_<task>.tar.gz. Shows the hopper/walker base gap.
 - CHTC WTM retrain variants (cluster 9141693, 6 GPU jobs, train_fix.sub, train_jobs_fix.txt): hopper and walker x
@@ -305,6 +306,31 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 02:00 UTC — correction to 'bug 2': the flat ~485 / ~2050 was the VAE sampling-noise FLOOR of a loss against
+  sampled targets (noise var / scale^2 ~ 5,700 cheetah, 16,400 hopper), not a non-learning model. The WTM trains on the
+  change of the latent MEANS; the baselines now do exactly the same (predict normalized change, target = mean change).
+  Quick CPU check rerunning; retraining the 30 anyway (the old ones were trained on a noise-dominated target).
+- 2026-12-02 01:47 UTC — tick: wtm_kb retrains running (cluster 9143155, 2 jobs); baseline quick learning check on
+  faistos CPU in progress; old baseline trainings removed and set aside. No holds.
+- 2026-12-02 01:50 UTC — back online. TWO BUGS FOUND: (1) --keep-best was undone for the WTM: finish_training ran on the
+  last weights and saved them over the best checkpoint -> the 'retrained' hopper/walker memories were identical to the
+  originals (base check: 12.34 / 11.32, same to the digit). Fixed in 04 (load the best checkpoint back before the finishing
+  step); wtm_kb retrains resubmitted (train_fix2.sub; slow variants were worse anyway: hopper 0.732, walker 0.762).
+  (2) the 30 baseline trainings did not learn (held-out loss flat at ~485 cheetah / ~2050 hopper = predicting a constant):
+  predicting the ABSOLUTE next latent in change units starts at an error of hundreds, and the element-wise gradient clip
+  turns every gradient into its sign. Fixed: baselines now predict the normalized CHANGE (z + scale * head), like the WTM.
+  Quick CPU check on faistos running; then the 30 trainings are resubmitted.
+- 2026-12-02 01:15 UTC — tick: no CHTC master, faistos unreachable; nothing attempted.
+- 2026-12-02 00:45 UTC — tick: no CHTC master, faistos unreachable; nothing attempted.
+- 2026-12-02 00:15 UTC — tick: no CHTC master, faistos unreachable; nothing attempted.
+- 2026-12-01 23:45 UTC — tick: still no CHTC master and faistos unreachable; nothing attempted.
+- 2026-12-01 23:15 UTC — tick: no CHTC master (needs Duo) and faistos unreachable (VPN off?). Nothing attempted; jobs
+  keep running on CHTC. Waiting for the user.
+- 2026-12-01 22:46 UTC — tick: CHTC ssh master dropped again (no socket). All chtc pollers stopped at once (no failed
+  logins -> no IP block). Waiting for the user's Duo login (ssh chtc). Pending there: base_fix results (2 files present),
+  slow retrains, 30 baseline trainings (cluster 9142130).
+- 2026-12-01 22:00 UTC — smoke chains clean for all 5 baselines (train, adapt, fair test). Baselines committed; 30 GPU
+  trainings submitted on CHTC. base_fix (retrained hopper/walker memories) running.
 - 2026-12-01 21:50 UTC — smoke chain: 3 compact baselines train/adapt/test fine end to end; the 2 official ones hit CUDA OOM
   (faistos GPUs full, another user) -> rerun on CPU (smoke_baselines2.sh). Retrains in: hopper kb best held-out 0.689 at
   step 1250 (was 0.731 at 4000), kb_wd 0.803 (worse), walker kb 0.740 at step 750 (was 0.797); slow variants still running.
