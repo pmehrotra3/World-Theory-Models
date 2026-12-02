@@ -1,6 +1,9 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
+- CHTC car WTM redo #2 (adapt_carwtm.sub, 72 jobs: WTM + noknobs x 12 worlds x 3 repeats) with the fit bounds and the
+  offset knobs; the unbounded outputs sit in outputs/adapt/carracing_unbounded/. Then fair_car_official.sub (12), strips,
+  tables/page.
 - CHTC car redo (cluster 9143695, 108 jobs: 12 worlds x WM/WTM/noknobs x 3 repeats, official exploration): outputs/adapt/
   carracing/<world>/ (old uniform-exploration results moved to outputs/adapt/carracing_uniform/). A watcher submits
   fair_car_official.sub (12 jobs -> matched_official) when all 108 are in; then collect, stage round memories to faistos,
@@ -318,6 +321,23 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 08:35 UTC — base check of the shared-settings memories: alone it helps a little (hopper 12.34 -> 11.45, walker
+  11.32 -> 7.42); with the multi-step loss it equals the multi-step memory (6.26 vs 6.23; 5.83 vs 5.72). The multi-step
+  memory stays the choice; shared settings are an ablation row. Base CSVs merged, tables rebuilt.
+- 2026-12-02 08:15 UTC — tick: 208 running / 12 idle (the car fair tests), 0 held. Baseline adaptations 447; kb 38/60;
+  ms 60/120; car WTM redo done (72/72, 0 failed); strips re-rendering on faistos; base_shared still waiting.
+- 2026-12-02 07:55 UTC — 29/30 baseline trainings in; the car's official DreamerV3 (1,000-frame episodes) is at 3h50 and
+  still running; the car's 180 baseline adaptations submit automatically when it lands.
+- 2026-12-02 07:45 UTC — tick: 253 running / 86 idle, 0 held. Baseline adaptations 366; kb 33/60; ms 60/120; car WTM
+  redo 28/72; base_shared still out. faistos 4.7 GB free.
+- 2026-12-02 07:15 UTC — tick: 274 running / 132 idle, 0 held. Baselines trained 29/30 (car DreamerV3 official left);
+  cheetah baseline adaptations submitted (9144011); baseline adaptations done 281; kb 22/60; ms 0/120 and car WTM redo
+  0/72 still queued behind the baseline jobs; base_shared running.
+- 2026-12-02 06:50 UTC — tick: 286 running / 286 idle, 0 held. Baselines trained 28/30, baseline adaptations 177; shared
+  retrains 4/4; kb 20/60; ms 0/120; car WTM redo 0/72 (queued). faistos 4.3 GB free.
+- 2026-12-02 07:55 UTC — WTM gained an OFFSET knob per motor (action' = gain*a + offset; settings-stage candidates
+  'offset d', reset by a re-link) and bounds on every fit (theta 3, gain 3, offset 1; car configs only, MuJoCo unchanged).
+  Tests: 13 WTM tests pass incl. tests/test_wtm_offset.py. Car WTM adaptations resubmitted (72). Committed.
 - 2026-12-02 07:25 UTC — CAR BLOW-UPS FOUND: in several car worlds a SETTINGS edit accepted at n=5 (4 transitions fitted,
   1 held out) drives the 10-step error to 10^2-10^5 on the test episodes (AlwaysGas r1: 1-step error 1,802 after
   'settings:dim0->rule0'; StuckLeft r1 n=20: 439,666). The car's n=5/20/50 means on page v20 are dominated by these.
