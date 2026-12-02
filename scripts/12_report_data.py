@@ -24,7 +24,10 @@ root = sys.argv[1]; out_path = sys.argv[2]
 TASKS = {"cheetah_run": "Cheetah", "walker_walk": "Walker", "hopper_stand": "Hopper", "finger_spin": "Finger",
          "reacher_easy": "Reacher", "carracing": "CarRacing"}
 MODELS = {"world_models_normal": "World Models", "world_theory_model_normal": "WTM (search + knobs)",
-          "world_theory_model_normal_noknobs": "WTM (no knobs)", "nothing_changes": "Nothing changes"}
+          "world_theory_model_normal_noknobs": "WTM (no knobs)", "nothing_changes": "Nothing changes",
+          "dreamer_style_normal": "DreamerV3-style", "tdmpc2_style_normal": "TD-MPC2-style", "rim_style_normal": "RIM-style",
+          "dreamerv3_official_normal": "DreamerV3 (official RSSM)", "tdmpc2_official_normal": "TD-MPC2 (official)",
+          "wtm_kb": "WTM (early-stopping memory)"}
 MASSIVE = ["DisableHalf", "WeakAll", "SwapSides", "FlipAll", "HeavyGravity", "HugeDamping"]
 
 

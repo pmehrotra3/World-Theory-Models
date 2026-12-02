@@ -15,7 +15,8 @@ data = json.load(open(sys.argv[1]))
 out = open(sys.argv[2], "w")
 NAMES = data["model_names"]; TASKS = data["task_names"]
 ORDER = ["cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy", "carracing"]
-MODELS = ["world_models_normal", "world_theory_model_normal", "world_theory_model_normal_noknobs"]
+MODELS = ["world_models_normal", "world_theory_model_normal", "world_theory_model_normal_noknobs", "dreamer_style_normal",
+          "tdmpc2_style_normal", "rim_style_normal", "dreamerv3_official_normal", "tdmpc2_official_normal", "wtm_kb"]
 
 
 def f(v):
@@ -84,12 +85,17 @@ for t in ORDER:
                 i = ns.index(n)
                 w("### Per world at n=%d, matched set" % n)
                 w()
-                w("| world | World Models | WTM (search + knobs) | WTM (no knobs) |")
-                w("|---|---|---|---|")
+                # The models that have results in this task (the baselines only after their runs).
+                present = []
+                for m in MODELS:
+                    if m in b["per_world"]:
+                        present.append(m)
+                w("| world | " + " | ".join(NAMES[m] for m in present) + " |")
+                w("|---|" + "---|" * len(present))
                 for world in task["worlds"]:
                     cells = []
-                    for m in MODELS:
-                        cells.append(f(b["per_world"][m][world][i]) if m in b["per_world"] else "–")
+                    for m in present:
+                        cells.append(f(b["per_world"][m][world][i]))
                     w("| %s | %s |" % (world, " | ".join(cells)))
                 w()
             w("### Steps to recover (first n with 50%% / 90%% of the error drop from n=0 to n=%d), matched set" % ns[-1])

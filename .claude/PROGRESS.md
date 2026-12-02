@@ -1,9 +1,11 @@
 # PROGRESS
 
 ## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
-- CHTC baseline trainings (train_baselines.sub, 30 GPU jobs: 5 baselines x 6 tasks, --keep-best): outputs/train/
-  run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, make_jobs for the baselines (adapt 10 worlds x 3 repeats),
-  fair tests with the baselines as extra runs, report data/tables/page.
+- CHTC baseline trainings (cluster 9143178, 30 GPU jobs, corrected code; dreamer-type ones take ~3 h): outputs/train/
+  run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, condor_submit adapt_baselines_<task>.sub (lists made by
+  make_jobs_extra.sh; 900 jobs), then make_jobs_extra.sh <task> fair -> fair_all_<task>.sub (writes matched_normal).
+- CHTC wtm_kb retrains (cluster 9143155, hopper + walker, fixed 04): then base check (base_fix.sub needs the run files
+  back in inputs/), and if better: make_jobs_extra.sh <task> kb -> adapt_kb_<task>.sub (60 jobs), fair_all.
 - CHTC base check (cluster 9141695 after a pickling fix, 6 jobs, base.sub/run_base.sh/base_check.py): both trained memories scored on the UNCHANGED
   normal world (official held-out + 20 matched episodes) -> outputs/base/base_<task>.tar.gz. Shows the hopper/walker base gap.
 - CHTC WTM retrain variants (cluster 9141693, 6 GPU jobs, train_fix.sub, train_jobs_fix.txt): hopper and walker x
@@ -306,6 +308,18 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 02:40 UTC — USER: update the page; CarRacing's changes are not visible in next-state prediction -> reduce
+  to drastic ones ('turn extreme right no matter what'). Added car worlds StuckRight (steer gain 0 + offset 1), AlwaysGas
+  (gas gain 0 + offset 1), NoSteer (steer gain 0) in envs/carracing (steer_offset/gas_offset in the base env). Plan: car
+  main set = SwapPedals, NoGas, FlipSteer, StuckRight, AlwaysGas, NoSteer; the 5 subtle worlds stay in the appendix.
+  Page v17 carries an 'in progress' note. Next: collect+encode the 3 held-out sets on faistos, restage shared_carracing,
+  adapt (WM, WTM, noknobs, baselines) x 3 repeats on CHTC, fair tests, strips.
+- 2026-12-02 02:15 UTC — tick: CHTC 3 running / 29 idle (GPU queue), 0 held; faistos idle, 5.3 GB free. Waiting.
+- 2026-12-02 02:15 UTC — prepared the downstream pieces: cluster/make_jobs_extra.sh (baselines / kb / fair-all job lists;
+  baseline adaptation lists generated on the AP), report scripts know the baseline run names and wtm_kb.
+- 2026-12-02 02:05 UTC — quick check OK (baseline held-out loss ~1.0 -> 0.97 in 150 small-batch steps, the WTM's
+  range). Fixes committed. 30 baseline trainings resubmitted (new code.tar.gz). Pollers now stop when the ssh master
+  is gone (no failed logins).
 - 2026-12-02 02:00 UTC — correction to 'bug 2': the flat ~485 / ~2050 was the VAE sampling-noise FLOOR of a loss against
   sampled targets (noise var / scale^2 ~ 5,700 cheetah, 16,400 hopper), not a non-learning model. The WTM trains on the
   change of the latent MEANS; the baselines now do exactly the same (predict normalized change, target = mean change).

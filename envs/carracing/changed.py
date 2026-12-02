@@ -118,6 +118,49 @@ def make_swap_pedals_weak_steer_env(full_episode=False, render_mode="rgb_array")
     return env
 
 
+# What it does:
+#   Builds CarRacingWM-StuckRight-v0: the steering is stuck at full right whatever the command (gain 0, offset 1).
+#   Repair edit: unlink the steering and move the background setting.
+# Inputs:
+#   full_episode: bool. If True, termination is ignored.   render_mode: string or None.
+# Returns:
+#   A CarRacingWorldEnv that always steers right.
+def make_stuck_right_env(full_episode=False, render_mode="rgb_array"):
+    # Build the base environment with the steering gain 0 and the steering offset 1.
+    env = CarRacingWorldEnv(full_episode=full_episode, render_mode=render_mode, world_name="StuckRight", steer_gain=0.0,
+                            steer_offset=1.0)
+    # Give the environment back.
+    return env
+
+
+# What it does:
+#   Builds CarRacingWM-AlwaysGas-v0: the gas is stuck at full whatever the command (gain 0, offset 1).
+#   Repair edit: unlink the gas and move the background setting.
+# Inputs:
+#   full_episode: bool. If True, termination is ignored.   render_mode: string or None.
+# Returns:
+#   A CarRacingWorldEnv that always accelerates.
+def make_always_gas_env(full_episode=False, render_mode="rgb_array"):
+    # Build the base environment with the gas gain 0 and the gas offset 1.
+    env = CarRacingWorldEnv(full_episode=full_episode, render_mode=render_mode, world_name="AlwaysGas", gas_gain=0.0,
+                            gas_offset=1.0)
+    # Give the environment back.
+    return env
+
+
+# What it does:
+#   Builds CarRacingWM-NoSteer-v0: the steering does nothing (gain 0). Repair edit: unlink.
+# Inputs:
+#   full_episode: bool. If True, termination is ignored.   render_mode: string or None.
+# Returns:
+#   A CarRacingWorldEnv whose steering is dead.
+def make_no_steer_env(full_episode=False, render_mode="rgb_array"):
+    # Build the base environment with the steering gain set to 0.
+    env = CarRacingWorldEnv(full_episode=full_episode, render_mode=render_mode, world_name="NoSteer", steer_gain=0.0)
+    # Give the environment back.
+    return env
+
+
 # The settings of every change, by name. scripts/07_adapt.py uses this to switch the world in the middle of
 # an episode. Each entry lists only the settings that differ from the standard car.
 CHANGES = {
@@ -129,6 +172,9 @@ CHANGES = {
     "WeakSteer": {"steer_gain": 0.5},
     "LowGrip": {"friction_scale": 0.5},
     "SwapPedalsWeakSteer": {"swap_pedals": True, "steer_gain": 0.5},
+    "StuckRight": {"steer_gain": 0.0, "steer_offset": 1.0},
+    "AlwaysGas": {"gas_gain": 0.0, "gas_offset": 1.0},
+    "NoSteer": {"steer_gain": 0.0},
 }
 
 
@@ -158,5 +204,10 @@ def apply_change_to_env(env, change_name):
         world_env.friction_scale = settings["friction_scale"]
     if "swap_pedals" in settings:
         world_env.swap_pedals = settings["swap_pedals"]
+    # The offsets of the stuck-steering and stuck-gas worlds.
+    if "steer_offset" in settings:
+        world_env.steer_offset = settings["steer_offset"]
+    if "gas_offset" in settings:
+        world_env.gas_offset = settings["gas_offset"]
     # Name the world after the change, so info["world"]["name"] shows it.
     world_env.world_name = change_name

@@ -54,12 +54,15 @@ class CarRacingWorldEnv(gymnasium.Wrapper):
     #   render_mode: string or None, passed to CarRacing-v3 ("rgb_array" for headless runs).
     #   world_name: string that names this world; it is put in info["world"]["name"].
     #   gas_gain, brake_gain, steer_gain: floats that multiply gas, brake and steering.
+    #   steer_offset, gas_offset: floats ADDED after the gain (then clipped to the command range): with a gain of 0 and
+    #   an offset of 1 the car steers full right, or accelerates, whatever the command says.
     #   friction_scale: float that multiplies the tyre/road friction limit.
     #   swap_pedals: bool. If True, the gas command drives the brake and the brake command drives the gas.
     # Returns:
     #   Nothing (it builds the object).
     def __init__(self, full_episode=False, render_mode="rgb_array", world_name="standard",
-                 gas_gain=1.0, brake_gain=1.0, steer_gain=1.0, friction_scale=1.0, swap_pedals=False):
+                 gas_gain=1.0, brake_gain=1.0, steer_gain=1.0, friction_scale=1.0, swap_pedals=False,
+                 steer_offset=0.0, gas_offset=0.0):
         # Build the Gymnasium CarRacing-v3 environment with continuous actions (steer, gas, brake).
         # gymnasium.make also adds a time limit of 1000 steps (set by Gymnasium for CarRacing-v3).
         # disable_env_checker=True stops Gymnasium's warnings about actions scaled outside the usual range.
@@ -80,6 +83,9 @@ class CarRacingWorldEnv(gymnasium.Wrapper):
         self.friction_scale = friction_scale
         # Remember whether the gas and brake pedals are swapped.
         self.swap_pedals = swap_pedals
+        # The offsets added to the steering and the gas after their gains.
+        self.steer_offset = steer_offset
+        self.gas_offset = gas_offset
         # Official: env.py line 21 — observations are 64x64x3 images with values 0..255.
         self.observation_space = gymnasium.spaces.Box(low=0, high=255, shape=(64, 64, 3), dtype=np.uint8)
         # The action that last reached the inner environment, shape (3,). Tests read this.
@@ -107,6 +113,8 @@ class CarRacingWorldEnv(gymnasium.Wrapper):
         world["friction_scale"] = float(self.friction_scale)
         # Store whether the pedals are swapped.
         world["swap_pedals"] = bool(self.swap_pedals)
+        world["steer_offset"] = float(self.steer_offset)
+        world["gas_offset"] = float(self.gas_offset)
         # Put the same numbers in a list, in the order of WORLD_VECTOR_NAMES.
         world_numbers = [self.gas_gain, self.brake_gain, self.steer_gain, self.friction_scale, float(self.swap_pedals)]
         # Turn the list into a float32 array of shape (5,).
@@ -207,10 +215,10 @@ class CarRacingWorldEnv(gymnasium.Wrapper):
             gas = float(action[1])
             # Normal: the brake command (index 2) drives the brake.
             brake = float(action[2])
-        # Multiply the steering by its gain.
-        steer = steer * self.steer_gain
-        # Multiply the gas by its gain.
-        gas = gas * self.gas_gain
+        # Multiply the steering by its gain, add its offset, and keep it in [-1, 1].
+        steer = min(max(steer * self.steer_gain + self.steer_offset, -1.0), 1.0)
+        # Multiply the gas by its gain, add its offset, and keep it in [0, 1].
+        gas = min(max(gas * self.gas_gain + self.gas_offset, 0.0), 1.0)
         # Multiply the brake by its gain.
         brake = brake * self.brake_gain
         # Pack the three numbers into a float32 array of shape (3,).
