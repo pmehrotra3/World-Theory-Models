@@ -71,7 +71,8 @@ def test_offset_fit_recovers_a_stuck_command():
     torch.manual_seed(1)
     length = 12
     z = torch.randn(1, length, model.z_size)
-    action = torch.rand(1, length, model.action_size) * 2.0 - 1.0
+    # Commands in [-1, 0.2], so that command + 0.7 stays inside the model's command range of [-1, 1].
+    action = torch.rand(1, length, model.action_size) * 1.2 - 1.0
     true_offset = torch.zeros(model.action_size)
     true_offset[1] = 0.7
     # The real next means: the model's own predicted changes with the true offset (change_scale is 1).

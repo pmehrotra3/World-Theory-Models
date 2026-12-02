@@ -89,6 +89,15 @@ repair:
   theta_bound: 3.0
   gain_bound: 3.0
   offset_bound: 1.0
+  # Ours (2 Dec): the car's commands are steer in [-1, 1], gas in [0, 1], brake in [0, 1]. The knobs keep each pedal in
+  # its range (a pedal can be weak or dead, never reversed: a negative gas gain fed the rules values they had never seen
+  # and the rollouts ran away), and the command after the knobs is clipped to it, as the simulator does.
+  command_low: [-1.0, 0.0, 0.0]
+  command_high: [1.0, 1.0, 1.0]
+  gain_low: [-3.0, 0.0, 0.0]
+  gain_high: [3.0, 3.0, 3.0]
+  offset_low: [-1.0, 0.0, 0.0]
+  offset_high: [1.0, 1.0, 1.0]
   # Ours (2 Dec): the offset knobs, one per motor, added after the gain, so a command stuck at some value (the
   # steering stuck full right) is a one-number settings edit.
   motor_offsets: true

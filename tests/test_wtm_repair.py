@@ -144,8 +144,9 @@ def test_repair_reverses_a_flipped_action():
     # Build the model, freeze it, and read the repair config (default edit order, motor knobs on).
     model = build_strong_model()
     repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
-    # The "real world" has the gas reversed: gains [1, -1, 1], links unchanged. Use 10 transitions.
-    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([1.0, -1.0, 1.0]))
+    # The "real world" has the STEERING reversed: gains [-1, 1, 1], links unchanged. Use 10 transitions. (The steering is
+    # the car's one symmetric command; the pedals live in [0, 1] and the car's repair config does not let them reverse.)
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([-1.0, 1.0, 1.0]))
     error_before = measure_error(model, data)
     # Repair the model.
     repaired, edits = repair(model, data, repair_config)
@@ -153,9 +154,9 @@ def test_repair_reverses_a_flipped_action():
     # Report what happened.
     print("ok: reversed motor: error", round(error_before, 6), "->", round(error_after, 8), "gains",
           repaired.gain.tolist(), "edits", [edit["type"] + ":" + str(edit["rule"]) for edit in edits])
-    # The gas gain must be close to -1 (found as a reversal or as a fitted gain), the links unchanged, the error tiny.
-    assert abs(float(repaired.gain[1]) + 1.0) < 0.15
-    assert abs(float(repaired.gain[0]) - 1.0) < 0.15 and abs(float(repaired.gain[2]) - 1.0) < 0.15
+    # The steering gain must be close to -1 (found as a reversal or as a fitted gain), the links unchanged, the error tiny.
+    assert abs(float(repaired.gain[0]) + 1.0) < 0.15
+    assert abs(float(repaired.gain[1]) - 1.0) < 0.15 and abs(float(repaired.gain[2]) - 1.0) < 0.15
     assert repaired.link.tolist() == [0, 1, 2]
     assert error_after < 0.05 * error_before
     # The pre-change model must be untouched.

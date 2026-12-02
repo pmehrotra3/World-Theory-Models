@@ -67,8 +67,12 @@ case $KIND in
       if [ -f ../inputs/run_${ENV}_wtm_kb.tar.gz ]; then EXTRA="$EXTRA;wtm_kb$k:world_theory_model"; fi
       if [ -f ../inputs/run_${ENV}_wtm_ms.tar.gz ]; then EXTRA="$EXTRA;wtm_ms$k:world_theory_model;wm_ms$k:world_models"; fi
     done
-    for c in $WORLDS; do echo "$ENV, $c, ${EXTRA#;}, matched_normal" >> $F; done
+    FOLDER=matched_normal
+    # CarRacing is scored on matched episodes of the data-collection policy (see scripts/08_fair_test.py).
+    if [ "$ENV" = "carracing" ]; then FOLDER=matched_official; fi
+    for c in $WORLDS; do echo "$ENV, $c, ${EXTRA#;}, $FOLDER" >> $F; done
     sed "s/fair_jobs.txt/$F/; s#../wtm-cpu.sif#$IMAGE#" fair.sub > fair_all_$ENV.sub
+    if [ "$ENV" = "carracing" ]; then sed -i "s/arguments = \$(task) \$(change) \$(extra_runs) \$(output_folder) 8$/arguments = \$(task) \$(change) \$(extra_runs) \$(output_folder) 8 --matched-policy official/" fair_all_$ENV.sub; fi
     wc -l $F ;;
   *) echo "kind must be baselines, kb, ms or fair"; exit 1 ;;
 esac

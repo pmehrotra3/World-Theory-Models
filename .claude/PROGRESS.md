@@ -321,6 +321,13 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 12:25 UTC — ROOT CAUSE of the car blow-ups: a NEGATIVE GAIN fitted on gas/brake (one-sided commands in
+  [0,1]; a reversed pedal feeds the rule values never seen). Fix: per-command ranges (command_low/high clip after the
+  knobs, gain_low/high and offset_low/high per dimension, no reversal of one-sided commands) in the car configs; MuJoCo
+  unchanged. AlwaysGas r2 smoke no longer explodes. 2 unit tests fail after the change -> checking.
+- 2026-12-02 12:15 UTC — tick: 110 running, 0 held, AP 39.4 GB. Car reached 288/288 -> fair-all submitted; it had the
+  uniform matched policy (make_jobs_extra fair kind) -> removed and resubmitted with --matched-policy official into
+  matched_official (fixed in make_jobs_extra.sh). Car guarded fair tests 12/12 collected.
 - 2026-12-02 12:00 UTC — tick: 123 running / 72 idle, 0 held, AP 39.5 GB. Baselines: cheetah 127, walker 121, hopper
   90, finger 120, reacher 90 (resubmits running), car 156 (24 missing resubmitted now); kb 59/60; ms 96/120; car fair
   (guarded) 1/12. Final car strips rendered. USER: finish it off, run extensively.

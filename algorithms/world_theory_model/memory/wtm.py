@@ -148,6 +148,11 @@ class WorldTheoryModel(MemoryModel):
         # Ours: a second motor knob, one offset per action dimension, ADDED after the gain: a command stuck at full is
         # gain 0 and offset 1 (the car's stuck steering). 0 = as trained; fitted by the repair when motor_offsets is on.
         self.register_buffer("offset", torch.zeros(self.action_size))
+        # Ours: the range of each command after the knobs, as the real environment clips it (CarRacing: gas and brake in
+        # [0, 1], steering in [-1, 1]); the rules never saw anything outside it. Set by the repair from its config;
+        # [-1, 1] everywhere by default.
+        self.register_buffer("command_low", -torch.ones(self.action_size))
+        self.register_buffer("command_high", torch.ones(self.action_size))
         # The typical one-step change of each latent mean, shape (32,). Saved, not trained.
         self.register_buffer("change_scale", torch.from_numpy(np.asarray(change_scale, dtype=np.float32)))
         # Which next latent the reward network is trained on: "persistent" (sampled z_t + real change, for the
@@ -260,7 +265,8 @@ class WorldTheoryModel(MemoryModel):
         rule_input = torch.cat([chosen_code, chosen_theta, state], dim=-1)
         # neotm.py line 333 — each action value, through its motor knob, as its own number; an unlinked value is
         # zeroed. (batch, 3, 1).
-        action_on = ((action * gain + offset) * linked).unsqueeze(-1)
+        command = torch.maximum(torch.minimum(action * gain + offset, self.command_high), self.command_low)
+        action_on = (command * linked).unsqueeze(-1)
         # neotm.py line 337 — the same shape but all zeros: "this action dimension at rest".
         action_off = torch.zeros_like(action_on)
         # neotm.py line 340 / Eq. 8 — u(c, theta, z, h, a_i) - u(c, theta, z, h, 0). Shape (batch, 3, 64).
@@ -678,11 +684,15 @@ def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, sha
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
-        # Ours: keep the gains (or the common factor) within the bound (None: no limit).
+        # Ours: keep the gains (or the common factor) within the bound (None: no limit; a float: symmetric; a pair
+        # (low, high) of tensors: one range per dimension, for one-sided commands such as the car's pedals).
         if bound is not None:
             with torch.no_grad():
                 if shared:
-                    factor.clamp_(-bound, bound)
+                    limit = bound if not isinstance(bound, tuple) else float(bound[1].abs().max())
+                    factor.clamp_(-limit, limit)
+                elif isinstance(bound, tuple):
+                    gain.copy_(torch.maximum(torch.minimum(gain, bound[1]), bound[0]))
                 else:
                     gain.clamp_(-bound, bound)
     # The fitted knobs; detach drops the gradient history.
@@ -717,7 +727,10 @@ def fit_offset(model, batch, dimensions, num_steps, learning_rate, state=None, b
         optimizer.step()
         if bound is not None:
             with torch.no_grad():
-                offset.clamp_(-bound, bound)
+                if isinstance(bound, tuple):
+                    offset.copy_(torch.maximum(torch.minimum(offset, bound[1]), bound[0]))
+                else:
+                    offset.clamp_(-bound, bound)
     fitted_offset = start * (1.0 - mask) + offset.detach() * mask
     return fitted_offset
 
@@ -735,6 +748,9 @@ def complete_state_dict(model, state_dict):
     # Checkpoints from before the offset knobs have no "offset" entry: all 0, "as trained".
     if "offset" not in state_dict:
         state_dict["offset"] = model.state_dict()["offset"].clone()
+    for name in ["command_low", "command_high"]:
+        if name not in state_dict:
+            state_dict[name] = model.state_dict()[name].clone()
     return state_dict
 
 

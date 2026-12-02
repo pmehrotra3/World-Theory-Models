@@ -214,7 +214,15 @@ def fit_bounds(repair_config):
     #   knob fitted from a handful of transitions must stay in the range seen in training: on the car, unbounded fits
     #   from 4 transitions passed the one-transition held-out check and then blew the predictions up.
     # Inputs: repair_config: dictionary.   Returns: theta_bound, gain_bound, offset_bound (floats or None).
-    return repair_config.get("theta_bound", None), repair_config.get("gain_bound", None), repair_config.get("offset_bound", None)
+    gain_bound = repair_config.get("gain_bound", None)
+    offset_bound = repair_config.get("offset_bound", None)
+    # Per-dimension ranges (lists in the config) win over the symmetric numbers: a one-sided command (the car's gas and
+    # brake, in [0, 1]) may be weakened or switched off, never reversed or pushed below zero.
+    if "gain_low" in repair_config:
+        gain_bound = (torch.tensor(repair_config["gain_low"], dtype=torch.float32), torch.tensor(repair_config["gain_high"], dtype=torch.float32))
+    if "offset_low" in repair_config:
+        offset_bound = (torch.tensor(repair_config["offset_low"], dtype=torch.float32), torch.tensor(repair_config["offset_high"], dtype=torch.float32))
+    return repair_config.get("theta_bound", None), gain_bound, offset_bound
 
 
 def apply_relink(model, candidate):
@@ -321,7 +329,7 @@ def find_best_swap(model, data, limits=None):
 # Returns:
 #   best: None, or a dictionary with "error", "dimension", "rule" (-1 means unlinked), "second_dimension" = None
 #   (a single re-link moves only one dimension), "second_rule" = None and "reverse" (True for a reversal).
-def find_best_relink(model, data, limits=None, motor_knobs=False):
+def find_best_relink(model, data, limits=None, motor_knobs=False, reversible=None):
     # Every possible re-link, then choose one.
     candidates = []
     # neotm.py line 542 — try every action dimension ...
@@ -339,8 +347,9 @@ def find_best_relink(model, data, limits=None, motor_knobs=False):
             candidate["error"] = try_relink(model, data, candidate)
             # neotm.py lines 558-559 — remember the candidate.
             candidates.append(candidate)
-        # Ours: the dimension reversed (its rule kept). An unlinked dimension has nothing to reverse.
-        if motor_knobs and old_rule >= 0:
+        # Ours: the dimension reversed (its rule kept). An unlinked dimension has nothing to reverse, and a one-sided
+        # command (reversible[dimension] False) must not be.
+        if motor_knobs and old_rule >= 0 and (reversible is None or reversible[dimension]):
             candidate = {"dimension": dimension, "rule": old_rule, "second_dimension": None, "second_rule": None,
                          "reverse": True}
             candidate["error"] = try_relink(model, data, candidate)
@@ -364,7 +373,12 @@ def relink_stage(model, data, limits, repair_config, edits):
         # neotm.py line 537 — the error to beat this round.
         base_error = measure_error(model, data)
         # Find the best single re-link (or reversal, with the motor knobs on).
-        best = find_best_relink(model, data, limits, repair_config["motor_knobs"])
+        reversible = None
+        if "gain_low" in repair_config:
+            reversible = []
+            for low in repair_config["gain_low"]:
+                reversible.append(low < 0.0)
+        best = find_best_relink(model, data, limits, repair_config["motor_knobs"], reversible)
         # Ours: also try swapping the links of two dimensions as ONE edit, if the config allows it.
         if repair_config["relink_try_swaps"]:
             best_swap = find_best_swap(model, data, limits)
@@ -850,6 +864,10 @@ def repair(model, data, repair_config, start_model=None, rng=None):
     if start_model is None:
         start_model = model
     repaired = add_spare_slots(start_model, repair_config["spare_rules_at_repair"])
+    # Ours: the range of each command after the knobs (config command_low / command_high; the car's pedals in [0, 1]).
+    if "command_low" in repair_config:
+        repaired.command_low.copy_(torch.tensor(repair_config["command_low"], dtype=torch.float32))
+        repaired.command_high.copy_(torch.tensor(repair_config["command_high"], dtype=torch.float32))
     freeze_model(repaired)
     # The list of kept edits.
     edits = []
