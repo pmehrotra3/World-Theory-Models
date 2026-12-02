@@ -6,10 +6,11 @@
 #   EXTRA_RUNS: the --extra-runs list of 08 (name:algo,name:algo,...).   OUTPUT_FOLDER: for example matched_normal.
 set -e
 ENV=$1; CHANGE=$2; OUTPUT_FOLDER=$4; WORKERS=$5
-shift 5
-MORE="$@"
 # The run list arrives with ";" between runs (a comma would break the submit file); 08 wants commas.
 EXTRA_RUNS=$(echo "$3" | tr ";" ",")
+# Anything after the fifth argument is passed to 08 as it is (for example --matched-policy driving).
+shift 5
+MORE="$@"
 tar xzf code.tar.gz
 tar xzf shared_$ENV.tar.gz
 for f in $CHANGE/out_*.tar.gz; do tar xzf $f; done

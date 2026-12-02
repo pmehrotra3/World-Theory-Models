@@ -314,6 +314,11 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 05:00 UTC — car driving fair tests came back with no model rows: run_fair.sh read the run list AFTER the
+  new 'shift 5' (empty). Fixed (list read before the shift); 11 jobs resubmitted. Side note: on SwapPedals and NoGas the
+  driving policy still leaves the car still (gas brakes / gas dead) -> 'nothing changes' = 0 there by construction.
+- 2026-12-02 04:15 UTC — tick: 75 running / 12 idle, 0 held; baselines trained 20/30; car driving fair tests 5/11;
+  StuckLeft 6/9; kb adaptations and ms/shared retrains running. faistos 5.1 GB free.
 - 2026-12-02 04:50 UTC — car new-world fair tests in: WTM 0.10-0.37 vs WM 3.3-5.0 at n=20 BUT 'nothing changes' = 0.14-0.48:
   with uniformly random pedals the test car crawls, so the matched test is nearly static and the WM's poor car base
   model (3.1 on the normal world) is all that shows. Fix: 08/10 --matched-policy driving (gas in [0.3,1], no brake) ->
