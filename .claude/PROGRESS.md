@@ -321,6 +321,23 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 14:00 UTC — car final main-runs fair test: repeat 0 clean (SwapPedals 0.06, NoGas 0.95, NoSteer 2.68,
+  StuckLeft 9.99 vs WM 13.4 at n=20) but repeat 1 still has settings-edit blow-ups at n=5 (NoSteer 687; noknobs 163-923):
+  edits fitted on 4 transitions. Last car iteration: edits need >= 10 transitions (held-out check >= 2), theta bound 1.5
+  (car configs only). 72 WTM jobs resubmitted; previous outputs in carracing_ranges/. If repeats still blow up,
+  report them as they are.
+- 2026-12-02 13:45 UTC — tick: 59 running / 115 idle, 0 held, AP 39.7 GB. dv3 adaptations 36/174 (incl. the car's 24
+  older ones); RIM retrains still queued for a GPU; car main-runs fair test 0/12 (queued).
+- 2026-12-02 13:40 UTC — car WTM final adaptations 72/72 (0 failed). The car's fair-all waits for its RIM runs (264/288);
+  the main-runs fair test (fair_car_official.sub, 12 jobs) submitted now so the car's final WTM/WM numbers reach the page early.
+- 2026-12-02 13:15 UTC — tick: 32 running / 136 idle (the pool gives fewer slots now), 0 held, AP 39.6 GB. Car WTM final
+  67/72; dv3 adaptations and RIM retrains queued; counts otherwise unchanged.
+- 2026-12-02 13:25 UTC — RIM bounded memory: quick hopper training finite and learning (0.94 at 400 small-batch steps).
+  3 RIM retrains submitted (train_rim.sub); a watcher resubmits their 90 adaptations when the memories land. No partial
+  outputs among the failed runs (the FAILED .out files left no result files); the car's dreamerv3_official adaptations
+  succeeded with the old code (no crash there) and stand.
+- 2026-12-02 13:15 UTC — dreamerv3_official adaptation smoke DONE after the detach; code uploaded; all its adaptations
+  resubmitted per task (adapt_dv3_<task>.sub). RIM quick training check running; train_rim.sub staged. Committed.
 - 2026-12-02 13:10 UTC — rim_style: its TRAINING diverged (loss not finite at step 73-237) on hopper, reacher, car, so
   no memory.pt existed (cheetah/walker/finger trained fine). Cause: the communication sum left the GRU memory unbounded
   -> tanh after the exchange. Quick hopper training check running; then retrain the 3 (train_rim.sub), re-adapt (90),

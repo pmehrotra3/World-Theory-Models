@@ -87,7 +87,7 @@ repair:
   motor_knobs: false
   # Ours (2 Dec, after the car blow-ups): every fitted setting and knob stays within these bounds (settings: twice the
   # largest value seen in training; gains: 3; offsets: the command range). Missing = no bound (the MuJoCo runs).
-  theta_bound: 3.0
+  theta_bound: 1.5
   gain_bound: 3.0
   offset_bound: 1.0
   # Ours (2 Dec): the car's commands are steer in [-1, 1], gas in [0, 1], brake in [0, 1]. The knobs keep each pedal in
@@ -108,19 +108,21 @@ repair:
   # Stop repairing when less than this fraction of E0 remains.
   stop_fraction: 0.2
   # Fewest transitions needed for the settings refit and the new rule.
-  min_transitions_settings: 2
+  # Ours (2 Dec, CarRacing): an edit needs at least 10 transitions (the held-out check then has at least 2); edits
+  # fitted on 4 transitions right after the change kept running away on test episodes at speed.
+  min_transitions_settings: 10
   # Held-out check of every edit: with >= holdout_min_transitions in the buffer, the last holdout_fraction of
   # it is not used for fitting, and an edit is kept only if the held-out error drops by at least
   # holdout_min_improvement (relative) below the model before the edit. Set holdout_check to false to accept
   # edits on the buffer error alone.
   holdout_check: true
-  holdout_min_transitions: 5
+  holdout_min_transitions: 10
   holdout_fraction: 0.2
   holdout_min_improvement: 0.02
   # E0 (the excess error the repair must remove) is at least this share of the error itself.
   min_excess_fraction: 0.1
   # Fewest transitions needed for the re-link edit (neotm.py allowed 1; from one transition it picked wrong edits).
-  min_transitions_relink: 2
+  min_transitions_relink: 10
   # Fewest transitions needed for fine-tuning.
   min_transitions_fine_tune: 5
   # Fraction of the transitions held out during fine-tuning.
