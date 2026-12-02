@@ -1,4 +1,0 @@
-[2026-11-24 17:07:45] collecting 20 episodes in ReacherEasyWM-SwapSides-v0 with 20 workers (1 core each) into /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/episodes_heldout_SwapSides
-[2026-11-24 17:08:01] collected 10/20 episodes, 5000 new frames, last return 0.0, 0.3 min
-[2026-11-24 17:08:03] collected 20/20 episodes, 10000 new frames, last return 0.0, 0.3 min
-[2026-11-24 17:08:04] DONE

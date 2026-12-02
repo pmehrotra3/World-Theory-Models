@@ -1,2 +1,0 @@
-r_squared_z_and_h 0.7559118906530613
-r_squared_z_only 0.36316210489900635

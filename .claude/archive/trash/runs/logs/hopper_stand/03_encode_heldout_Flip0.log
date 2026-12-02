@@ -1,3 +1,0 @@
-[2026-11-24 07:23:35] encoding on device cuda:0
-[2026-11-24 07:23:35] saved /home/pmehrotra3/world_theory_models/runs/hopper_stand/shared/0/series_heldout_Flip0.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean 0.0092, mu std 0.4031, mean sigma 0.8215
-[2026-11-24 07:23:35] DONE

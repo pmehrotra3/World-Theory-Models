@@ -1,4 +1,0 @@
-WM round1          mean    | return  575.9 steps  948 | steer mean -0.12 |steer| 0.60 | gas 0.62 | brake 0.07 (frac>0.05 0.22) | speed 44.8
-WM round1          sampled | return  628.4 steps 1000 | steer mean -0.06 |steer| 0.64 | gas 0.70 | brake 0.08 (frac>0.05 0.18) | speed 37.8
-WTM round1         mean    | return  -23.8 steps  592 | steer mean +0.13 |steer| 0.74 | gas 0.48 | brake 0.04 (frac>0.05 0.10) | speed 34.9
-WTM round1         sampled | return  482.1 steps 1000 | steer mean +0.02 |steer| 0.78 | gas 0.53 | brake 0.04 (frac>0.05 0.10) | speed 43.8

@@ -1,8 +1,0 @@
-[2026-11-20 23:07:08] collecting dream start states from series_normal.npz on cuda:0
-[2026-11-20 23:07:27] start pool: 2813 states
-[2026-11-20 23:07:29] ppo iteration 1/4 imagined steps 20480 mean dream reward/step -0.0245 value loss 0.9051 entropy 4.247 kl 0.00281
-[2026-11-20 23:07:30] ppo iteration 2/4 imagined steps 40960 mean dream reward/step -0.0157 value loss 0.9671 entropy 4.232 kl 0.00471
-[2026-11-20 23:07:31] ppo iteration 3/4 imagined steps 61440 mean dream reward/step -0.0233 value loss 0.6404 entropy 4.222 kl 0.00303
-[2026-11-20 23:07:31] ppo iteration 4/4 imagined steps 81920 mean dream reward/step -0.0086 value loss 0.8275 entropy 4.217 kl 0.00357
-[2026-11-20 23:07:31] saved /home/pmehrotra3/world_theory_models/runs/smoke/wtm/0/policy.pt
-[2026-11-20 23:07:31] DONE

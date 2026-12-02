@@ -1,3 +1,0 @@
-[2026-11-24 17:07:39] encoding on device cuda:0
-[2026-11-24 17:07:40] saved /home/pmehrotra3/world_theory_models/runs/reacher_easy/shared/0/series_heldout_WeakAll.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean 0.0429, mu std 0.5898, mean sigma 0.7215
-[2026-11-24 17:07:40] DONE

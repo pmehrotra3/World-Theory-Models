@@ -1,3 +1,0 @@
-[2026-11-24 16:57:58] encoding on device cuda:0
-[2026-11-24 16:57:58] saved /home/pmehrotra3/world_theory_models/runs/cheetah_run/shared/0/series_heldout_DisableHalf.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean 0.0085, mu std 0.3205, mean sigma 0.7837
-[2026-11-24 16:57:58] DONE

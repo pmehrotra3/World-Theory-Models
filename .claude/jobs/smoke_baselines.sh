@@ -15,7 +15,7 @@ done
 for A in dreamer_style tdmpc2_official; do
   echo "== adapt $A ($(date +%H:%M:%S))"
   taskset -c 0-15 $PY scripts/07_adapt.py --env cheetah_run --algo $A --run-name smoke_$A --change Swap03 \
-    --experiment-config cluster/experiment_smoke_cheetah_run.yaml --skip-returns 2>&1 | grep "round\|fine-tune\|DONE\|FAILED\|Error\|error" | tail -n 12
+    --experiment-config .claude/jobs/experiment_smoke_cheetah_run.yaml --skip-returns 2>&1 | grep "round\|fine-tune\|DONE\|FAILED\|Error\|error" | tail -n 12
 done
 echo "== fair test ($(date +%H:%M:%S))"
 taskset -c 0-15 $PY scripts/08_fair_test.py --env cheetah_run --change Swap03 --workers 8 \

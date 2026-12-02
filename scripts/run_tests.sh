@@ -6,8 +6,8 @@
 # How to run it (from the project root):
 #   bash scripts/run_tests.sh
 #
-# Note: tests/test_port.py checks the port against the official World Models weights, so it needs the official code:
-#   git submodule update --init   (it lives in .claude/references/WorldModelsExperiments)
+# Note: tests/test_port.py checks the port against the official World Models weights; the official CarRacing code and
+# weights are kept in .claude/references/WorldModelsExperiments (a copy of the carracing part of the public repository).
 
 # Work from the project root (the folder above this one).
 cd "$(dirname "$0")/.."

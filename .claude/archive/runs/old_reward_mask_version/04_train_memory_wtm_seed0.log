@@ -1,3 +1,0 @@
-[2026-11-20 21:06:54] training wtm memory on cuda:0: 950 training episodes, 50 held-out episodes
-[2026-11-20 21:12:33] step 100/4000 loss 0.9597 state 0.6846 reward 0.2752, 5.6 min
-[2026-11-20 21:17:49] step 200/4000 loss 0.8589 state 0.5831 reward 0.2758, 10.9 min

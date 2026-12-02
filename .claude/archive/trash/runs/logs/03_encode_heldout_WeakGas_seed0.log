@@ -1,3 +1,0 @@
-[2026-11-20 22:08:33] encoding on device cuda:0
-[2026-11-20 22:08:34] saved /home/pmehrotra3/world_theory_models/runs/pilot/shared/0/series_heldout_WeakGas.npz: mu shape (20, 1000, 32), held-out episodes 20, mu mean 0.0383, mu std 0.5274, mean sigma 0.7634
-[2026-11-20 22:08:34] DONE

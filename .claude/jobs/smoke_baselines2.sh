@@ -13,7 +13,7 @@ for A in dreamerv3_official tdmpc2_official; do
 done
 echo "== adapt tdmpc2_official ($(date +%H:%M:%S))"
 taskset -c 0-31 $PY scripts/07_adapt.py --env cheetah_run --algo tdmpc2_official --run-name smoke_tdmpc2_official --change Swap03 \
-  --experiment-config cluster/experiment_smoke_cheetah_run.yaml --skip-returns 2>&1 | grep "ROUND\|DONE\|FAILED\|Error\|error" | tail -n 8
+  --experiment-config .claude/jobs/experiment_smoke_cheetah_run.yaml --skip-returns 2>&1 | grep "ROUND\|DONE\|FAILED\|Error\|error" | tail -n 8
 echo "== fair test ($(date +%H:%M:%S))"
 taskset -c 0-31 $PY scripts/08_fair_test.py --env cheetah_run --change Swap03 --workers 8 \
   --extra-runs smoke_dreamer_style:dreamer_style,smoke_tdmpc2_official:tdmpc2_official --output-folder smoke_baselines 2>&1 | tail -n 2

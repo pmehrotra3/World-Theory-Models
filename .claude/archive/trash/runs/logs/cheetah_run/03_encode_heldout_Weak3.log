@@ -1,3 +1,0 @@
-[2026-11-24 07:03:37] encoding on device cuda:1
-[2026-11-24 07:03:38] saved /home/pmehrotra3/world_theory_models/runs/cheetah_run/shared/0/series_heldout_Weak3.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean 0.0143, mu std 0.3944, mean sigma 0.7868
-[2026-11-24 07:03:38] DONE

@@ -1,4 +1,0 @@
-[2026-11-21 20:29:07] evaluating wtm on 4 episodes of CarRacingWM-v0
-[2026-11-21 20:29:15] evaluated 4/4 episodes in CarRacingWM-v0, mean return so far -66.1
-[2026-11-21 20:29:15] EVAL RESULT wtm policy.pt (memory.pt, mean actions) in CarRacingWM-v0: mean return -66.1 +- 15.0 over 4 episodes
-[2026-11-21 20:29:15] DONE

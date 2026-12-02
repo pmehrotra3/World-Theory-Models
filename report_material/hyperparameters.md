@@ -37,6 +37,9 @@ stage files under `configs/<task>/stages/` hold the ablation and sensitivity var
 | Continue from the previous round | both models may start from the previous round's adapted model if its held-out error is lower | same for both |
 | Spare rules at repair | one per motor | so every motor can get a new rule |
 | Hedged start (test only) | every motor gain 0.5 before any data | tested at n = 0 only (`prior05`) |
+| Early stopping (retrains, 2 Dec) | the checkpoint with the lowest held-out loss is kept (`--keep-best`, checked every 250 steps) | the WTM's held-out loss rose after step 1,500 on hopper and walker; applied to every memory trained from then on |
+| Multi-step loss (retrains, 2 Dec) | 10-step open-loop rollout loss, weight 1, 8 start frames per batch, for BOTH memories on hopper and walker (`stages/*_ms.yaml`) | against the 10-step drift of the base-model check; selected on the normal world only |
+| Shared settings table (retrains, 2 Dec) | one settings row for every training episode instead of one per episode (`shared_theta`) | all training episodes are the same world, so a per-episode table only memorises episodes |
 
 ## Rounds, repeats and the fair test
 
@@ -45,7 +48,8 @@ stage files under `configs/<task>/stages/` hold the ablation and sensitivity var
 | Rounds | n = 0, 1, 5, 20, 50, 100 transitions of random exploration, then 1, 5 and 20 whole random episodes (≈ 500, 2,500, 10,000); CarRacing stops at 100 | fixed before the runs; the same episode seeds for both models |
 | Repeats | 3 per model and world (different exploration random numbers); cheetah also a second training run on another machine | the report's bands and spread tables |
 | Fair test | 20 fixed episodes per changed world (seeds 950,000+), 10-step open-loop rollouts from every 10th frame, mean over episodes and starts; a second score on the adaptation held-out set | one measure for every model, independent of each model's own loss |
-| Worlds | 10 per task: 5 one-motor changes (dead, weak, swapped, reversed, background) and 5 massive ones (half the motors dead, all weak, sides swapped, all reversed, gravity or damping); CarRacing its 8 pedal/steering/grip changes | the user's requirement that massive changes be included |
+| Worlds | 10 per task: 5 one-motor changes (dead, weak, swapped, reversed, background) and 5 massive ones (half the motors dead, all weak, sides swapped, all reversed, gravity or damping); CarRacing: 7 main worlds (pedals crossed, gas dead, steering reversed, steering stuck right or left, gas stuck on, steering dead) plus 5 subtle ones in the appendix | the user's requirement that massive, visible changes be included |
+| CarRacing test episodes | the fair test's 20 matched episodes use a "driving" policy (gas in [0.3, 1], no brake, random steering) | with uniformly random pedals the car crawls and "nothing changes" passes the test; the MuJoCo tasks keep uniformly random actions |
 
 ## The baselines (added 1 December; `configs/<task>/baselines.yaml`, `algorithms/baselines/`)
 

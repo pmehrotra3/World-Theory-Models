@@ -1,4 +1,0 @@
-[2026-11-24 07:22:45] encoding on device cuda:0
-[2026-11-24 07:22:47] encoded 100/100 episodes
-[2026-11-24 07:22:48] saved /home/pmehrotra3/world_theory_models/runs/walker_walk/shared/0/series_normal.npz: mu shape (100, 500, 32), held-out episodes 20, mu mean -0.0193, mu std 0.5572, mean sigma 0.7357
-[2026-11-24 07:22:48] DONE

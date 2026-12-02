@@ -1,7 +1,0 @@
-[2026-11-21 20:28:49] CMA-ES in the real env for wtm: population 8, 4 episodes per candidate, 2 generations, 8 workers
-(4_w,8)-aCMA-ES (mu_w=2.6,w_1=52%) in dimension 867 (seed=1, Sat Nov 21 20:28:49 2026)
-[2026-11-21 20:28:57] generation 1/2: population mean return 9.1, best 21.3, mean episode length 200, 8 s (0.1 min total)
-[2026-11-21 20:29:06] EVAL generation 2: mean solution on 8 episodes = 9.4 (best so far 9.4)
-[2026-11-21 20:29:06] generation 2/2: population mean return 4.7, best 16.2, mean episode length 200, 8 s (0.3 min total)
-[2026-11-21 20:29:06] best CMA-ES controller: 9.4 -> saved as policy.pt
-[2026-11-21 20:29:06] DONE

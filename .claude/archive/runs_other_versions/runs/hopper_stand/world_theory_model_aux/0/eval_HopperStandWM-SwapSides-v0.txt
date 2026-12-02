@@ -1,5 +1,0 @@
-episodes 100
-mean_return 4.211813576892079
-std_return 7.898654380198258
-min_return 0.0
-max_return 36.24114543905553

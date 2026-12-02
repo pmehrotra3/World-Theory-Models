@@ -1,3 +1,0 @@
-[2026-11-24 07:23:01] encoding on device cuda:0
-[2026-11-24 07:23:01] saved /home/pmehrotra3/world_theory_models/runs/walker_walk/shared/0/series_heldout_Flip0.npz: mu shape (20, 500, 32), held-out episodes 20, mu mean -0.0124, mu std 0.5562, mean sigma 0.7373
-[2026-11-24 07:23:01] DONE

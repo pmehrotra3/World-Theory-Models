@@ -1,7 +1,0 @@
-[2026-11-21 08:30:19] adding 3 episodes from runs/smoke/wm/0/series_round1.npz
-[2026-11-21 08:30:19] initialised the weights from runs/smoke/wm/0/memory.pt
-[2026-11-21 08:30:19] training wm memory on cuda:0: 953 training episodes, 50 held-out episodes
-[2026-11-21 08:30:21] held-out at step 20: loss 1.1471 state 0.9708 reward 0.1763
-[2026-11-21 08:30:21] SPEED PROBE: R^2 from [z, h] = 0.6835, R^2 from z alone = 0.3612
-[2026-11-21 08:30:21] saved /home/pmehrotra3/world_theory_models/runs/smoke/wm/0/memory.pt
-[2026-11-21 08:30:21] DONE

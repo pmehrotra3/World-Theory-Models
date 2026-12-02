@@ -1,3 +1,0 @@
-[2026-11-21 09:12:43] encoding on device cuda:0
-[2026-11-21 09:12:44] saved /home/pmehrotra3/world_theory_models/runs/pilot/wtm_fresh_noise/0/series_round1.npz: mu shape (20, 1000, 32), held-out episodes 0, mu mean 0.0149, mu std 0.5113, mean sigma 0.7568
-[2026-11-21 09:12:44] DONE

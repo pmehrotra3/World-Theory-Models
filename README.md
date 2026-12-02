@@ -86,10 +86,10 @@ The whole study ran on an HTCondor pool; the submit files and job scripts are in
 | `algorithms/world_theory_model/` | the World Theory Model and its repair (the search over theory edits) |
 | `algorithms/baselines/` | the other rivals: DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official DreamerV3 and TD-MPC2 world models, all over the same latents (`third_party/` holds the vendored official code, MIT) |
 | `envs/` | one folder per task: its normal world and its changed worlds |
-| `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity and ablation variants (held-out gate 0/5/10%, no fine-tune, no re-link, no settings edit, no knobs, stricter edits, hedged start, early-stopping retrains) |
+| `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity, ablation and retraining variants (see `configs/README.md`) |
 | `tests/` | the tests |
-| `cluster/` | HTCondor submit files, job scripts and container recipes |
-| `report_material/` | results: tables, data file, the raw CSVs, filmstrips, hyper-parameters, findings |
+| `cluster/` | HTCondor submit files, job scripts and container recipes (see `cluster/README.md`) |
+| `report_material/` | the results: tables, data file, the raw CSVs, the filmstrips, hyper-parameters, findings (see its README) |
 | `runs/` | made by the scripts, not in git: one folder per run name, then per task |
 
 The two algorithm folders share no code on purpose, so each can be read on its own.

@@ -8,7 +8,6 @@ Everything here comes from the fair-test CSVs under `runs/<task>/matched_normal/
 | `tables.md` | every table: summary over tasks (both held-out sets), per task the mean error at every n, per world at n = 20 and 500, steps to recover, repeat spread, the cheetah replicate |
 | `report_data.json` | the same numbers as one data file (per task: `ns`, `worlds`, `sets.matched` / `sets.official` with `mean`, `per_world`, `recover`, `repeats`, `small_massive`) |
 | `figures/rounds/` | **the filmstrips to use**: one per world for every task (58), `<task>_filmstrip_<world>_n0-20-500_push<motors>.png` (CarRacing `n0-20-100`): row 1 the real world, then World Models after 0 / 20 / 500 transitions, then the WTM after 0 / 20 / 500; the changed motor held at full command (all motors for massive and background changes) from frame 120 of held-out episode 0, 60 steps, every tenth frame, 4x size, no error rows |
-| `figures/` (top level) | the earlier strips (two rounds per strip, some with error rows); kept for reference |
 | `hyperparameters.md` | every setting with its value and how it was chosen; which ones the ablation and sensitivity runs vary |
 | `AI_USAGE_draft.md` | a draft of the AI-usage statement, for the author to edit |
 | `findings.md` | the findings in words: the claim, where it holds, where it does not, what the tests of the shortfalls showed |

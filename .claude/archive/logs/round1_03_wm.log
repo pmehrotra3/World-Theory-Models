@@ -1,3 +1,0 @@
-[2026-11-21 09:12:43] encoding on device cuda:0
-[2026-11-21 09:12:44] saved /home/pmehrotra3/world_theory_models/runs/pilot/wm/0/series_round1.npz: mu shape (20, 1000, 32), held-out episodes 0, mu mean -0.0022, mu std 0.5055, mean sigma 0.7622
-[2026-11-21 09:12:44] DONE

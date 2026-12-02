@@ -21,3 +21,7 @@ runs/**/retrain/**/*.pt
 # Every run folder (data, models, results): kept on the machines, not in git; the result CSVs are copied to
 # report_material/csv/ by hand when the report is made.
 runs/
+# Earlier phases of the work (code, job scripts, figures): kept on disk, not in the repository.
+.claude/archive/
+# Things taken out of the repository but not deleted.
+trash/
