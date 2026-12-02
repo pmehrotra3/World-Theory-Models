@@ -6,7 +6,7 @@ One folder per task. In each:
 |---|---|
 | `experiment.yaml` | the task: environment id, data collection, the changed worlds, the adaptation rounds, the fair test |
 | `world_models.yaml` | the MDN-RNN (the official World Models sizes and training recipe) and its fine-tuning |
-| `world_theory_model.yaml` | the World Theory Model: its sizes, training recipe and the repair (the search over theory edits) |
+| `world_theory_model.yaml` | the World Theory Model: its sizes, training recipe and the repair (the search over theory edits); the car's file also holds the fit bounds (`theta_bound`, gain and offset ranges, `command_low` / `command_high`), the rollout guard (`rollout_guard*`) and the training-world check (`normal_guard*`) |
 | `baselines.yaml` | the five rivals (one folder each under `algorithms/`): the shared recipe plus one section per model |
 | `stages/` | the variants of the ablation, sensitivity and retraining runs (below) |
 

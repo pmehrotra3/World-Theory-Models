@@ -1,27 +1,34 @@
-# Report material (prepared 1 December 2026)
+# Report material (final, 2 December 2026)
 
-Everything here comes from the fair-test CSVs under `runs/<task>/matched_normal/` (CHTC, 3 adaptation repeats) and
-`runs/cheetah_run/matched_normal_faistos/` (the independent cheetah replicate). Nothing is typed in by hand.
+Everything here comes from the fair-test CSVs under `runs/<task>/matched_normal/` (the five MuJoCo tasks),
+`runs/carracing/matched_official/` (CarRacing; the official data-collection controller drives the exploration and the test
+episodes), `runs/<task>/base_check/` (the normal world itself), `runs/cheetah_run/matched_normal_faistos/` (the
+independent cheetah replicate) and the sweep folders (`matched_sens`, `matched_n0`). Copies of every CSV are in `csv/`.
+Nothing is typed in by hand.
 
 | File | What it is |
 |---|---|
-| `tables.md` | every table: summary over tasks (both held-out sets), per task the mean error at every n, per world at n = 20 and 500, steps to recover, repeat spread, the cheetah replicate |
-| `report_data.json` | the same numbers as one data file (per task: `ns`, `worlds`, `sets.matched` / `sets.official` with `mean`, `per_world`, `recover`, `repeats`, `small_massive`) |
-| `figures/rounds/` | **the filmstrips to use**: one per world for every task (58), `<task>_filmstrip_<world>_n0-20-500_push<motors>.png` (CarRacing `n0-20-100`): row 1 the real world, then World Models after 0 / 20 / 500 transitions, then the WTM after 0 / 20 / 500; the changed motor held at full command (all motors for massive and background changes) from frame 120 of held-out episode 0, 60 steps, every tenth frame, 4x size, no error rows |
-| `hyperparameters.md` | every setting with its value and how it was chosen; which ones the ablation and sensitivity runs vary |
+| `findings.md` | the findings in words: the claim, where it holds, the five rivals, the hopper and walker fix, the car's drastic worlds and honest losses, the sweeps |
+| `tables.md` | every table: summary over tasks (both held-out sets), per task the mean error of all 8 models at every n (hopper and walker also the multi-step and early-stopped memories), per world at n = 20 and 500 (car: n = 20), steps to recover, repeat spread, the cheetah replicate, the sensitivity and ablation variants, the base-model check, the hedged start |
+| `report_data.json` | the same numbers as one data file (per task: `ns`, `worlds`, `main_worlds`, `sets.matched` / `sets.official` with `mean`, `per_world`, `recover`, `repeats`; plus `cheetah_faistos`, `variants`, `base`, `hedged`) |
+| `csv/<task>/<folder>/` | the raw fair-test CSVs behind every number (one row per model, repeat, n and held-out set) |
+| `figures/rounds/` | **the filmstrips to use**: one per world for every task (57): `<task>_filmstrip_<world>_n0-20-500_push<motors>.png` (CarRacing `carracing_filmstrip_<world>_n0-20-100_push<pedals>.png`): row 1 the real world, then World Models after 0 / 20 / 500 transitions (car 0 / 20 / 100), then the WTM; the changed motor held at full command (all motors for massive and background changes) from frame 120 of held-out episode 0, 60 steps, every tenth frame, 4x size, no error rows |
+| `hyperparameters.md` | every setting with its value and how it was chosen, including the car's bounds and guards and the five baselines |
 | `AI_USAGE_draft.md` | a draft of the AI-usage statement, for the author to edit |
-| `findings.md` | the findings in words: the claim, where it holds, where it does not, what the tests of the shortfalls showed |
-| Results page | https://claude.ai/artifact/GYdZUsRk2vXThTf9wDP6UX (interactive charts of the same data, private until shared) |
+| Results page | https://claude.ai/artifact/GYdZUsRk2vXThTf9wDP6UX (interactive charts of the same data for all 8 models and 6 tasks, the 57 strips, the shortfalls, the sweeps; private until shared) |
 
-Everything is in: the main comparison on six tasks, the sensitivity sweep (held-out gate 0 / 2 / 5 / 10%), the ablations
-without re-link, without settings, without fine-tune and without the motor knobs, the stricter-edit test on hopper and
-cheetah, and the hedged-start test at n = 0. Nothing is missing: the last sweep run (cheetah, 0% gate, HeavyGravity,
-12 hours) came in on 1 December at 12:15 CST and its fair test is included.
+Everything is in: the main comparison on six tasks with 3 adaptation repeats (8 models: World Models, the WTM with and
+without knobs, DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 RSSM, official TD-MPC2); the hopper and
+walker multi-step and early-stopped memories; CarRacing with the 7 main worlds (4 drastic ones) and 5 subtle worlds; the
+sensitivity sweep (held-out gate 0 / 2 / 5 / 10%); the ablations without re-link, without settings, without fine-tune
+and without the motor knobs; the stricter-edit test; the hedged start at n = 0; the base-model check. The last fair tests
+(walker, hopper and the car, all models) came in on 2 December at about 15:00 CST.
 
 ## How to regenerate
 
     # on the laptop, after copying new fair-test results into runs/<task>/<folder>/ (cluster/collect_results.sh)
     python3 scripts/12_report_data.py "<project root>" report_material/report_data.json
     python3 scripts/13_report_tables.py report_material/report_data.json report_material/tables.md
-    # the raw CSVs behind every number are copied to report_material/csv/<task>/<folder>/
-    # filmstrips (on the server, needs the run folders): scripts/11_filmstrip.py --help; .claude/jobs/strips_rounds.sh makes all 58
+    # then copy runs/<task>/<folder>/*.csv to report_material/csv/<task>/<folder>/
+    # filmstrips (on the server, needs the run folders): scripts/11_filmstrip.py --help;
+    #   .claude/jobs/strips_rounds.sh makes the 50 MuJoCo strips, .claude/jobs/strips_car_official.sh the 7 car strips

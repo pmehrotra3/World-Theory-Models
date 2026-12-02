@@ -42,6 +42,12 @@ dead, steering reversed or weak, low grip, two at once). They are defined in `en
   that predicts that nothing changes.
 - Fine-tuning uses the same learning rates and the same held-out acceptance rule for both memories; both may continue
   from their last adapted model if it predicts held-out transitions better.
+- Five more rivals (`algorithms/dreamer_style`, `tdmpc2_style`, `rim_style`, `dreamerv3_official`, `tdmpc2_official`)
+  are trained on the same latents with the same recipe and adapt by fine-tuning under the same rule.
+- CarRacing explores after the change, and is tested, with the official World Models data-collection controller (the
+  policy that made the training data); every episode has its own random track, so the fair test scores every model on
+  the same 20 fixed episodes. The World Theory Model's edits on the car are bounded, keep each pedal in its range, and
+  must pass a rollout guard and a training-world check (see `report_material/hyperparameters.md`).
 
 The results, tables, figures and the settings of every run are in `report_material/` (see its README).
 

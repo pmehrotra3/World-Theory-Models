@@ -1,64 +1,9 @@
 # PROGRESS
 
-## RUNNING JOBS (faistos, 2026-11-25 18:24 CST) - READ FIRST
-- CHTC car WTM redo #2 (adapt_carwtm.sub, 72 jobs: WTM + noknobs x 12 worlds x 3 repeats) with the fit bounds and the
-  offset knobs; the unbounded outputs sit in outputs/adapt/carracing_unbounded/. Then fair_car_official.sub (12), strips,
-  tables/page.
-- CHTC car redo (cluster 9143695, 108 jobs: 12 worlds x WM/WTM/noknobs x 3 repeats, official exploration): outputs/adapt/
-  carracing/<world>/ (old uniform-exploration results moved to outputs/adapt/carracing_uniform/). A watcher submits
-  fair_car_official.sub (12 jobs -> matched_official) when all 108 are in; then collect, stage round memories to faistos,
-  strips_carnew-style regeneration of the 7 main car strips, tables/page.
-- CHTC wtm_kb adaptations (clusters 9143408 hopper, 9143409 walker; 30 each). CHTC multi-step retrains (train_ms.sub:
-  wtm_ms + wm_ms on hopper and walker, --keep-best, rollout loss weight 1 / horizon 10 / 8 starts): then base check with
-  --extra-runs wtm_ms,wm_ms; if the WTM gap closes, adapt both ms memories (make_jobs_extra kind to add).
-- CHTC car new worlds: 27 adaptations DONE (0 failed); fair tests running (cluster 9143505, fair_carnew.sub -> matched_normal).
-  Then: collect, stage round 0/20/100 memories of the 3 worlds to faistos, .claude/jobs/strips_carnew.sh, tables/page with
-  car main set = SwapPedals NoGas FlipSteer StuckRight AlwaysGas NoSteer (subtle 5 in the appendix).
-- CHTC baseline trainings (cluster 9143178, 30 GPU jobs, corrected code; dreamer-type ones take ~3 h): outputs/train/
-  run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, condor_submit adapt_baselines_<task>.sub (lists made by
-  make_jobs_extra.sh; 900 jobs), then make_jobs_extra.sh <task> fair -> fair_all_<task>.sub (writes matched_normal).
-- CHTC wtm_kb retrains (cluster 9143155, hopper + walker, fixed 04): then base check (base_fix.sub needs the run files
-  back in inputs/), and if better: make_jobs_extra.sh <task> kb -> adapt_kb_<task>.sub (60 jobs), fair_all.
-- CHTC base check (cluster 9141695 after a pickling fix, 6 jobs, base.sub/run_base.sh/base_check.py): both trained memories scored on the UNCHANGED
-  normal world (official held-out + 20 matched episodes) -> outputs/base/base_<task>.tar.gz. Shows the hopper/walker base gap.
-- CHTC WTM retrain variants (cluster 9141693, 6 GPU jobs, train_fix.sub, train_jobs_fix.txt): hopper and walker x
-  {wtm_kb: keep best held-out checkpoint; wtm_kb_wd: + weight_decay 1e-4; wtm_kb_slow: lr 3e-4, 8000 steps}; outputs/train/
-  run_<task>_wtm_kb*.tar.gz. Pick by normal-world held-out only (base check with --extra-runs), then adapt + fair test.
-- mild_cheetah.sh (PID 2828494, log runs/logs/mild_cheetah.log, end "ALL DONE (mild_cheetah)"): the paper's one-motor worlds Disable0,
-  Weak3, Swap03 (+relink-first), Flip0, LowFriction; WM and main WTM, fixed code; old mild results archived; then 11.
-- stages123.sh (PID 3501214, restarted 19:55 CST after the test fix, log runs/logs/stages123.log, tests in runs/logs/stages123_pytest.log, end "ALL DONE (stages123)"):
-  stages 1-3 on cheetah, 10 at once, prediction only, then 08_fair_test.py. Started 19:45 CST after code sync.
-- s1_split.sh (PID 3769481, started 2026-11-27 05:13 CST, log runs/logs/s1_split.log, end "ALL DONE (s1_split)"): stage 1 split,
-  s1a spare+repeated new rules, s1b joint settings alone, s1c joint settings + relink first; 10 worlds x 3, up to 30 at once;
-  then waits for stages123 and s3_redo and runs the fair test of all stages (logs 08_fair_test_all_<change>.log).
-- practice.sh and noise.sh FINISHED 2026-11-28 (see LOG).
-- physics.sh FINISHED 2026-11-28 19:31 UTC (see LOG).
-- carracing_data.sh FINISHED 05:56 UTC (series_normal1000 148M + 6 held-out sets). (was: PID 716139, log runs/logs/carracing_data.log, end "ALL DONE (carracing_data)"):
-  1000 CarRacing normal-world episodes + series_normal1000.npz + 6 missing held-out sets; then stage shared_carracing.tar.gz -> CHTC,
-  submit train_jobs_carracing.txt (train.sub with that list), the watcher does the rest.
-- normal_data_envs.sh FINISHED 19:41 UTC: series_normal1000.npz for walker (96M), hopper (84M), finger (68M), reacher; all on CHTC.
-- CHTC (ssh chtc = ap2002.chtc.wisc.edu, HTCondor; files in chtc:~/wtm, local copies .claude/chtc/; condor_q to watch):
-  image wtm-cpu.sif OK (585 MB); SMOKE TEST PASSED 19:42 UTC (07 ran with OSMesa, DONE). Layout: inputs/run_<task>_<name>.tar.gz,
-  outputs/train/, outputs/adapt/<task>/<change>/out_<task>_<name>_<change>_r<k>.tar.gz, outputs/fair/. WATCHER chtc_watch.sh
-  (PID 414227 on ap2002, restarted 22:25 UTC, releases memory-held jobs, log ~/wtm/jobs/watch.log): submits each task's 90 adaptation jobs when its 2 memories are in
-  outputs/train, cheetah's 60 WTM jobs when inputs/run_cheetah_run_world_theory_model_normal.tar.gz appears (copy it from
-  faistos when normal.sh's WTM memory is done), and each task's 10 fair tests when 90 results are back. Clusters: 9119192 GPU
-  cheetah WTM (backup); 9119320 6 GPU trainings walker/hopper/finger; 9119328 2 GPU trainings reacher; 9119335 30 cheetah WM
-  adaptation jobs. TODO by hand: cheetah WTM run tar -> chtc inputs; collect results (outputs/fair) when done.
-- normal_noknobs.sh FINISHED 2026-12-01 01:57 UTC (cheetah no-knobs replicate + fair test, faistos; local matched_normal_faistos).
-- Older notes (finished chains):
-- USER INSTRUCTION: altered worlds must be MASSIVE changes, and adaptation runs ONLY in those. Rule: a change is massive
-  if it alters >= 60% of the normal 5-step motion (same state, same actions). Per task one per repair type:
-  DisableHalf (unlink), WeakAll (settings), SwapSides (re-link), FlipAll (new rules), HeavyGravity or HugeDamping
-  (background). Old mild worlds (Weak3, LowFriction, Disable*, Swap0x, Flip0) stay registered; cheetah and walker have
-  finished old results in runs/*/phase2 (kept), no new adaptation is done there.
-- Chains (.claude/jobs, logs runs/logs/<name>.log): heldout2 (PID 1198820) collects the new held-out sets;
-  controller2 (1208404): evaluations + remaining controllers (60 workers), retraining last; adapt2 (1208479): 07 in the
-  massive worlds (3 jobs x 8 workers) + 08 + 11 per env; redo_reacher (1130500). Old chains were stopped: controller,
-  adapt, matched, reverse_stream, fill_gap are over. Hopper's normal-WTM controller (PID 1026132) was already running.
-  End markers: "ALL DONE (heldout2)", "ALL CONTROLLERS DONE", "ALL DONE (controller2)", "ALL DONE (adapt2)",
-  "redo finished" (reacher). Core limit 100.
-- Each task's old phase2/<old change> folders of walker and cheetah must be kept.
+## RUNNING JOBS (2026-12-02 23:30 UTC) - READ FIRST
+- NONE. Everything is done and final: all CHTC adaptation runs and fair tests are in, archived on the laptop
+  (trash/chtc_archive/) and removed from the AP; the report material and the results page (version 21) are final.
+  Nothing runs on faistos or CHTC. The user writes the report and slides from report_material/.
 
 ## MUJOCO TASKS (2026-11-24) - user said "yes sure this works, build everything"; CPU LIMIT NOW 100 CORES
 - One self-contained folder per environment (user instruction): envs/{carracing,cheetah_run,walker_walk,hopper_stand,
@@ -321,6 +266,63 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 23:30 UTC — EVERYTHING DONE AND FINAL. Walker, hopper and car all-models fair tests landed (10 + 10 + 12
+  outputs), collected into runs/. Matched set, 3 repeats: hopper single-step WTM 11.25 vs WM 9.76 (n=20), 8.01 vs 9.55
+  (n=500); multi-step pair 6.84 vs 8.95, 4.98 vs 8.98 (10/10 worlds). Walker single-step 6.89 vs 5.28, 6.29 vs 5.20
+  (loss); multi-step 4.08 vs 5.21, 3.81 vs 5.27 (7/10). Car (7 main worlds) 7.16 vs 8.75 (n=20), 6.21 vs 9.05 (n=100);
+  rivals never adapt faster; TD-MPC2-style level on the car mean from a better start. One car StuckLeft repeat kept a
+  bad fine-tune at n=5 (10.5 -> 77.6, replaced at n=20); reported in findings.md and on the page. Archived the last
+  adapt outputs (walker 330, hopper 330, car 6th run 288 in trash/chtc_archive/outputs/adapt_car_final/, 136 fair
+  tars), byte counts equal, then removed them from the AP (3.3 GB left). Report rebuilt from the final CSVs:
+  report_data.json, tables.md (car heading now says 7 main worlds of 12), findings.md rewritten, READMEs,
+  hyperparameters.md, configs/README.md, CSV copies; page published as version 21 (final text, 57 strips, all 8 models
+  plus the multi-step memories). Synced to faistos. One commit. Nothing is running anywhere. Next: nothing; the user
+  writes the report and slides from report_material/.
+- 2026-12-02 20:45 UTC — cheetah fair-all DONE and collected (10 worlds, 8 models x 3 repeats). Mean 10-step error at
+  n=0/20/500: WTM 11.26/4.36/2.26, noknobs 11.26/6.55/3.30, WM 11.25/11.28/11.34, Dreamer-style 15.45/16.54/8.83, DreamerV3
+  15.78/16.02/8.76, TD-MPC2 12.68/15.52/13.10, TD-MPC2-style 16.35/18.17/9.83, RIM 12.52/12.62/10.29. Cheetah adapt
+  folder archived (240 = 240) and removed from the AP. Still running: car all-models 4 left, walker 8 left (2 in),
+  hopper 10. AP 35 GB. Next tick: collect the rest; when all are in, the final report pass.
+- 2026-12-02 20:15 UTC — finger and reacher fair-alls DONE (10 worlds, 8 models x 3 repeats each) and collected. Mean
+  10-step error over worlds and repeats at n=20: finger WTM 1.91 (n=0 8.34) vs WM 6.91, Dreamer-style 9.44, DreamerV3
+  9.37, TD-MPC2 11.54, TD-MPC2-style 28.13, RIM 5.35; reacher WTM 7.21 (n=0 17.47) vs WM 27.91, Dreamer-style 18.03,
+  DreamerV3 17.83, TD-MPC2 23.64, TD-MPC2-style 17.78, RIM 16.41. Their adapt folders archived (240 = 240 files) and
+  removed from the AP. Cheetah fair-all 4/10 in, car all-models 12 running, walker/hopper fair-alls submitted (stragglers
+  finished). Car strips (6th run) done on faistos, copied to report_material/figures/rounds/carracing_* (the 5th-run
+  versions kept in runs/carracing/figures_official_run5/).
+- 2026-12-02 19:55 UTC — final car round memories (6th run, repeat 0, WM + WTM, 7 main worlds) staged on faistos from the AP
+  (~/car_final_outputs, unpacked into runs/carracing/*/0/phase2/); strips_car_official.sh started on faistos (log
+  runs/logs/strips_car_official.log, ends "ALL STRIPS DONE"). Output runs/carracing/figures_official/ -> report_material.
+- 2026-12-02 19:45 UTC — car 6th run (guards) fair test collected (matched_official, final car WTM/WM numbers). Means of
+  3 repeats at n=20, WTM vs WM: SwapPedals 0.03 vs 6.07, SwapPedalsWeakSteer 0.03 vs 6.56, NoGas 3.01 vs 7.28 (0.78 vs
+  7.67 at n=100), FlipSteer 2.61 vs 5.52, NoSteer 1.33 vs 3.07, WeakGas 1.80 vs 5.18, WeakSteer 1.78 vs 3.95; losses:
+  StuckRight 12.35 vs 12.19, StuckLeft 13.00 vs 13.02 (9.77 vs 13.02 at n=100), AlwaysGas 16.36 vs 12.64, NoBrake 12.18 vs
+  9.59 (7.97 vs 9.10 at n=100), LowGrip 9.43 vs 9.84. No blow-up left: the worst WTM repeat is StuckLeft r? 19.9 at n=20
+  (2x its start), where the 5th run had 46-311. The guards made the repair more cautious on NoGas at n=20 (3.01 vs 1.89
+  before). Cheetah fair-all fired (9146253); finger 7 running, reacher 10 running, car all-models 8 running; walker/hopper
+  still wait for 1 dv3 straggler each. AP 49.0 GB. Next: collect fair-alls, archive+delete finished tasks' adapt folders,
+  stage the final car memories on faistos for the strips.
+- 2026-12-02 19:15 UTC — tick: 10 running / 36 idle (fair tests starting: car main-runs 7 running), 0 held, AP 48.9 GB.
+  First 6th-run car result (SwapPedals): WTM 0.03/0.04/0.03 at n=20 in all three repeats (WM 5.4/7.6/5.3); noknobs still
+  bumpy (7.08 at n=20 in r2, 4.67 at n=50 in r0, all <= 1.0 by n=100). dv3 stragglers still running (6 h).
+  Next tick: collect finished fair tests.
+- 2026-12-02 18:45 UTC (tick) — 3 running / 44 idle (all four fair tests still waiting for 8-core slots), 0 held, AP 48.9 GB.
+  Cheetah/walker/hopper still 1 dv3 straggler each. Next tick: fair outputs -> collect; check the idle fair jobs if none
+  started.
+- 2026-12-02 18:45 UTC — car 6th run (guards) 72/72, 0 failed -> the waiter submitted the car main-runs fair test
+  (9146173, 12 jobs); car at 288/288 -> fair-all submitted by hand (9146181, 12 jobs; marker was set earlier). Finger and
+  reacher fair-alls fired (9146178, 9146179, 10 jobs each). Cheetah/walker/hopper each wait for ONE dv3 straggler on a
+  slow node (their n=2500 rounds took ~65 min; the last round n=5000 should land 13:00-14:00 CST). AP 48.9 GB.
+- 2026-12-02 18:15 UTC — tick: 30 running / 0 idle, 0 held, AP 48.2 GB (hard 51.2): the remaining 12 dv3 + 18 car WTM
+  outputs add ~1.1 GB, then the fair-alls free the tasks. Removed the superseded inputs/shared_carracing_8worlds.tar.gz
+  (362 MB); re-rsyncing the new non-car adapt outputs and the training outputs (300 MB) to the laptop archive.
+  Finalize: cheetah 239/240, walker 329/330, hopper 328/330, finger 237/240, reacher 235/240, car 270/288 (6th run 54/72,
+  0 failed). Next tick: fair-alls should have fired; archive-then-delete each finished task's adapt folder.
+- 2026-12-02 17:45 UTC — tick: 105 running / 25 idle, 0 held, AP 44.1 GB after removing the archived 5th-run car folder
+  (84 files, verified on the laptop first). Finalize: cheetah 237/240, walker 326/330, hopper 319/330, finger 213/240,
+  reacher 217/240, car 226/288. dv3 118/174, RIM 96/96 (all in), car 6th run 10/72 done, 0 failed; the first logs show
+  no blow-ups (NoGas noknobs r1 0.078->0.027 at n=100), noknobs FlipSteer r1 now only unlinks the steering at n=100
+  (more conservative than before). Next tick: same checks; cheetah's fair-all should fire.
 - 2026-12-02 17:30 UTC — car 5th run (ten-transition rule) fair test collected: no more n=5 blow-ups, but 3 of 36 main
   WTM runs and 3 of 36 noknobs runs still keep one over-fitted edit at n>=20 (FlipSteer r1 n=100: held-out error 0.5->311;
   StuckLeft r1 n=20: rollout 7->46; noknobs AlwaysGas r1 n=20: 1.6->182). The adaptation logs show the gate passing them:

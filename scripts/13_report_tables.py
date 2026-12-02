@@ -71,7 +71,12 @@ for t in ORDER:
     w()
     for test_set in ["matched", "official"]:
         b = task["sets"][test_set]
-        w("### Mean 10-step error over %d worlds, %s set" % (len(task["worlds"]), test_set))
+        # The mean runs over the task's main worlds (CarRacing: the 7 main worlds; its 5 subtle worlds are in the
+        # per-world table only).
+        if len(task["main_worlds"]) == len(task["worlds"]):
+            w("### Mean 10-step error over %d worlds, %s set" % (len(task["worlds"]), test_set))
+        else:
+            w("### Mean 10-step error over the %d main worlds (of %d), %s set" % (len(task["main_worlds"]), len(task["worlds"]), test_set))
         w()
         w("| model | " + " | ".join("n=%d" % n for n in ns) + " |")
         w("|---|" + "---|" * len(ns))
