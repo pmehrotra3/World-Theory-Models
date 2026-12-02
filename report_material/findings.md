@@ -40,7 +40,8 @@ hopper (multi-step) 4.48 vs 8.85, walker (multi-step) 3.79 vs 5.05.
   finger, reacher and the car (SwapPedals 0.03 with knobs against 3.85 without at n = 20). They never hurt. Without
   them the WTM still beats World Models everywhere it does with them (cheetah 6.55 vs 11.28 at n = 20, finger 3.38 vs
   6.91, reacher 10.95 vs 27.91, car 7.63 vs 8.75).
-- The result replicated: a separately trained cheetah WTM on a second machine gave the same shape (3.9 vs 10.7 at
+- The result replicated: the whole cheetah adaptation and fair test were also run on a second machine (the same
+  trained memories, independent exploration random numbers and test episodes) and gave the same shape (3.9 vs 10.7 at
   n = 20, 9 of 10 worlds).
 
 ## The five further rivals (same latents, same training recipe, same fine-tuning rule, 3 repeats)
@@ -138,12 +139,37 @@ are made at n = 20 and n = 100. All of this is in `hyperparameters.md`.
 - **Hopper is not a repair-settings problem.** None of the variants moves hopper's single-step mean by more than 0.2 at
   any n; the multi-step memory does (above).
 
+## How good each model was before anything changed
+
+The normal-world check was run for every trained memory in one pass (all models on the same 20 new normal-world
+episodes; `tables.md`, "Base-model check, every model"; `csv/<task>/base_check_all/`). 10-step error, matched set:
+
+| task | WTM | World Models | DreamerV3-style | TD-MPC2-style | RIM-style | DreamerV3 official | TD-MPC2 official | nothing changes |
+|---|---|---|---|---|---|---|---|---|
+| Cheetah | **1.83** | 2.12 | 3.31 | 3.43 | 10.63 | 4.49 | 11.72 | 18.47 |
+| Finger | **3.26** | 4.95 | 4.75 | 4.09 | 6.57 | 4.94 | 6.30 | 7.58 |
+| Reacher | **8.03** | 17.98 | 15.22 | 11.21 | 16.91 | 18.50 | 17.49 | 21.38 |
+| CarRacing | **3.49** | 5.52 | 4.89 | 3.89 | 4.59 | 4.78 | 6.90 | 8.58 |
+| Hopper | 11.49 | **7.07** | 9.34 | 8.76 | 10.80 | 9.33 | 11.63 | 14.80 |
+| Walker | 11.03 | **5.50** | 8.73 | 9.69 | 8.57 | 9.54 | 10.18 | 10.69 |
+| Hopper, multi-step memories | **5.58** | 5.98 | | | | | | |
+| Walker, multi-step memories | **5.57** | 5.70 | | | | | | |
+
+So on cheetah, finger, reacher and the car the WTM is already the best predictor of the world it was trained on, and
+the adaptation results above start from that; on hopper and walker its single-step memory is the worst of the eight,
+which is the loss explained in the previous section, and the multi-step memory is the best. The rivals' memories sit
+between the two main ones everywhere except RIM-style and the official TD-MPC2 dynamics, which are the weakest base
+models on four tasks. (The numbers here were measured on the lab server in one pass and differ by a few percent from the
+CHTC base check of the two main memories in the previous section, because the two machines render slightly different
+test episodes; the ordering is the same.)
+
 ## The baselines, honestly
 
 World Models in the strict setting barely adapts at all: in most worlds its error after 10,000 transitions equals its
 error before any data, because the fine-tune rarely passes the held-out check (the same protocol under which the
-randomised-world World Models adapted well). A second training run of the cheetah World Model did adapt (2.4 at
-n = 10,000 against 10.8 for the CHTC copy): its adaptation is fragile. Both copies are reported. The five further
+randomised-world World Models adapted well). In the second-machine run of cheetah the same World Model memory did
+adapt (2.4 at n = 10,000 against 10.8 on CHTC, where its fine-tunes failed the held-out check): its adaptation is
+fragile and depends on the exploration it happens to get. Both runs are reported. The five further
 rivals adapt no faster, and the compact Dreamer and TD-MPC2 models need whole episodes to get below their start. Every
 rival starts from its own memory, so their n = 0 errors differ from World Models'; the comparison that matters is how
 far each gets from its own start with the same transitions.

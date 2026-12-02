@@ -1,0 +1,17 @@
+algo,edit_order,n,test_set,error_step1,error_mean1to10,error_mean1to30,accuracy_step1,accuracy_mean1to10
+nothing_changes,none,0,official,0.90786606,9.705739,18.603962,0.764079,0.5670197
+nothing_changes,none,0,matched,0.82026774,8.577517,16.947546,0.77582234,0.56838
+world_models_normal,none,0,official,4.6235056,5.719779,8.5794325,0.37483552,0.3452204
+world_models_normal,none,0,matched,4.4663663,5.521506,7.897154,0.3885691,0.35835528
+world_theory_model_normal,none,0,official,0.46230903,4.0106936,10.354304,0.8404934,0.6428322
+world_theory_model_normal,none,0,matched,0.4969863,3.4884293,8.411155,0.8432566,0.6403619
+dreamer_style_normal,none,0,official,0.5729571,5.2108693,14.740507,0.805625,0.5727533
+dreamer_style_normal,none,0,matched,0.59379387,4.893016,12.390435,0.8131579,0.5890296
+tdmpc2_style_normal,none,0,official,0.4682279,4.0976315,11.209424,0.8363816,0.62258554
+tdmpc2_style_normal,none,0,matched,0.50380063,3.8918972,9.475078,0.8404606,0.6230593
+rim_style_normal,none,0,official,0.57399046,4.810421,12.223555,0.81069076,0.5626842
+rim_style_normal,none,0,matched,0.51589626,4.5861063,11.739495,0.81735194,0.5618503
+dreamerv3_official_normal,none,0,official,0.54993486,5.1809797,14.227085,0.8180921,0.56943744
+dreamerv3_official_normal,none,0,matched,0.5727763,4.7793574,12.457302,0.8273849,0.57590467
+tdmpc2_official_normal,none,0,official,0.7721911,7.6259155,17.62457,0.7796711,0.5319704
+tdmpc2_official_normal,none,0,matched,0.7558884,6.8981886,15.968609,0.79350334,0.5443997

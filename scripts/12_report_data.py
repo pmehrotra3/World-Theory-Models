@@ -169,6 +169,20 @@ for task in ["cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reach
                                                           "mean1to10": float(r["error_mean1to10"]),
                                                           "mean1to30": float(r["error_mean1to30"])}
     data["base"][task] = entry
+# The same check for EVERY trained memory (the two main ones, the five rivals and, on hopper and walker, the multi-step
+# and early-stopped memories), run in one pass on the lab server (.claude/jobs/base_check_all.sh), so all models are
+# scored on the same episodes: runs/<task>/base_check_all/Normal.csv.
+data["base_all"] = {}
+for task in ["cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy", "carracing"]:
+    path = os.path.join(root, "runs", task, "base_check_all", "Normal.csv")
+    if not os.path.exists(path):
+        continue
+    entry = {}
+    for r in csv.DictReader(open(path)):
+        entry.setdefault(r["algo"], {})[r["test_set"]] = {"step1": float(r["error_step1"]),
+                                                          "mean1to10": float(r["error_mean1to10"]),
+                                                          "mean1to30": float(r["error_mean1to30"])}
+    data["base_all"][task] = entry
 data["hedged"] = {}
 for task in ["cheetah_run", "hopper_stand", "finger_spin"]:
     folder = os.path.join(root, "runs", task, "matched_n0")

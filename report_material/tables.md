@@ -711,7 +711,7 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | DreamerV3 (official RSSM) | 6.28 | 6.28 | 13.81 | 7.96 | 6.78 | 6.59 |
 | TD-MPC2 (official) | 9.81 | 9.81 | 15.49 | 12.27 | 12.71 | 14.06 |
 
-## Cheetah, independent replicate (faistos, separately trained memories, 1 adaptation repeat), matched set
+## Cheetah, independent replicate (faistos: the same trained memories, adaptation and fair test rerun on a second machine, 1 adaptation repeat), matched set
 
 | model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 | n=500 | n=2500 | n=10000 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -787,6 +787,25 @@ Each variant is compared with the main WTM and World Models on the same worlds (
 | Reacher | official | 8.09 | 15.32 | 4.03 | – | – | – | 0.69 | 14.07 |
 | CarRacing | matched | 0.14 | 3.12 | 0.11 | – | – | – | 0.01 | 3.09 |
 | CarRacing | official | 9.71 | 5.73 | 3.98 | – | – | – | 0.47 | 4.64 |
+
+## Base-model check, every model (the unchanged normal world; one pass on the lab server)
+
+10-step open-loop error of every trained memory on the normal world itself, before any change and any adaptation, all models scored on the same episodes in one run (runs/<task>/base_check_all/). The best model of each row is in bold. The CarRacing matched episodes use the official data-collection controller, as its fair test does.
+
+| task | set | WTM (search + knobs) | World Models | DreamerV3-style | TD-MPC2-style | RIM-style | DreamerV3 (official RSSM) | TD-MPC2 (official) | WTM multi-step | World Models multi-step | nothing changes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cheetah | matched | **1.83** | 2.12 | 3.31 | 3.43 | 10.63 | 4.49 | 11.72 | – | – | 18.47 |
+| Cheetah | official | **0.78** | 1.03 | 1.44 | 1.39 | 5.19 | 2.01 | 4.78 | – | – | 8.04 |
+| Walker | matched | 11.03 | **5.50** | 8.73 | 9.69 | 8.57 | 9.54 | 10.18 | 5.57 | 5.70 | 10.69 |
+| Walker | official | 3.86 | **1.87** | 2.94 | 2.76 | 3.11 | 3.30 | 2.96 | 1.84 | 1.95 | 3.65 |
+| Hopper | matched | 11.49 | **7.07** | 9.34 | 8.76 | 10.80 | 9.33 | 11.63 | 5.58 | 5.98 | 14.80 |
+| Hopper | official | 3.14 | 2.67 | 2.98 | **2.47** | 3.64 | 3.13 | 4.15 | 1.80 | 1.98 | 5.08 |
+| Finger | matched | **3.26** | 4.95 | 4.75 | 4.09 | 6.57 | 4.94 | 6.30 | – | – | 7.58 |
+| Finger | official | **1.28** | 3.15 | 2.61 | 2.41 | 3.20 | 2.93 | 3.16 | – | – | 3.52 |
+| Reacher | matched | **8.03** | 17.98 | 15.22 | 11.21 | 16.91 | 18.50 | 17.49 | – | – | 21.38 |
+| Reacher | official | **4.02** | 15.23 | 6.82 | 5.09 | 7.07 | 7.49 | 7.08 | – | – | 8.09 |
+| CarRacing | matched | **3.49** | 5.52 | 4.89 | 3.89 | 4.59 | 4.78 | 6.90 | – | – | 8.58 |
+| CarRacing | official | **4.01** | 5.72 | 5.21 | 4.10 | 4.81 | 5.18 | 7.63 | – | – | 9.71 |
 
 ## Hedged start at n = 0 (every motor gain 0.5 until data arrives), matched set
 

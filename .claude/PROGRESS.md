@@ -266,6 +266,13 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 23:35 UTC — Normal-world base check for EVERY model (user request): the five rivals' CHTC-trained memories and
+  the hopper/walker ms/kb memories staged on faistos; .claude/jobs/base_check_all.sh (EGL rendering, one process per
+  task) wrote runs/<task>/base_check_all/Normal.csv (copies in report_material/csv/<task>/base_check_all/). Matched set:
+  WTM best on cheetah 1.83, finger 3.26, reacher 8.03, car 3.49; WM best on hopper 7.07 (WTM 11.49) and walker 5.50
+  (WTM 11.03); multi-step pair WTM 5.58 vs 5.98 and 5.57 vs 5.70. Added to 12/13 scripts (base_all), tables.md,
+  findings.md, the page (version 23). Found that the cheetah "replicate" used the same trained memories as CHTC
+  (identical md5 for WM): wording corrected everywhere (same memories, adaptation + fair test rerun). Committed.
 - 2026-12-02 23:30 UTC — EVERYTHING DONE AND FINAL. Walker, hopper and car all-models fair tests landed (10 + 10 + 12
   outputs), collected into runs/. Matched set, 3 repeats: hopper single-step WTM 11.25 vs WM 9.76 (n=20), 8.01 vs 9.55
   (n=500); multi-step pair 6.84 vs 8.95, 4.98 vs 8.98 (10/10 worlds). Walker single-step 6.89 vs 5.28, 6.29 vs 5.20

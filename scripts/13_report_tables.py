@@ -125,7 +125,7 @@ for t in ORDER:
             w()
 if "cheetah_faistos" in data:
     b = data["cheetah_faistos"]["sets"]["matched"]; ns = data["cheetah_faistos"]["ns"]
-    w("## Cheetah, independent replicate (faistos, separately trained memories, 1 adaptation repeat), matched set")
+    w("## Cheetah, independent replicate (faistos: the same trained memories, adaptation and fair test rerun on a second machine, 1 adaptation repeat), matched set")
     w()
     w("| model | " + " | ".join("n=%d" % n for n in ns) + " |")
     w("|---|" + "---|" * len(ns))
@@ -184,6 +184,42 @@ if "base" in data and data["base"]:
             w("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (TASKS.get(task, task), set_name, f(e["nothing_changes"][set_name]["mean1to10"]),
               f(e["world_models_normal"][set_name]["mean1to10"]), f(e["world_theory_model_normal"][set_name]["mean1to10"]), extra[0], extra[1], extra[2],
               f(e["world_theory_model_normal"][set_name]["step1"]), f(e["world_models_normal"][set_name]["step1"])))
+    w()
+# The same check for every trained memory, one pass on the lab server (all models on the same episodes).
+if "base_all" in data and data["base_all"]:
+    w("## Base-model check, every model (the unchanged normal world; one pass on the lab server)")
+    w()
+    w("10-step open-loop error of every trained memory on the normal world itself, before any change and any adaptation, "
+      "all models scored on the same episodes in one run (runs/<task>/base_check_all/). The best model of each row is in bold. "
+      "The CarRacing matched episodes use the official data-collection controller, as its fair test does.")
+    w()
+    base_models = ["world_theory_model_normal", "world_models_normal", "dreamer_style_normal", "tdmpc2_style_normal",
+                   "rim_style_normal", "dreamerv3_official_normal", "tdmpc2_official_normal"]
+    w("| task | set | " + " | ".join(NAMES[m] for m in base_models) + " | WTM multi-step | World Models multi-step | nothing changes |")
+    w("|---|---|" + "---|" * (len(base_models) + 3))
+    for task in ORDER:
+        if task not in data["base_all"]:
+            continue
+        e = data["base_all"][task]
+        for set_name in ["matched", "official"]:
+            values = []
+            for m in base_models:
+                values.append(e[m][set_name]["mean1to10"])
+            best = min(values)
+            cells = []
+            for v in values:
+                if v == best:
+                    cells.append("**" + f(v) + "**")
+                else:
+                    cells.append(f(v))
+            extra = []
+            for name in ["wtm_ms", "wm_ms"]:
+                if name in e:
+                    extra.append(f(e[name][set_name]["mean1to10"]))
+                else:
+                    extra.append("–")
+            w("| %s | %s | %s | %s | %s | %s |" % (TASKS.get(task, task), set_name, " | ".join(cells), extra[0], extra[1],
+              f(e["nothing_changes"][set_name]["mean1to10"])))
     w()
 # The hedged start (every motor gain 0.5 before any data), scored at n = 0 only.
 if "hedged" in data and data["hedged"]:
