@@ -1,7 +1,7 @@
 # What this file is for:
-#   The common part of the baseline memory models (the rivals of World Models and the World Theory Model that the
-#   report compares against): the DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official
-#   DreamerV3 and TD-MPC2 world models. Every baseline sees the same 32 VAE latents and actions as the other two
+#   The common part of this baseline memory model (one of the rivals of World Models and the World Theory Model that
+#   the report compares against; the same file sits in each rival's folder, so every folder reads on its own). Every
+#   baseline sees the same 32 VAE latents and actions as the other two
 #   memories, keeps a memory state (h, c) like them, and follows the same interface, so scripts/04_train_memory.py,
 #   scripts/07_adapt.py and scripts/08_fair_test.py run it unchanged:
 #     initial_state, observe, step, step_mean, sequence_loss, sequence_hidden, sequence_final_state.
@@ -212,28 +212,16 @@ class LatentModel(nn.Module):
 
 
 # What it does:
-#   Builds the baseline of the given name (imports are inside, so each baseline file can be read on its own).
+#   Builds this folder's model (the name is checked, so a checkpoint of another model is refused).
 # Inputs:
-#   algo: string, one of BASELINE_NAMES.   config: dictionary, its config section.   change_scale: numpy array (32,).
+#   algo: string, must be "tdmpc2_official".   config: dictionary, its config section.   change_scale: numpy array (32,).
 # Returns:
 #   model: a LatentModel.
 def build_baseline(algo, config, change_scale):
-    if algo == "dreamer_style":
-        from algorithms.baselines.memory.dreamer_style import DreamerStyle
-        return DreamerStyle(config, change_scale)
-    if algo == "tdmpc2_style":
-        from algorithms.baselines.memory.tdmpc2_style import TDMPC2Style
-        return TDMPC2Style(config, change_scale)
-    if algo == "rim_style":
-        from algorithms.baselines.memory.rim_style import RIMStyle
-        return RIMStyle(config, change_scale)
-    if algo == "dreamerv3_official":
-        from algorithms.baselines.memory.dreamerv3_official import DreamerV3Official
-        return DreamerV3Official(config, change_scale)
-    if algo == "tdmpc2_official":
-        from algorithms.baselines.memory.tdmpc2_official import TDMPC2Official
-        return TDMPC2Official(config, change_scale)
-    raise ValueError("unknown baseline " + str(algo))
+    if algo != "tdmpc2_official":
+        raise ValueError("this folder builds tdmpc2_official, not " + str(algo))
+    from algorithms.tdmpc2_official.memory.tdmpc2_official import TDMPC2Official
+    return TDMPC2Official(config, change_scale)
 
 
 # What it does:

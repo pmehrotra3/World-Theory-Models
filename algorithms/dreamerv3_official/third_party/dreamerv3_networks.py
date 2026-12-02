@@ -1,5 +1,5 @@
 # Vendored, unchanged apart from the import lines marked below, from NM512/dreamerv3-torch (MIT, see LICENSE_dreamerv3_torch)
-# commit of the copy in the author's project_cs839/third_party; used by algorithms/baselines/memory/dreamerv3_official.py.
+# commit of the copy in the author's project_cs839/third_party; used by algorithms/dreamerv3_official/memory/dreamerv3_official.py.
 import math
 import numpy as np
 import re

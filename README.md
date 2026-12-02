@@ -15,7 +15,7 @@ VAE that turns a 64x64 picture into 32 numbers), the same training data and the 
   every edit must pass a held-out check.
 
 Five further rivals adapt like World Models, by fine-tuning: DreamerV3-style, TD-MPC2-style and RIM-style
-re-implementations and the official DreamerV3 and TD-MPC2 world models (`algorithms/baselines/`).
+re-implementations and the official DreamerV3 and TD-MPC2 world models (one folder each under `algorithms/`).
 
 The question is how many transitions of the changed world each memory needs before it predicts it well again.
 
@@ -84,7 +84,7 @@ The whole study ran on an HTCondor pool; the submit files and job scripts are in
 | `scripts/09_figures.py` … `13_report_tables.py` | figures, the base-model check, the filmstrips, the report data file and its tables |
 | `algorithms/world_models/` | World Models (a PyTorch port of the original code) and its fine-tuning adaptation |
 | `algorithms/world_theory_model/` | the World Theory Model and its repair (the search over theory edits) |
-| `algorithms/baselines/` | the other rivals: DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official DreamerV3 and TD-MPC2 world models, all over the same latents (`third_party/` holds the vendored official code, MIT) |
+| `algorithms/dreamer_style/`, `tdmpc2_style/`, `rim_style/`, `dreamerv3_official/`, `tdmpc2_official/` | the other rivals, one folder each: DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official DreamerV3 and TD-MPC2 world models, all over the same latents (the two official folders hold the vendored official code in `third_party/`, MIT) |
 | `envs/` | one folder per task: its normal world and its changed worlds |
 | `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity, ablation and retraining variants (see `configs/README.md`) |
 | `tests/` | the tests |

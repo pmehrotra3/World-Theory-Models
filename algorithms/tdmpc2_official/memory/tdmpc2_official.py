@@ -8,17 +8,17 @@
 #   official weights (rho 0.5 per step, coefficient 20).
 # Which official file it ports:
 #   tdmpc2/common/world_model.py (encode, next) and tdmpc2/tdmpc2.py (the consistency loss of update()), through the
-#   vendored layers in algorithms/baselines/third_party/tdmpc2_layers.py.
+#   vendored layers in algorithms/tdmpc2_official/third_party/tdmpc2_layers.py.
 # Which scripts use it:
-#   Built by algorithms/baselines/memory/common.py build_baseline ("tdmpc2_official").
+#   Built by algorithms/tdmpc2_official/memory/common.py build_baseline ("tdmpc2_official").
 
 # torch is PyTorch: tensors and neural networks.
 import torch
 import torch.nn.functional as F
 
 # The shared base class and the official layers.
-from algorithms.baselines.memory.common import LatentModel
-from algorithms.baselines.third_party import tdmpc2_layers as layers
+from algorithms.tdmpc2_official.memory.common import LatentModel
+from algorithms.tdmpc2_official.third_party import tdmpc2_layers as layers
 
 
 # What it does:

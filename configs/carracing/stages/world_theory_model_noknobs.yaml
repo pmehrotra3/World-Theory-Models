@@ -90,6 +90,8 @@ repair:
   theta_bound: 3.0
   gain_bound: 3.0
   offset_bound: 1.0
+  rollout_guard: true
+  rollout_guard_factor: 2.0
   # Accept an edit only if it lowers the error by at least alpha * (E - epsilon0) ...
   alpha: 0.1
   # ... and by at least beta * E0, where E0 = error before repair - epsilon0.

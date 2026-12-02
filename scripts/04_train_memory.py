@@ -63,9 +63,15 @@ def build_memory_model(algo, experiment_config, series, train_indices):
         # Build the MDN-RNN.
         model = MDNRNN(model_config)
     elif algo in ["dreamer_style", "tdmpc2_style", "rim_style", "dreamerv3_official", "tdmpc2_official"]:
-        # A baseline: its data helpers, the shared section of the baselines config plus the model's own section.
-        from algorithms.baselines.data import load_config, make_sequence_batch
-        from algorithms.baselines.memory.common import build_baseline, compute_change_scale
+        # A baseline: its own folder algorithms/<algo>/ (data helpers, model), the shared section of the baselines config
+        # plus the model's own section.
+        import importlib
+        baseline_data = importlib.import_module("algorithms." + algo + ".data")
+        baseline_common = importlib.import_module("algorithms." + algo + ".memory.common")
+        load_config = baseline_data.load_config
+        make_sequence_batch = baseline_data.make_sequence_batch
+        build_baseline = baseline_common.build_baseline
+        compute_change_scale = baseline_common.compute_change_scale
         config_file = load_config(os.path.join(PROJECT_ROOT, BASELINE_CONFIG_PATH))
         model_config = dict(config_file["shared"])
         model_config.update(config_file[algo])
@@ -372,7 +378,13 @@ def main():
     elif args.algo == "world_theory_model":
         from algorithms.world_theory_model.data import log_message, load_config, save_config, load_series, pick_device
     else:
-        from algorithms.baselines.data import log_message, load_config, save_config, load_series, pick_device
+        import importlib
+        baseline_data = importlib.import_module("algorithms." + args.algo + ".data")
+        log_message = baseline_data.log_message
+        load_config = baseline_data.load_config
+        save_config = baseline_data.save_config
+        load_series = baseline_data.load_series
+        pick_device = baseline_data.pick_device
     # Read the experiment config and work out the folders.
     experiment_config = load_config(os.path.join(PROJECT_ROOT, args.experiment_config))
     experiment_dir = os.path.join(PROJECT_ROOT, "runs", experiment_config["experiment_name"])

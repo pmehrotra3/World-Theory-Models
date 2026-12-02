@@ -8,20 +8,20 @@
 #   features predict the change of the latent (see common.py). In open-loop prediction the most likely states are used.
 # Which official file it ports:
 #   networks.py (class RSSM) and tools.py of NM512/dreamerv3-torch, vendored unchanged in
-#   algorithms/baselines/third_party/; the decoder predicts the normalized change of the latent with the shared
+#   algorithms/dreamerv3_official/third_party/; the decoder predicts the normalized change of the latent with the shared
 #   squared-error loss of the project instead of the port's symlog MSE, so that every memory is trained on the same
 #   target.
 # Which scripts use it:
-#   Built by algorithms/baselines/memory/common.py build_baseline ("dreamerv3_official").
+#   Built by algorithms/dreamerv3_official/memory/common.py build_baseline ("dreamerv3_official").
 
 # torch is PyTorch: tensors and neural networks.
 import torch
 import torch.nn as nn
 
 # The shared base class and the official RSSM.
-from algorithms.baselines.memory.common import LatentModel
-from algorithms.baselines.third_party.dreamerv3_networks import RSSM
-from algorithms.baselines.third_party import dreamerv3_tools as tools
+from algorithms.dreamerv3_official.memory.common import LatentModel
+from algorithms.dreamerv3_official.third_party.dreamerv3_networks import RSSM
+from algorithms.dreamerv3_official.third_party import dreamerv3_tools as tools
 
 
 # What it does:

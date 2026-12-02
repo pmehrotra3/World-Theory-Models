@@ -102,11 +102,14 @@ def load_algorithm_parts(algo):
         from algorithms.world_models.controller.linear import LinearController
         from algorithms.world_models.controller.cmaes import adapt_in_dream, save_controller
     elif algo != "world_theory_model":
-        # A baseline: its memory comes from algorithms/baselines; the dream, the real environment and the controller
-        # are World Models' (the baselines are compared on prediction, so these are only here for completeness).
-        from algorithms.baselines import data
+        # A baseline: its memory comes from its own folder algorithms/<algo>/; the dream, the real environment and the
+        # controller are World Models' (the baselines are compared on prediction, so these are only here for completeness).
+        import importlib
+        data = importlib.import_module("algorithms." + algo + ".data")
+        baseline_common = importlib.import_module("algorithms." + algo + ".memory.common")
         from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
-        from algorithms.baselines.memory.common import load_memory_model, save_memory_model
+        load_memory_model = baseline_common.load_memory_model
+        save_memory_model = baseline_common.save_memory_model
         from algorithms.world_models.dream_env import DreamEnv
         from algorithms.world_models.real_env import evaluate_policy, load_agent
         from algorithms.world_models.controller.linear import LinearController
@@ -175,8 +178,9 @@ def adapt_memory(algo, base_model, data, configs, change_scale, previous):
         from algorithms.world_models.memory.adapt import adapt
         adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
     elif algo != "world_theory_model":
-        # A baseline: fine-tune under World Models' rule (algorithms/baselines/memory/adapt.py).
-        from algorithms.baselines.memory.adapt import adapt
+        # A baseline: fine-tune under World Models' rule (algorithms/<algo>/memory/adapt.py).
+        import importlib
+        adapt = importlib.import_module("algorithms." + algo + ".memory.adapt").adapt
         adapted, edits = adapt(base_model, data, configs["experiment"]["phase2"], change_scale, previous)
     else:
         # World Theory Model: repair the theory (settings, links, new rule, fine-tune).
@@ -202,7 +206,8 @@ def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
         errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
     elif algo != "world_theory_model":
         # A baseline: the fair rollout errors, plus its own one-step error.
-        from algorithms.baselines.memory.adapt import heldout_errors
+        import importlib
+        heldout_errors = importlib.import_module("algorithms." + algo + ".memory.adapt").heldout_errors
         errors = heldout_errors(model, heldout_batch, change_scale, rollout_config)
     else:
         # World Theory Model: the fair rollout errors, plus the predicted change's own error.

@@ -1,5 +1,5 @@
 # What this file is for:
-#   Unit test of the baseline memories (algorithms/baselines/): every one of the five builds from the config, gives
+#   Unit test of the five baseline memories (algorithms/<name>/, one folder each): every one builds from the config, gives
 #   finite losses of the right shape on a random sequence batch, predicts one step and a sequence's final memory in
 #   the right shapes, saves and loads back to the same prediction, and fine-tunes one step without error.
 # Which official file it ports:
@@ -22,10 +22,14 @@ import numpy as np
 # torch is PyTorch: tensors and neural networks.
 import torch
 
-# The config reader and the baselines.
-from algorithms.baselines.data import load_config
-from algorithms.baselines.memory.common import BASELINE_NAMES, build_baseline, load_memory_model, save_memory_model
-from algorithms.baselines.memory.adapt import fine_tune, heldout_errors
+# importlib loads each baseline's folder by name.
+import importlib
+
+# The config reader (every baseline folder has the same one).
+from algorithms.dreamer_style.data import load_config
+
+# The five baselines, one folder each under algorithms/.
+BASELINE_NAMES = ["dreamer_style", "tdmpc2_style", "rim_style", "dreamerv3_official", "tdmpc2_official"]
 
 
 # What it does:
@@ -56,8 +60,10 @@ def random_batch(batch_size, length, action_size):
 # Inputs: algo: string.   Returns: nothing (it raises on failure).
 def check_baseline(algo):
     config = config_for(algo)
+    common = importlib.import_module("algorithms." + algo + ".memory.common")
+    adapt_module = importlib.import_module("algorithms." + algo + ".memory.adapt")
     change_scale = np.ones(32, dtype=np.float32)
-    model = build_baseline(algo, config, change_scale)
+    model = common.build_baseline(algo, config, change_scale)
     batch = random_batch(3, 12, 4)
     # The training loss.
     model.train()
@@ -81,14 +87,14 @@ def check_baseline(algo):
     # Save and load: the same prediction.
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "memory.pt")
-        save_memory_model(model, path)
-        loaded = load_memory_model(path, torch.device("cpu"))
+        common.save_memory_model(model, path)
+        loaded = common.load_memory_model(path, torch.device("cpu"))
         again, unused_state = loaded.step_mean(batch["mu"][:, 0], batch["action"][:, 0], state)
         assert torch.allclose(next_mean, again, atol=1e-5), algo + ": a loaded model predicts differently"
     # One fine-tune step and the held-out errors.
     data = {"batch": batch, "state": model.initial_state(3), "count": 11}
-    tuned = fine_tune(model, data, 0.0001, 1)
-    errors = heldout_errors(tuned, batch, torch.ones(32), {"horizon": 3, "start_every": 4, "first_start": 2})
+    tuned = adapt_module.fine_tune(model, data, 0.0001, 1)
+    errors = adapt_module.heldout_errors(tuned, batch, torch.ones(32), {"horizon": 3, "start_every": 4, "first_start": 2})
     for key in ["state_error", "rollout_error", "native_error", "reward_error"]:
         assert np.isfinite(errors[key]), algo + ": held-out " + key + " is not finite"
 

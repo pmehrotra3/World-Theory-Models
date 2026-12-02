@@ -92,6 +92,10 @@ repair:
   # Ours (2 Dec): the offset knobs, one per motor, added after the gain, so a command stuck at some value (the
   # steering stuck full right) is a one-number settings edit.
   motor_offsets: true
+  # Ours (2 Dec): every kept edit must not make the open-loop rollouts on the buffer worse than twice what they were
+  # (bounded settings edits still ran away on the car's test episodes while passing the one-step held-out check).
+  rollout_guard: true
+  rollout_guard_factor: 2.0
   # Accept an edit only if it lowers the error by at least alpha * (E - epsilon0) ...
   alpha: 0.1
   # ... and by at least beta * E0, where E0 = error before repair - epsilon0.

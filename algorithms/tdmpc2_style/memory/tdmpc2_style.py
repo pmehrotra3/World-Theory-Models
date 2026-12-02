@@ -9,7 +9,7 @@
 #   None; it follows TD-MPC2 (Hansen et al., 2024) Sec. 3 and the compact version in the author's NEO-T code
 #   (experiments/e13_robot/baselines.py, class TDMPC2), made recurrent over sequences.
 # Which scripts use it:
-#   Built by algorithms/baselines/memory/common.py build_baseline ("tdmpc2_style").
+#   Built by algorithms/tdmpc2_style/memory/common.py build_baseline ("tdmpc2_style").
 
 # torch is PyTorch: tensors and neural networks.
 import torch
@@ -17,7 +17,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 # The shared base class and the small MLP builder.
-from algorithms.baselines.memory.common import LatentModel, make_mlp
+from algorithms.tdmpc2_style.memory.common import LatentModel, make_mlp
 
 
 # What it does:

@@ -7,7 +7,7 @@ One folder per task. In each:
 | `experiment.yaml` | the task: environment id, data collection, the changed worlds, the adaptation rounds, the fair test |
 | `world_models.yaml` | the MDN-RNN (the official World Models sizes and training recipe) and its fine-tuning |
 | `world_theory_model.yaml` | the World Theory Model: its sizes, training recipe and the repair (the search over theory edits) |
-| `baselines.yaml` | the five rivals of `algorithms/baselines/` (shared recipe plus one section per model) |
+| `baselines.yaml` | the five rivals (one folder each under `algorithms/`): the shared recipe plus one section per model |
 | `stages/` | the variants of the ablation, sensitivity and retraining runs (below) |
 
 ## The variants in `stages/`

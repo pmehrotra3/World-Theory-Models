@@ -94,12 +94,42 @@ def holdout_error(model, limits):
 #   repair_config: the "repair" config section ("holdout_min_improvement": the share the error must drop).
 # Returns:
 #   True if the edit passes (or no check is active), else False.
+def rollout_error(model, data, max_steps=20):
+    # What it does:
+    #   Ours: the OPEN-LOOP error of the model on the repair data, as the fair test measures it: from the memory at the
+    #   start of the buffer, predict up to max_steps transitions with the real actions, feeding the predictions back,
+    #   and average the squared error against the real latent means in units of the typical change. An edit can fit
+    #   every single transition and still make the rollouts run away (seen on the car); this catches that.
+    # Inputs: model: the WTM.   data: dictionary with "batch", "state", "count".   max_steps: integer.
+    # Returns: a float.
+    batch = data["batch"]
+    steps = min(data["count"], max_steps)
+    with torch.no_grad():
+        z = batch["mu"][:, 0]
+        state = data["state"]
+        total = 0.0
+        for k in range(steps):
+            z, state = model.step_mean(z, batch["action"][:, k], state)
+            normalized = (z - batch["mu"][:, k + 1]) / model.change_scale
+            total = total + (normalized ** 2).mean().item()
+    return total / max(steps, 1)
+
+
 def passes_holdout(model, limits, repair_config):
     # No held-out part (too few transitions, or the check is switched off), or the simplicity rule decides later.
     if limits["holdout"] is None or limits.get("mode") == "mdl":
         return True
     # Pass only if the held-out error dropped by at least the configured share.
-    return holdout_error(model, limits) <= limits["holdout"]["error"] * (1.0 - repair_config["holdout_min_improvement"])
+    if holdout_error(model, limits) > limits["holdout"]["error"] * (1.0 - repair_config["holdout_min_improvement"]):
+        return False
+    # Ours (config rollout_guard): the edit must not make the open-loop rollouts on the buffer worse than before by more
+    # than the factor (runaway edits are a thousand times worse, a real repair never is).
+    if repair_config.get("rollout_guard", False):
+        before = limits["holdout"]["rollout_error"]
+        after = rollout_error(model, limits["holdout"]["full_data"])
+        if after > repair_config.get("rollout_guard_factor", 2.0) * max(before, 1e-6):
+            return False
+    return True
 
 
 # What it does:
@@ -110,6 +140,7 @@ def passes_holdout(model, limits, repair_config):
 def update_holdout(model, limits):
     if limits["holdout"] is not None:
         limits["holdout"]["error"] = holdout_error(model, limits)
+        limits["holdout"]["rollout_error"] = rollout_error(model, limits["holdout"]["full_data"])
 
 
 # What it does:
@@ -840,7 +871,8 @@ def repair(model, data, repair_config, start_model=None, rng=None):
     if repair_config["holdout_check"] and data["count"] >= repair_config["holdout_min_transitions"]:
         num_heldout = max(1, int(data["count"] * repair_config["holdout_fraction"]))
         fit_data, holdout_data = split_data(repaired, data, num_heldout)
-        holdout = {"full_data": data, "num_heldout": num_heldout, "error": measure_error(repaired, holdout_data)}
+        holdout = {"full_data": data, "num_heldout": num_heldout, "error": measure_error(repaired, holdout_data),
+                   "rollout_error": rollout_error(repaired, data)}
     # neotm.py lines 782-783 / Algorithm 1 line 1 — E0: how much the change raised the error above the floor.
     # Ours: at least a share of the error itself. The repair window starts mid-episode with a warm memory, so
     # its error can fall below epsilon_0 (measured from a zero memory); E0 near 0 would let any edit pass.

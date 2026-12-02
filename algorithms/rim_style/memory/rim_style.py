@@ -10,14 +10,14 @@
 #   None; it follows the RIM paper and the compact version in the author's NEO-T code (experiments/e13_robot/
 #   baselines.py, class RIM), with recurrent modules.
 # Which scripts use it:
-#   Built by algorithms/baselines/memory/common.py build_baseline ("rim_style").
+#   Built by algorithms/rim_style/memory/common.py build_baseline ("rim_style").
 
 # torch is PyTorch: tensors and neural networks.
 import torch
 import torch.nn as nn
 
 # The shared base class.
-from algorithms.baselines.memory.common import LatentModel
+from algorithms.rim_style.memory.common import LatentModel
 
 
 # What it does:

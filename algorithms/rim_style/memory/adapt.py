@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 # The fair rollout errors of the baselines.
-from algorithms.baselines.memory.common import rollout_state_errors
+from algorithms.rim_style.memory.common import rollout_state_errors
 
 
 # What it does:

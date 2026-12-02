@@ -51,7 +51,7 @@ stage files under `configs/<task>/stages/` hold the ablation and sensitivity var
 | Worlds | 10 per task: 5 one-motor changes (dead, weak, swapped, reversed, background) and 5 massive ones (half the motors dead, all weak, sides swapped, all reversed, gravity or damping); CarRacing: 7 main worlds (pedals crossed, gas dead, steering reversed, steering stuck right or left, gas stuck on, steering dead) plus 5 subtle ones in the appendix | the user's requirement that massive, visible changes be included |
 | CarRacing test episodes | the fair test's 20 matched episodes use a "driving" policy (gas in [0.3, 1], no brake, random steering) | with uniformly random pedals the car crawls and "nothing changes" passes the test; the MuJoCo tasks keep uniformly random actions |
 
-## The baselines (added 1 December; `configs/<task>/baselines.yaml`, `algorithms/baselines/`)
+## The baselines (added 1 December; `configs/<task>/baselines.yaml`; one folder per model under `algorithms/`)
 
 Every baseline sees the same 32 VAE latents and actions, trains with the same recipe as the two main memories (4,000
 Adam steps, 100 episodes per batch, learning rate 0.001 unless stated, gradient values clipped to [-1, 1], early

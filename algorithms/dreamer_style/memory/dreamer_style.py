@@ -10,7 +10,7 @@
 #   None; it follows DreamerV3 (Hafner et al., 2023) Sec. 3 and the compact version in the author's NEO-T code
 #   (experiments/e13_robot/baselines.py, class Dreamer), made recurrent over sequences.
 # Which scripts use it:
-#   Built by algorithms/baselines/memory/common.py build_baseline ("dreamer_style").
+#   Built by algorithms/dreamer_style/memory/common.py build_baseline ("dreamer_style").
 
 # torch is PyTorch: tensors and neural networks.
 import torch
@@ -18,7 +18,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 # The shared base class and the small MLP builder.
-from algorithms.baselines.memory.common import LatentModel, make_mlp
+from algorithms.dreamer_style.memory.common import LatentModel, make_mlp
 
 
 # What it does:

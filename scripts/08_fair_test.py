@@ -37,8 +37,16 @@ from algorithms.world_models.data import log_message, load_config, load_series, 
 from algorithms.world_models.vision.vae import load_vae, frames_to_tensor
 from algorithms.world_models.memory.mdn_rnn import load_memory_model as load_world_models
 from algorithms.world_theory_model.memory.wtm import load_memory_model as load_world_theory_model
-# The baselines (DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 and TD-MPC2) share one loader.
-from algorithms.baselines.memory.common import BASELINE_NAMES, load_memory_model as load_baseline
+# The baselines (DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 and TD-MPC2): one folder each.
+import importlib
+BASELINE_NAMES = ["dreamer_style", "tdmpc2_style", "rim_style", "dreamerv3_official", "tdmpc2_official"]
+
+
+# What it does:
+#   The loader of a baseline's checkpoint, from its own folder.
+# Inputs: name: string, one of BASELINE_NAMES.   Returns: the folder's load_memory_model function.
+def baseline_loader(name):
+    return importlib.import_module("algorithms." + name + ".memory.common").load_memory_model
 # The official random policy (the data-collection policy), for --matched-policy official.
 from algorithms.world_models.random_policy import RandomPolicyExplorer
 
@@ -210,7 +218,7 @@ def main():
     entries = [("nothing_changes", "none", 0, None, None)]
     loaders = {"world_models": load_world_models, "world_theory_model": load_world_theory_model}
     for baseline_name in BASELINE_NAMES:
-        loaders[baseline_name] = load_baseline
+        loaders[baseline_name] = baseline_loader(baseline_name)
     # Every run folder to test and the algorithm that loads it: the three main ones, plus the extra ones.
     runs = [["world_models", "world_models"], ["world_theory_model", "world_theory_model"]]
     if args.extra_runs != "":

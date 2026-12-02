@@ -321,6 +321,19 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 09:55 UTC — repair.py: rollout_guard (config, car only): a kept edit must not raise the open-loop rollout
+  error on the buffer (up to 20 steps, fed back, real actions) above 2x its value before the edit; checked in
+  passes_holdout, so settings, re-link, new-rule and fine-tune edits all pass through it. Testing on faistos.
+- 2026-12-02 09:40 UTC — USER: one folder per baseline model -> algorithms/{dreamer_style,tdmpc2_style,rim_style,
+  dreamerv3_official,tdmpc2_official}/ (common.py, adapt.py, data.py copied into each; official ones carry third_party/);
+  scripts/tests import per folder; algorithms/baselines removed. Car fair tests of the BOUNDED WTM: repeat-0 numbers fine
+  (SwapPedals 0.07, NoGas 1.07, NoSteer 2.62 at n=20) but r1/r2 still blow up at n=5 (AlwaysGas 16,929; NoGas 7,213;
+  LowFriction 60,388 at n=100): bounded settings still give unstable open-loop rollouts. Next: an open-loop guard on
+  every accepted edit (rollout error on the buffer must not get worse). Page not republished with these numbers.
+- 2026-12-02 09:15 UTC — tick: 91 running / 0 idle, 0 held. Car fair tests 3/12 in; kb 54/60; ms 61/120; baseline
+  adaptations 524; car DreamerV3 official training still running.
+- 2026-12-02 08:45 UTC — tick: 120 running / 12 idle (car fair tests; requests lowered to 4 cpus / 8 GB to get slots),
+  0 held. Baseline adaptations 497; kb 45/60; ms 60/120; car DreamerV3 official training still running.
 - 2026-12-02 08:35 UTC — base check of the shared-settings memories: alone it helps a little (hopper 12.34 -> 11.45, walker
   11.32 -> 7.42); with the multi-step loss it equals the multi-step memory (6.26 vs 6.23; 5.83 vs 5.72). The multi-step
   memory stays the choice; shared settings are an ablation row. Base CSVs merged, tables rebuilt.

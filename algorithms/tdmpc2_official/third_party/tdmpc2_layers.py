@@ -7,7 +7,7 @@
 #   tdmpc2/common/layers.py (SimNorm, NormedLinear, mlp) and tdmpc2/common/init.py (weight_init), unchanged in
 #   behaviour; SimNorm takes the group size directly instead of a config object.
 # Which scripts use it:
-#   algorithms/baselines/memory/tdmpc2_official.py.
+#   algorithms/tdmpc2_official/memory/tdmpc2_official.py.
 
 # torch is PyTorch: tensors and neural networks.
 import torch
