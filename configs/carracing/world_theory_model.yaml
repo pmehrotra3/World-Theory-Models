@@ -105,6 +105,18 @@ repair:
   # (bounded settings edits still ran away on the car's test episodes while passing the one-step held-out check).
   rollout_guard: true
   rollout_guard_factor: 2.0
+  # Ours (2 Dec, sixth car run): the guard's rollouts are 10 steps long and start every 10 frames along the whole buffer,
+  # as the fair test measures (before: one rollout of 20 steps from the buffer's first frame only).
+  rollout_guard_horizon: 10
+  rollout_guard_start_every: 10
+  # Ours (2 Dec, sixth car run): the training-world check. A kept edit must keep the one-step error on 8 training-world
+  # episodes below normal_guard_factor times the larger of the model's own error there and its error on the changed-world
+  # buffer. Edits fitted on one track passed the held-out part of that track and still predicted changes a hundred times
+  # too large on other tracks (the held-out error jumped from 0.5 to 311 in one repeat); a real repair makes the theory
+  # about as wrong on the old world as the change made it on the new one, never absurd.
+  normal_guard: true
+  normal_guard_factor: 3.0
+  normal_guard_episodes: 8
   # Accept an edit only if it lowers the error by at least alpha * (E - epsilon0) ...
   alpha: 0.1
   # ... and by at least beta * E0, where E0 = error before repair - epsilon0.

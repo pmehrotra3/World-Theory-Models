@@ -321,6 +321,49 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 17:30 UTC — car 5th run (ten-transition rule) fair test collected: no more n=5 blow-ups, but 3 of 36 main
+  WTM runs and 3 of 36 noknobs runs still keep one over-fitted edit at n>=20 (FlipSteer r1 n=100: held-out error 0.5->311;
+  StuckLeft r1 n=20: rollout 7->46; noknobs AlwaysGas r1 n=20: 1.6->182). The adaptation logs show the gate passing them:
+  the edit fits the one track in the buffer (held-out part of the same track too) and is absurd elsewhere. Fix (sixth car
+  run): (1) the rollout guard rolls 10 steps from every 10th frame of the whole buffer (as the fair test measures), (2) a
+  training-world check: a kept edit must keep the one-step error on 8 training-world episodes below 3x the larger of its
+  own error there and its error on the buffer (configs/carracing/*: rollout_guard_horizon/start_every, normal_guard*;
+  repair.py passes_holdout; 07 passes data["normal"]). Unit test added; the 10-transition config had also broken two
+  repair tests (fixtures of 2/10 transitions) -> fixtures raised to 20; 11 WTM tests pass on faistos. 5th-run outputs and
+  fair CSVs moved to outputs/car_official_tenrule/ on the AP and archived to the laptop (trash/chtc_archive/outputs/
+  car_official_tenrule/, 84 files); the car's automatic fair-all is blocked by its marker until the 6th run is in.
+  72 jobs submitted (9145356); waiter submits fair_car_official.sub at 72/72 and stops on any 07 FAILED.
+- 2026-12-02 16:45 UTC — tick: 172 running / 41 idle, 0 held, AP 41.8 GB. Finalize: cheetah 232/240, walker 305/330,
+  hopper 288/330, finger 210/240, reacher 180/240, car 252/288. dv3 adaptations 63/174, RIM adaptations 18/96, car
+  main-runs fair test 0/12 (12 running). No new failed jobs (all FAILED logs are from 30 Nov or before the dv3 fix).
+  Next tick: same checks; cheetah's fair-all should trigger within an hour.
+- 2026-12-02 16:20 UTC — car WTM 5th run (ten-transition rule) 72/72, 0 failed. The waiter submitted the car's main-runs
+  fair test (fair_car_official.sub, 12 worlds, cluster 9145153) into matched_official. When it lands: collect, check the
+  repeats for blow-ups, and if clean these are the car's final WTM/WM numbers for the page.
+- 2026-12-02 16:15 UTC — tick: 164 running / 65 idle, 0 held, AP 41.1 GB (over the 40 GB soft limit, 6-day grace; hard
+  51.2). Finalize: cheetah 225/240, walker 303/330, hopper 270/330, finger 210/240, reacher 180/240, car 251/288.
+  dv3 adaptations 54/174, car WTM 5th run 71/72 (fair test auto-submits at 72), RIM adaptations 0/96 (hopper 30 running).
+  The rsync of outputs/adapt to the laptop archive finished without errors (44 GB archive). Next tick: same checks.
+- 2026-12-02 15:55 UTC — RIM retrains (tanh-bounded memories) DONE; the waiter staged the memories and submitted the
+  RIM adaptations: hopper 30 (9145062), reacher 30 (9145063). The car's 12 old RIM results (750-byte files from the
+  non-finite training) were set aside in outputs/stale_rim_car/ and ALL 36 car RIM adaptations resubmitted (9145066); the
+  waiter's 24-job duplicate (9145064, all idle) removed. Queue 168 running / 94 idle. Car expected count stays 288.
+- 2026-12-02 15:45 UTC — tick: 182 running / 0 idle, 0 held, AP 39.5 GB (hard limit 51.2). Finalize: cheetah 213/240,
+  walker 300/330, hopper 270/330, finger 210/240, reacher 180/240, car 230/288. dv3 adaptations 39/174 (3 cheetah in;
+  60 MB each, the 147 pending ones add ~9 GB), car WTM 5th run 38/72. Forecast peak ~49.5 GB before the first fair-all
+  frees a task: started a background rsync of outputs/adapt (36 GB) to the laptop's trash/chtc_archive/outputs/adapt/
+  so a finished task can be removed from the AP at once. RIM last retrain still running. Next tick: same checks + rsync.
+- 2026-12-02 15:15 UTC — tick: 86 running / 137 idle, 0 held, AP 38.4 GB. Finalize unchanged except hopper 270/330.
+  dv3 adaptations: 85 running (cheetah 30 at 130 min, walker 30, hopper 25), none finished yet; a look inside a running
+  sandbox shows normal progress (cheetah Swap03 r0 at round n=2500, ~32 min per round, no errors), so they are only slow.
+  RIM last retrain still running. Car WTM 5th run 0/72 idle. Next tick: same checks.
+- 2026-12-02 14:45 UTC — tick: 61 running / 163 idle, 0 held, AP 38.4 GB. Finalize: cheetah 210/240, walker 300/330,
+  hopper 269/330, finger 210/240, reacher 180/240, car 192/288. dv3 adaptations: 59 running (cheetah 30 since ~99 min,
+  walker 29), one job takes 60-80 min, so the 150 non-car ones need ~4 h at ~60 slots. RIM retrains 2 done, 1 running.
+  Car WTM 5th run 0/72 still idle behind the dv3 jobs. Nothing to collect. Next tick: same checks.
+- 2026-12-02 14:15 UTC — tick: 46 running / 187 idle, 0 held, AP 38.2 GB. Finalize: cheetah 210/240, walker 299/330,
+  hopper 263/330, finger 210/240, reacher 180/240, car 192/288. Car WTM 5th run 0/72 (queued), RIM retrains 3 queued (GPU),
+  dv3 adaptations 36/174. Nothing to collect yet. Next tick: same checks; car fair test auto-submits at 72/72.
 - 2026-12-02 14:00 UTC — car final main-runs fair test: repeat 0 clean (SwapPedals 0.06, NoGas 0.95, NoSteer 2.68,
   StuckLeft 9.99 vs WM 13.4 at n=20) but repeat 1 still has settings-edit blow-ups at n=5 (NoSteer 687; noknobs 163-923):
   edits fitted on 4 transitions. Last car iteration: edits need >= 10 transitions (held-out check >= 2), theta bound 1.5

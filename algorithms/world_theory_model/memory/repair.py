@@ -34,6 +34,8 @@ from algorithms.world_theory_model.memory.wtm import fit_theta, fit_gain, fit_of
 #                   collected since the change, in time order (frame n is only used as the last "next" frame),
 #   data["state"]:  pair (h, c), each (1, 256): the memory at the first transition,
 #   data["count"]:  n, the number of transitions.
+#   data["normal"]: optional (config normal_guard): a sequence batch of a few TRAINING-world episodes ("z", "mu",
+#                   "action" of shape (episodes, L, ...)); every kept edit must stay sane on them (see passes_holdout).
 
 
 # What it does:
@@ -94,28 +96,68 @@ def holdout_error(model, limits):
 #   repair_config: the "repair" config section ("holdout_min_improvement": the share the error must drop).
 # Returns:
 #   True if the edit passes (or no check is active), else False.
-def rollout_error(model, data, max_steps=20):
+def rollout_error(model, data, max_steps=20, start_every=None):
     # What it does:
-    #   Ours: the OPEN-LOOP error of the model on the repair data, as the fair test measures it: from the memory at the
-    #   start of the buffer, predict up to max_steps transitions with the real actions, feeding the predictions back,
-    #   and average the squared error against the real latent means in units of the typical change. An edit can fit
+    #   Ours: the OPEN-LOOP error of the model on the repair data, as the fair test measures it: from the memory at a
+    #   start frame, predict up to max_steps transitions with the real actions, feeding the predictions back, and
+    #   average the squared error against the real latent means in units of the typical change. An edit can fit
     #   every single transition and still make the rollouts run away (seen on the car); this catches that.
+    #   With start_every set, a rollout starts every start_every frames along the whole buffer (the memory at each
+    #   start is built by reading the real frames before it), as the fair test does; without it, only from frame 0.
     # Inputs: model: the WTM.   data: dictionary with "batch", "state", "count".   max_steps: integer.
+    #   start_every: None or an integer (frames between two starts).
     # Returns: a float.
     batch = data["batch"]
-    steps = min(data["count"], max_steps)
+    # The start frames: only frame 0, or every start_every frames (each start needs at least one transition after it).
+    starts = [0]
+    if start_every is not None:
+        starts = list(range(0, data["count"], start_every))
     with torch.no_grad():
-        z = batch["mu"][:, 0]
-        state = data["state"]
         total = 0.0
-        for k in range(steps):
-            z, state = model.step_mean(z, batch["action"][:, k], state)
-            normalized = (z - batch["mu"][:, k + 1]) / model.change_scale
-            total = total + (normalized ** 2).mean().item()
-    return total / max(steps, 1)
+        num_steps = 0
+        for start in starts:
+            # The memory at the start: the one at the buffer's start, rolled through the real frames before the start.
+            state = data["state"]
+            if start > 0:
+                state = model.sequence_final_state(batch["z"][:, :start], batch["action"][:, :start], state)
+            z = batch["mu"][:, start]
+            steps = min(data["count"] - start, max_steps)
+            for k in range(steps):
+                z, state = model.step_mean(z, batch["action"][:, start + k], state)
+                normalized = (z - batch["mu"][:, start + k + 1]) / model.change_scale
+                total = total + (normalized ** 2).mean().item()
+                num_steps = num_steps + 1
+    return total / max(num_steps, 1)
+
+
+def guard_rollout_error(model, data, repair_config):
+    # What it does:
+    #   The rollout error the rollout guard uses, with the horizon and start spacing of the config (rollout_guard_horizon,
+    #   default 20 steps; rollout_guard_start_every, default: from frame 0 only).
+    # Inputs: model: the WTM.   data: the repair data.   repair_config: the "repair" config section.
+    # Returns: a float.
+    return rollout_error(model, data, repair_config.get("rollout_guard_horizon", 20),
+                         repair_config.get("rollout_guard_start_every", None))
+
+
+def normal_world_error(model, normal_batch):
+    # What it does:
+    #   Ours: the one-step error of the model on a few episodes of the TRAINING world (the memory starts at zero, as in
+    #   training). A kept edit may explain the new world, but it must not make the theory absurd on sights it knows.
+    # Inputs: model: the WTM.   normal_batch: a sequence batch of normal-world episodes ("z", "mu", "action").
+    # Returns: a float.
+    return measure_error(model, {"batch": normal_batch, "state": None})
 
 
 def passes_holdout(model, limits, repair_config):
+    # Ours (config normal_guard): the edit must keep the error on the training-world episodes below the limit set at the
+    # start of the repair (normal_guard_factor times the larger of the model's own training-world error and its error
+    # on the changed-world buffer). A fit from a few dozen transitions of one track can pass the held-out part of the
+    # same track and still predict changes a hundred times too large elsewhere (seen on the car); a real repair makes
+    # the theory about as wrong on the old world as the change made it on the new one, never absurd.
+    if limits.get("normal") is not None:
+        if normal_world_error(model, limits["normal"]["batch"]) > limits["normal"]["limit"]:
+            return False
     # No held-out part (too few transitions, or the check is switched off), or the simplicity rule decides later.
     if limits["holdout"] is None or limits.get("mode") == "mdl":
         return True
@@ -126,7 +168,7 @@ def passes_holdout(model, limits, repair_config):
     # than the factor (runaway edits are a thousand times worse, a real repair never is).
     if repair_config.get("rollout_guard", False):
         before = limits["holdout"]["rollout_error"]
-        after = rollout_error(model, limits["holdout"]["full_data"])
+        after = guard_rollout_error(model, limits["holdout"]["full_data"], repair_config)
         if after > repair_config.get("rollout_guard_factor", 2.0) * max(before, 1e-6):
             return False
     return True
@@ -140,7 +182,8 @@ def passes_holdout(model, limits, repair_config):
 def update_holdout(model, limits):
     if limits["holdout"] is not None:
         limits["holdout"]["error"] = holdout_error(model, limits)
-        limits["holdout"]["rollout_error"] = rollout_error(model, limits["holdout"]["full_data"])
+        limits["holdout"]["rollout_error"] = guard_rollout_error(model, limits["holdout"]["full_data"],
+                                                                limits["holdout"]["guard_config"])
 
 
 # What it does:
@@ -889,16 +932,24 @@ def repair(model, data, repair_config, start_model=None, rng=None):
     if repair_config["holdout_check"] and data["count"] >= repair_config["holdout_min_transitions"]:
         num_heldout = max(1, int(data["count"] * repair_config["holdout_fraction"]))
         fit_data, holdout_data = split_data(repaired, data, num_heldout)
+        # The rollout guard's settings travel with the held-out record, so every later measurement uses the same ones.
         holdout = {"full_data": data, "num_heldout": num_heldout, "error": measure_error(repaired, holdout_data),
-                   "rollout_error": rollout_error(repaired, data)}
+                   "guard_config": repair_config, "rollout_error": guard_rollout_error(repaired, data, repair_config)}
     # neotm.py lines 782-783 / Algorithm 1 line 1 — E0: how much the change raised the error above the floor.
     # Ours: at least a share of the error itself. The repair window starts mid-episode with a warm memory, so
     # its error can fall below epsilon_0 (measured from a zero memory); E0 near 0 would let any edit pass.
     fit_error = measure_error(repaired, fit_data)
     excess_before = max(fit_error - epsilon_0, repair_config["min_excess_fraction"] * fit_error, 1e-9)
+    # Ours (config normal_guard, see passes_holdout): the limit on the training-world error of every kept edit, from the
+    # training-world episodes the caller put in data["normal"] (none: no check).
+    normal = None
+    if repair_config.get("normal_guard", False) and data.get("normal") is not None:
+        error_on_normal = normal_world_error(repaired, data["normal"])
+        normal = {"batch": data["normal"],
+                  "limit": repair_config.get("normal_guard_factor", 3.0) * max(error_on_normal, fit_error, 1e-9)}
     limits = {"epsilon_0": epsilon_0, "E0": excess_before, "alpha": repair_config["alpha"], "beta": repair_config["beta"],
               "holdout": holdout, "fit_data": fit_data, "mode": repair_config["acceptance"], "rng": rng,
-              "temperature": repair_config["sample_temperature"]}
+              "temperature": repair_config["sample_temperature"], "normal": normal}
     # Simplicity rule: the repair path starts with the unrepaired model (zero edits).
     limits["trace"] = [{"model": copy.deepcopy(repaired), "edits": 0, "error": score_error(repaired, limits)}]
     # Algorithm 1 line 2 — try the kinds of edit in the configured order.

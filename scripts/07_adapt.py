@@ -474,6 +474,10 @@ def run_round(context, data):
     args = context["args"]
     experiment_config = context["configs"]["experiment"]
     start_time = time.time()
+    # The World Theory Model's repair also gets the training-world episodes its edits are checked against (None when
+    # the repair config does not ask for them).
+    if args.algo == "world_theory_model":
+        data["normal"] = context["normal_batch"]
     # 1. Adapt the memory model (from the pre-change model or from the previous round's model, whichever is better).
     adapted, edits = adapt_memory(args.algo, context["base_model"], data, context["configs"], context["change_scale"],
                                   context["previous_model"])
@@ -681,6 +685,12 @@ def build_context(args, parts):
     train_mu = train_series["mu"][~train_series["is_heldout"]]
     change = train_mu[:, 1:, :] - train_mu[:, :-1, :]
     change_scale = torch.from_numpy((change.reshape(-1, change.shape[2]).std(axis=0) + 1e-6).astype(np.float32)).to(device)
+    # Ours (WTM repair config normal_guard): a few training-world episodes (the first ones not held out in training) that
+    # the repair checks every kept edit against, so an edit fitted on one track cannot make the theory absurd elsewhere.
+    normal_batch = None
+    if repair_config is not None and repair_config.get("normal_guard", False):
+        normal_indices = np.nonzero(~train_series["is_heldout"])[0][: repair_config.get("normal_guard_episodes", 8)]
+        normal_batch = parts["make_sequence_batch"](train_series, normal_indices, device)
     # Save the configs used by this run.
     configs = {"experiment": experiment_config, "repair": repair_config}
     parts["save_config"]({"seed": args.seed, "algo": args.algo, "change": args.change, "configs": configs},
@@ -688,7 +698,7 @@ def build_context(args, parts):
     # Pack the context.
     context = {"args": args, "parts": parts, "configs": configs, "device": device, "paths": paths,
                "base_model": base_model, "heldout_batch": heldout_batch, "change_scale": change_scale,
-               "phase2_dir": phase2_dir, "unchanged_returns": None, "previous_model": None}
+               "normal_batch": normal_batch, "phase2_dir": phase2_dir, "unchanged_returns": None, "previous_model": None}
     # Give it back.
     return context
 

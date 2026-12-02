@@ -17,10 +17,12 @@ sys.path.insert(0, PROJECT_ROOT)
 
 # torch is PyTorch: tensors and neural networks.
 import torch
+# copy makes a full copy of a model.
+import copy
 
 # The config reader, the repair function and the helper that builds a small untrained WTM.
 from algorithms.world_theory_model.data import load_config
-from algorithms.world_theory_model.memory.repair import repair, measure_error
+from algorithms.world_theory_model.memory.repair import repair, measure_error, passes_holdout, rollout_error, normal_world_error
 from algorithms.world_theory_model.memory.wtm import freeze_model
 from tests.test_wtm_zero_action import build_test_model
 
@@ -81,8 +83,8 @@ def test_repair_finds_swapped_links():
     repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
     # Try the re-link edit first in this test.
     repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
-    # The "real world" has gas and brake swapped: links [0, 2, 1]. Use 10 transitions.
-    data = make_data_from_model(model, torch.tensor([0, 2, 1]), 10)
+    # The "real world" has gas and brake swapped: links [0, 2, 1]. Use 20 transitions (the car config needs 10 for an edit).
+    data = make_data_from_model(model, torch.tensor([0, 2, 1]), 20)
     # The error before repair must be clearly above zero.
     error_before = measure_error(model, data)
     # Repair the model.
@@ -127,12 +129,12 @@ def test_repair_unlinks_a_dead_action():
     model = build_strong_model()
     repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
     repair_config["edit_order"] = ["relink", "settings", "new_rule", "fine_tune"]
-    # The "real world" has a dead brake: links [0, 1, -1]. Re-linking needs 2 transitions (config).
-    data = make_data_from_model(model, torch.tensor([0, 1, -1]), 2)
+    # The "real world" has a dead brake: links [0, 1, -1]. Use 20 transitions (the car config needs 10 for an edit).
+    data = make_data_from_model(model, torch.tensor([0, 1, -1]), 20)
     # Repair the model.
     repaired, edits = repair(model, data, repair_config)
     # Report what happened.
-    print("ok: dead action repair from 2 transitions: links", repaired.link.tolist())
+    print("ok: dead action repair from 20 transitions: links", repaired.link.tolist())
     # The brake must be unlinked.
     assert repaired.link.tolist() == [0, 1, -1]
 
@@ -144,9 +146,9 @@ def test_repair_reverses_a_flipped_action():
     # Build the model, freeze it, and read the repair config (default edit order, motor knobs on).
     model = build_strong_model()
     repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
-    # The "real world" has the STEERING reversed: gains [-1, 1, 1], links unchanged. Use 10 transitions. (The steering is
+    # The "real world" has the STEERING reversed: gains [-1, 1, 1], links unchanged. Use 20 transitions (the car config needs 10 for an edit). (The steering is
     # the car's one symmetric command; the pedals live in [0, 1] and the car's repair config does not let them reverse.)
-    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([-1.0, 1.0, 1.0]))
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 20, torch.tensor([-1.0, 1.0, 1.0]))
     error_before = measure_error(model, data)
     # Repair the model.
     repaired, edits = repair(model, data, repair_config)
@@ -170,8 +172,8 @@ def test_repair_fits_a_weak_action():
     # Build the model, freeze it, and read the repair config (default edit order, motor knobs on).
     model = build_strong_model()
     repair_config = load_config(os.path.join(PROJECT_ROOT, "configs", "carracing", "world_theory_model.yaml"))["repair"]
-    # The "real world" has the gas at 40% strength: gains [1, 0.4, 1]. Use 10 transitions.
-    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 10, torch.tensor([1.0, 0.4, 1.0]))
+    # The "real world" has the gas at 40% strength: gains [1, 0.4, 1]. Use 20 transitions (the car config needs 10 for an edit).
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 20, torch.tensor([1.0, 0.4, 1.0]))
     error_before = measure_error(model, data)
     # Repair the model.
     repaired, edits = repair(model, data, repair_config)
@@ -185,6 +187,39 @@ def test_repair_fits_a_weak_action():
     assert error_after < 0.1 * error_before
 
 
+# What it does:
+#   Checks the two guards of the sixth car run: the training-world check rejects an edit that makes the theory absurd on
+#   training-world episodes, and the rollout guard's many-start rollout error is a sane number.
+# Inputs: none.   Returns: nothing (it raises an error if a check fails).
+def test_guards_reject_an_absurd_edit():
+    # Build the model, 20 transitions of its own world, and 30 "training-world" transitions of the same world.
+    model = build_strong_model()
+    data = make_data_from_model(model, torch.tensor([0, 1, 2]), 20)
+    normal_batch = make_data_from_model(model, torch.tensor([0, 1, 2]), 30)["batch"]
+    # The limit: three times the model's own training-world error (at least a small number).
+    error_on_normal = normal_world_error(model, normal_batch)
+    limits = {"holdout": None, "normal": {"batch": normal_batch, "limit": 3.0 * max(error_on_normal, 0.01)}}
+    repair_config = {"holdout_min_improvement": 0.02}
+    # The model as it is passes.
+    assert passes_holdout(model, limits, repair_config)
+    # A model whose settings are fifty times too large predicts absurd changes: it must be rejected.
+    broken = copy.deepcopy(model)
+    with torch.no_grad():
+        broken.theta = broken.theta * 50.0
+    error_broken = normal_world_error(broken, normal_batch)
+    print("ok: training-world check: error", round(error_on_normal, 6), "limit", round(limits["normal"]["limit"], 6),
+          "broken", round(error_broken, 3))
+    assert error_broken > limits["normal"]["limit"]
+    assert not passes_holdout(broken, limits, repair_config)
+    # The rollout error with a start every 5 frames and 10-step rollouts is a finite, non-negative number, and the
+    # broken model's is far larger.
+    error_many_starts = rollout_error(model, data, 10, 5)
+    error_many_starts_broken = rollout_error(broken, data, 10, 5)
+    print("ok: rollout error, starts every 5 frames:", round(error_many_starts, 6), "broken", round(error_many_starts_broken, 3))
+    assert error_many_starts >= 0.0 and error_many_starts == error_many_starts
+    assert error_many_starts_broken > 10.0 * max(error_many_starts, 0.01)
+
+
 # Run every test when this file is run directly.
 if __name__ == "__main__":
     test_repair_finds_swapped_links()
@@ -192,4 +227,5 @@ if __name__ == "__main__":
     test_repair_unlinks_a_dead_action()
     test_repair_reverses_a_flipped_action()
     test_repair_fits_a_weak_action()
+    test_guards_reject_an_absurd_edit()
     print("DONE: all WTM repair tests passed")
