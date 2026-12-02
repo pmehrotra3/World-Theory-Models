@@ -4,9 +4,9 @@
 - CHTC wtm_kb adaptations (clusters 9143408 hopper, 9143409 walker; 30 each). CHTC multi-step retrains (train_ms.sub:
   wtm_ms + wm_ms on hopper and walker, --keep-best, rollout loss weight 1 / horizon 10 / 8 starts): then base check with
   --extra-runs wtm_ms,wm_ms; if the WTM gap closes, adapt both ms memories (make_jobs_extra kind to add).
-- CHTC car new worlds (cluster 9143287, 27 jobs: WM / WTM / noknobs x 3 repeats x StuckRight, AlwaysGas, NoSteer):
-  outputs/adapt/carracing/<world>/. Then fair tests of the 3 worlds (make_jobs_extra.sh carracing fair, or a 3-line list),
-  strips, tables/page: car main set = SwapPedals NoGas FlipSteer StuckRight AlwaysGas NoSteer; subtle 5 in the appendix.
+- CHTC car new worlds: 27 adaptations DONE (0 failed); fair tests running (cluster 9143505, fair_carnew.sub -> matched_normal).
+  Then: collect, stage round 0/20/100 memories of the 3 worlds to faistos, .claude/jobs/strips_carnew.sh, tables/page with
+  car main set = SwapPedals NoGas FlipSteer StuckRight AlwaysGas NoSteer (subtle 5 in the appendix).
 - CHTC baseline trainings (cluster 9143178, 30 GPU jobs, corrected code; dreamer-type ones take ~3 h): outputs/train/
   run_<task>_<baseline>_normal.tar.gz. Then: copy to inputs/, condor_submit adapt_baselines_<task>.sub (lists made by
   make_jobs_extra.sh; 900 jobs), then make_jobs_extra.sh <task> fair -> fair_all_<task>.sub (writes matched_normal).
@@ -314,6 +314,11 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 04:00 UTC — car strips for StuckRight/AlwaysGas/NoSteer rendered (faistos) and copied (figures/rounds, 61
+  files). Preparing: car main set in the report data (mean over 6 main worlds, all 11 per world), page gallery + wins.
+- 2026-12-02 03:45 UTC — tick: 69 running / 13 idle, 0 held; baselines trained 15/30; ms retrains, car fair tests, kb
+  adaptations in progress; car strips staging. faistos 5.2 GB free.
+- 2026-12-02 03:55 UTC — car new-world adaptations all in (27, none failed); 3 fair tests submitted.
 - 2026-12-02 03:40 UTC — multi-step-loss configs (stages/world_theory_model_ms.yaml, world_models_ms.yaml) for hopper and
   walker; 4 GPU trainings submitted (train_ms.sub). code.tar.gz refreshed.
 - 2026-12-02 03:30 UTC — BASE CHECK of the real early-stopped memories (matched, 10-step): hopper WTM 12.34 -> wtm_kb 10.64

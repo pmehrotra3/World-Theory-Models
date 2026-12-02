@@ -128,6 +128,12 @@ class WorldTheoryModel(MemoryModel):
         # An LSTM cell with 256 units (matching the MDN-RNN).
         self.memory = nn.LSTMCell(memory_input_size, self.rnn_size)
         # neotm.py line 253 — one settings table per training episode, shape (episodes, K + 1, 2), starting at zero.
+        # Ours ("shared_theta" in the config): when every training episode comes from the same world (the strict,
+        # normal-world-only setting), one shared table serves them all; a table per episode would only be a way of
+        # memorising each episode.
+        self.shared_theta = config.get("shared_theta", False)
+        if self.shared_theta:
+            num_episodes = 1
         self.theta_per_episode = nn.Parameter(torch.zeros(num_episodes, self.num_slots + 1, self.theta_size))
         # The reward setting theta_r, shape (2,). One reward setting serves all worlds.
         self.reward_theta = nn.Parameter(torch.zeros(self.theta_size))
@@ -336,6 +342,14 @@ class WorldTheoryModel(MemoryModel):
         return changes, hidden, state
 
     # What it does:
+    #   The settings rows of a batch: one row per episode, or the single shared row for every episode.
+    # Inputs: episode_index: tensor (batch,) of episode numbers.   Returns: tensor (batch, K + 1, 2).
+    def theta_rows(self, episode_index):
+        if self.shared_theta:
+            episode_index = torch.zeros_like(episode_index)
+        return self.theta_per_episode[episode_index]
+
+    # What it does:
     #   The target of the state prediction: the change of the latent mean, divided by its typical size.
     # Inputs:
     #   mu: (batch, L, 32), the latent means of L frames.   z: (batch, L, 32), the sampled latents the model reads.
@@ -422,7 +436,7 @@ class WorldTheoryModel(MemoryModel):
     #   losses: dictionary with "loss", "state_loss" and "reward_loss", each a tensor with one number.
     def sequence_loss(self, batch):
         # neotm.py line 418 — each episode is predicted with its OWN settings. Shape (batch, K + 1, 2).
-        theta_table = self.theta_per_episode[batch["episode_index"]]
+        theta_table = self.theta_rows(batch["episode_index"])
         # Inputs are frames 0..L-2. During training the links are fixed to link[i] = i.
         input_z = batch["z"][:, :-1]
         input_action = batch["action"][:, :-1]
@@ -488,7 +502,7 @@ class WorldTheoryModel(MemoryModel):
     #   hidden: (batch, L-1, 256); hidden[:, t] is the memory after reading frames 0..t.
     def sequence_hidden(self, batch):
         # Use each episode's own settings, as in training.
-        theta_table = self.theta_per_episode[batch["episode_index"]]
+        theta_table = self.theta_rows(batch["episode_index"])
         # Roll through frames 0..L-2 from a zero memory.
         state = self.initial_state(batch["z"].shape[0])
         changes, hidden, final_state = self.run_sequence(batch["z"][:, :-1], batch["action"][:, :-1], state,
@@ -808,7 +822,7 @@ def collect_reward_data(model, series, episode_indices, make_sequence_batch, dev
         # The dynamics are frozen, so no gradients are needed here.
         with torch.no_grad():
             # Roll through each episode with its own settings, as in training. hidden: (chunk, L-1, 256).
-            theta_table = model.theta_per_episode[batch["episode_index"]]
+            theta_table = model.theta_rows(batch["episode_index"])
             state = model.initial_state(len(chunk_indices))
             changes, hidden, final_state = model.run_sequence(batch["z"][:, :-1], batch["action"][:, :-1], state,
                                                               theta_table, model.link)

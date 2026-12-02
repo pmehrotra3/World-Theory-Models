@@ -29,13 +29,16 @@ MODELS = {"world_models_normal": "World Models", "world_theory_model_normal": "W
           "dreamerv3_official_normal": "DreamerV3 (official RSSM)", "tdmpc2_official_normal": "TD-MPC2 (official)",
           "wtm_kb": "WTM (early-stopping memory)"}
 MASSIVE = ["DisableHalf", "WeakAll", "SwapSides", "FlipAll", "HeavyGravity", "HugeDamping"]
+# CarRacing: the six worlds of the main comparison (the drastic, visible changes); the five subtle ones stay in the
+# per-world tables only. Every other task uses all of its worlds.
+MAIN_WORLDS = {"carracing": ["SwapPedals", "NoGas", "FlipSteer", "StuckRight", "StuckLeft", "AlwaysGas", "NoSteer"]}
 
 
 def mean(values):
     return sum(values) / len(values)
 
 
-def analyse(folder):
+def analyse(folder, main_worlds=None):
     d = collections.defaultdict(list)          # (set, model, world, n) -> errors over repeats
     per_repeat = collections.defaultdict(list)  # (set, run name, n) -> errors over worlds
     for f in sorted(glob.glob(folder + "/*.csv")):
@@ -48,21 +51,25 @@ def analyse(folder):
             d[(r["test_set"], base, world, int(r["n"]))].append(value)
             per_repeat[(r["test_set"], r["algo"], int(r["n"]))].append(value)
     worlds = sorted(set(k[2] for k in d)); ns = sorted(set(k[3] for k in d))
-    result = {"worlds": worlds, "ns": ns, "sets": {}}
+    # The worlds the means are taken over (the main set when one is given and its worlds have results).
+    mean_worlds = worlds
+    if main_worlds is not None:
+        mean_worlds = [w for w in main_worlds if w in worlds]
+    result = {"worlds": worlds, "main_worlds": mean_worlds, "ns": ns, "sets": {}}
     for test_set in ["matched", "official"]:
         block = {"mean": {}, "per_world": {}, "recover": {}, "repeats": {}, "small_massive": {}}
         for model in MODELS:
             series = []
             for n in ns:
-                vals = [mean(d[(test_set, model, w, n)]) for w in worlds if (test_set, model, w, n) in d]
-                series.append(mean(vals) if len(vals) == len(worlds) else None)
+                vals = [mean(d[(test_set, model, w, n)]) for w in mean_worlds if (test_set, model, w, n) in d]
+                series.append(mean(vals) if len(vals) == len(mean_worlds) else None)
             if all(v is None for v in series):
                 continue
             block["mean"][model] = series
             block["per_world"][model] = {w: [mean(d[(test_set, model, w, n)]) if (test_set, model, w, n) in d else None
                                              for n in ns] for w in worlds}
             # Small (one-motor or one background setting) against massive worlds.
-            for group, members in [("small", [w for w in worlds if w not in MASSIVE]), ("massive", [w for w in worlds if w in MASSIVE])]:
+            for group, members in [("small", [w for w in mean_worlds if w not in MASSIVE]), ("massive", [w for w in mean_worlds if w in MASSIVE])]:
                 rows = []
                 for n in ns:
                     vals = [mean(d[(test_set, model, w, n)]) for w in members if (test_set, model, w, n) in d]
@@ -97,7 +104,7 @@ data = {"tasks": {}, "task_names": TASKS, "model_names": MODELS}
 for task in TASKS:
     folder = os.path.join(root, "runs", task, "matched_normal")
     if glob.glob(folder + "/*.csv"):
-        data["tasks"][task] = analyse(folder)
+        data["tasks"][task] = analyse(folder, MAIN_WORLDS.get(task))
 faistos = os.path.join(root, "runs", "cheetah_run", "matched_normal_faistos")
 if glob.glob(faistos + "/*.csv"):
     data["cheetah_faistos"] = analyse(faistos)

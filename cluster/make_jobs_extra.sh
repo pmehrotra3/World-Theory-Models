@@ -15,7 +15,7 @@ case $ENV in
   hopper_stand) WORLDS="Swap02 Weak2 Disable0 Flip0 LowFriction DisableHalf WeakAll SwapSides FlipAll HeavyGravity" ;;
   finger_spin)  WORLDS="Swap01 Weak1 Disable0 Flip0 LowFriction DisableHalf WeakAll SwapSides FlipAll HugeDamping" ;;
   reacher_easy) WORLDS="Swap01 Weak1 Disable0 Flip0 HighDamping DisableHalf WeakAll SwapSides FlipAll HugeDamping" ;;
-  carracing)    WORLDS="SwapPedals WeakGas NoBrake NoGas FlipSteer WeakSteer LowGrip SwapPedalsWeakSteer StuckRight AlwaysGas NoSteer" ;;
+  carracing)    WORLDS="SwapPedals WeakGas NoBrake NoGas FlipSteer WeakSteer LowGrip SwapPedalsWeakSteer StuckRight StuckLeft AlwaysGas NoSteer" ;;
   *) echo "unknown task $ENV"; exit 1 ;;
 esac
 BASELINES="dreamer_style tdmpc2_style rim_style dreamerv3_official tdmpc2_official"

@@ -134,6 +134,21 @@ def make_stuck_right_env(full_episode=False, render_mode="rgb_array"):
 
 
 # What it does:
+#   Builds CarRacingWM-StuckLeft-v0: the steering is stuck at full left whatever the command (gain 0, offset -1).
+#   Repair edit: unlink the steering and move the background setting.
+# Inputs:
+#   full_episode: bool. If True, termination is ignored.   render_mode: string or None.
+# Returns:
+#   A CarRacingWorldEnv that always steers left.
+def make_stuck_left_env(full_episode=False, render_mode="rgb_array"):
+    # Build the base environment with the steering gain 0 and the steering offset -1.
+    env = CarRacingWorldEnv(full_episode=full_episode, render_mode=render_mode, world_name="StuckLeft", steer_gain=0.0,
+                            steer_offset=-1.0)
+    # Give the environment back.
+    return env
+
+
+# What it does:
 #   Builds CarRacingWM-AlwaysGas-v0: the gas is stuck at full whatever the command (gain 0, offset 1).
 #   Repair edit: unlink the gas and move the background setting.
 # Inputs:
@@ -173,6 +188,7 @@ CHANGES = {
     "LowGrip": {"friction_scale": 0.5},
     "SwapPedalsWeakSteer": {"swap_pedals": True, "steer_gain": 0.5},
     "StuckRight": {"steer_gain": 0.0, "steer_offset": 1.0},
+    "StuckLeft": {"steer_gain": 0.0, "steer_offset": -1.0},
     "AlwaysGas": {"gas_gain": 0.0, "gas_offset": 1.0},
     "NoSteer": {"steer_gain": 0.0},
 }

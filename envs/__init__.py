@@ -33,6 +33,7 @@ ENV_ENTRY_POINTS = [
     ["CarRacingWM-LowGrip-v0", "envs.carracing.changed:make_low_grip_env"],
     ["CarRacingWM-SwapPedalsWeakSteer-v0", "envs.carracing.changed:make_swap_pedals_weak_steer_env"],
     ["CarRacingWM-StuckRight-v0", "envs.carracing.changed:make_stuck_right_env"],
+    ["CarRacingWM-StuckLeft-v0", "envs.carracing.changed:make_stuck_left_env"],
     ["CarRacingWM-AlwaysGas-v0", "envs.carracing.changed:make_always_gas_env"],
     ["CarRacingWM-NoSteer-v0", "envs.carracing.changed:make_no_steer_env"],
 ]

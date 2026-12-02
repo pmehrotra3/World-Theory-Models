@@ -31,6 +31,9 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | Reacher | 100 | 27.51 | 5.60 | +80% | 8.09 | 10 / 10 |
 | Reacher | 500 | 28.21 | 6.67 | +76% | 9.70 | 10 / 10 |
 | Reacher | 10000 | 27.33 | 5.81 | +79% | 7.72 | 10 / 10 |
+| CarRacing | 0 | 3.05 | 0.08 | +97% | 0.08 | 7 / 8 |
+| CarRacing | 20 | 4.07 | 0.09 | +98% | 0.07 | 8 / 8 |
+| CarRacing | 100 | 3.36 | 0.07 | +98% | 0.07 | 8 / 8 |
 
 ## Summary, official set (mean over each task's worlds)
 
@@ -61,6 +64,9 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | Reacher | 100 | 20.45 | 2.46 | +88% | 3.54 | 10 / 10 |
 | Reacher | 500 | 20.68 | 2.69 | +87% | 4.05 | 10 / 10 |
 | Reacher | 10000 | 20.32 | 2.52 | +88% | 3.48 | 10 / 10 |
+| CarRacing | 0 | 5.78 | 3.92 | +32% | 3.92 | 6 / 8 |
+| CarRacing | 20 | 7.46 | 7.62 | -2% | 2.49 | 7 / 8 |
+| CarRacing | 100 | 6.11 | 14.02 | -129% | 2.40 | 6 / 8 |
 
 ## Cheetah
 
@@ -457,6 +463,66 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | WTM (search + knobs) | 6.68 | 6.68 | 4.51 | 3.14 | 2.70 | 2.46 | 2.69 | 2.56 | 2.52 |
 | WTM (no knobs) | 6.68 | 6.68 | 4.83 | 4.49 | 3.99 | 3.54 | 4.05 | 3.82 | 3.48 |
 
+## CarRacing
+
+### Mean 10-step error over 8 worlds, matched set
+
+| model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
+|---|---|---|---|---|---|---|
+| Nothing changes | 0.09 | – | – | – | – | – |
+| World Models | 3.05 | 3.05 | 3.72 | 4.07 | 3.79 | 3.36 |
+| WTM (search + knobs) | 0.08 | 0.08 | 0.11 | 0.09 | 0.07 | 0.07 |
+| WTM (no knobs) | 0.08 | 0.08 | 0.08 | 0.07 | 0.07 | 0.07 |
+
+### Per world at n=20, matched set
+
+| world | World Models | WTM (search + knobs) | WTM (no knobs) |
+|---|---|---|---|
+| FlipSteer | 4.28 | 0.10 | 0.11 |
+| LowGrip | 3.00 | 0.04 | 0.04 |
+| NoBrake | 33.17 | 23.96 | 40.41 |
+| NoGas | 4.14 | 0.01 | 0.02 |
+| SwapPedals | 3.80 | 0.16 | 0.10 |
+| SwapPedalsWeakSteer | 3.87 | 0.16 | 0.10 |
+| WeakGas | 3.53 | 0.05 | 0.05 |
+| WeakSteer | 3.77 | 0.11 | 0.11 |
+
+### Steps to recover (first n with 50% / 90% of the error drop from n=0 to n=100), matched set
+
+| world | WTM (search + knobs) | World Models | WTM (no knobs) |
+|---|---|---|---|
+| FlipSteer | 50 / 100 | 0 / 0 | 50 / 100 |
+| LowGrip | 50 / 50 | 0 / 0 | 20 / 50 |
+| NoBrake | 5 / 5 | 0 / 0 | 100 / 100 |
+| NoGas | 20 / 20 | 100 / 100 | 20 / 20 |
+| SwapPedals | 0 / 0 | 0 / 0 | 20 / 20 |
+| SwapPedalsWeakSteer | 0 / 0 | 0 / 0 | 20 / 20 |
+| WeakGas | 20 / 50 | 0 / 0 | 20 / 20 |
+| WeakSteer | 20 / 50 | 0 / 0 | 20 / 100 |
+
+### Repeat spread (mean over worlds, per adaptation repeat), matched set
+
+| run | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
+|---|---|---|---|---|---|---|
+| world_models_normal | 6.69 | 6.69 | 7.20 | 7.35 | 7.19 | 7.12 |
+| world_models_normal_r1 | 6.69 | 6.69 | 7.35 | 7.54 | 7.43 | 7.26 |
+| world_models_normal_r2 | 6.69 | 6.69 | 7.18 | 7.44 | 7.62 | 7.10 |
+| world_theory_model_normal | 5.13 | 5.13 | 3.96 | 3.48 | 3.84 | 2.63 |
+| world_theory_model_normal_r1 | 5.13 | 5.13 | 2.97 | 2.94 | 3.02 | 3.02 |
+| world_theory_model_normal_r2 | 5.13 | 5.13 | 2.84 | 2.81 | 2.93 | 2.93 |
+| world_theory_model_normal_noknobs | 5.13 | 5.13 | 5.12 | 5.11 | 5.12 | 2.98 |
+| world_theory_model_normal_noknobs_r1 | 5.13 | 5.13 | 5.13 | 5.12 | 5.13 | 3.36 |
+| world_theory_model_normal_noknobs_r2 | 5.13 | 5.13 | 5.13 | 5.12 | 5.12 | 3.24 |
+
+### Mean 10-step error over 8 worlds, official set
+
+| model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
+|---|---|---|---|---|---|---|
+| Nothing changes | 2.59 | – | – | – | – | – |
+| World Models | 5.78 | 5.78 | 7.13 | 7.46 | 6.62 | 6.11 |
+| WTM (search + knobs) | 3.92 | 3.92 | 3.70 | 7.62 | 7.62 | 14.02 |
+| WTM (no knobs) | 3.92 | 3.92 | 3.92 | 2.49 | 2.38 | 2.40 |
+
 ## Cheetah, independent replicate (faistos, separately trained memories, 1 adaptation repeat), matched set
 
 | model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 | n=500 | n=2500 | n=10000 |
@@ -519,20 +585,20 @@ Each variant is compared with the main WTM and World Models on the same worlds (
 
 10-step open-loop error of the two trained memories on the normal world itself, same unit as above. "official" = the held-out episodes of the training series; "matched" = 20 new episodes with uniformly random actions. A model that is already weak here cannot be rescued by adaptation.
 
-| task | set | nothing changes | World Models | WTM | WTM 1-step | World Models 1-step |
-|---|---|---|---|---|---|---|
-| Cheetah | matched | 19.79 | 2.64 | 2.36 | 1.45 | 2.22 |
-| Cheetah | official | 8.04 | 1.03 | 0.79 | 0.55 | 0.84 |
-| Walker | matched | 10.99 | 5.61 | 11.32 | 3.11 | 3.63 |
-| Walker | official | 3.65 | 1.88 | 3.81 | 0.87 | 1.06 |
-| Hopper | matched | 15.69 | 7.63 | 12.34 | 2.71 | 6.14 |
-| Hopper | official | 5.08 | 2.66 | 3.16 | 0.70 | 2.07 |
-| Finger | matched | 7.73 | 5.08 | 3.29 | 0.92 | 3.27 |
-| Finger | official | 3.52 | 3.15 | 1.27 | 0.33 | 2.75 |
-| Reacher | matched | 21.23 | 17.83 | 8.21 | 1.63 | 15.14 |
-| Reacher | official | 8.09 | 15.32 | 4.03 | 0.69 | 14.07 |
-| carracing | matched | 0.14 | 3.12 | 0.11 | 0.01 | 3.09 |
-| carracing | official | 9.71 | 5.73 | 3.98 | 0.47 | 4.64 |
+| task | set | nothing changes | World Models | WTM | WTM early-stopped | WTM 1-step | World Models 1-step |
+|---|---|---|---|---|---|---|---|
+| Cheetah | matched | 19.79 | 2.64 | 2.36 | – | 1.45 | 2.22 |
+| Cheetah | official | 8.04 | 1.03 | 0.79 | – | 0.55 | 0.84 |
+| Walker | matched | 10.99 | 5.61 | 11.32 | 8.37 | 3.11 | 3.63 |
+| Walker | official | 3.65 | 1.88 | 3.81 | 3.12 | 0.87 | 1.06 |
+| Hopper | matched | 15.69 | 7.63 | 12.34 | 10.64 | 2.71 | 6.14 |
+| Hopper | official | 5.08 | 2.66 | 3.16 | 3.11 | 0.70 | 2.07 |
+| Finger | matched | 7.73 | 5.08 | 3.29 | – | 0.92 | 3.27 |
+| Finger | official | 3.52 | 3.15 | 1.27 | – | 0.33 | 2.75 |
+| Reacher | matched | 21.23 | 17.83 | 8.21 | – | 1.63 | 15.14 |
+| Reacher | official | 8.09 | 15.32 | 4.03 | – | 0.69 | 14.07 |
+| CarRacing | matched | 0.14 | 3.12 | 0.11 | – | 0.01 | 3.09 |
+| CarRacing | official | 9.71 | 5.73 | 3.98 | – | 0.47 | 4.64 |
 
 ## Hedged start at n = 0 (every motor gain 0.5 until data arrives), matched set
 
