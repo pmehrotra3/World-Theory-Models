@@ -78,7 +78,9 @@ class DreamerV3Official(LatentModel):
     def initial_state(self, batch_size):
         self.refresh_device()
         state = self.rssm.initial(batch_size)
-        return (state["deter"], state["stoch"].reshape(batch_size, -1))
+        # Detached: the learned initial state is a function of a weight, and a start state that carries a gradient history
+        # cannot be reused across the fine-tuning steps of the adaptation ("backward through the graph a second time").
+        return (state["deter"].detach(), state["stoch"].reshape(batch_size, -1).detach())
 
     # What it does:
     #   The posterior statistics and state from a prior and the embedding of the latent seen (the second half of the

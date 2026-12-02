@@ -321,6 +321,20 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 13:10 UTC — rim_style: its TRAINING diverged (loss not finite at step 73-237) on hopper, reacher, car, so
+  no memory.pt existed (cheetah/walker/finger trained fine). Cause: the communication sum left the GRU memory unbounded
+  -> tanh after the exchange. Quick hopper training check running; then retrain the 3 (train_rim.sub), re-adapt (90),
+  and rerun all dreamerv3_official adaptations (174) with the detached initial state.
+- 2026-12-02 13:00 UTC — dreamerv3_official fails in fine-tune: its learned initial state carries a gradient graph and
+  is reused across fine-tune steps ('backward through the graph a second time') -> initial_state detached. rim_style
+  adapts fine on cheetah in the smoke (hopper/reacher/car failures: reading their logs).
+- 2026-12-02 12:50 UTC — the 'missing' baseline adaptations are NOT a quota effect: every dreamerv3_official run (all
+  tasks) and rim_style on hopper/reacher/car fails in 07 ('RuntimeError: cannot schedule new futures after shutdown';
+  resubmits completed without output). These two never went through 07 in the smoke test. Reproducing on faistos
+  with the cheetah memories to get the traceback.
+- 2026-12-02 12:40 UTC — 14 tests pass (reversal test now flips the steering; offset test keeps commands in range).
+  Car WTM adaptations resubmitted a 4th and final time (72, ranges); the guarded outputs archived to the laptop; car
+  fair-all (9144424) removed, resubmitted automatically at 72/72 via finalize_task.sh. Committed.
 - 2026-12-02 12:25 UTC — ROOT CAUSE of the car blow-ups: a NEGATIVE GAIN fitted on gas/brake (one-sided commands in
   [0,1]; a reversed pedal feeds the rule values never seen). Fix: per-command ranges (command_low/high clip after the
   knobs, gain_low/high and offset_low/high per dimension, no reversal of one-sided commands) in the car configs; MuJoCo

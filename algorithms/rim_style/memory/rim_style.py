@@ -84,7 +84,9 @@ class RIMStyle(LatentModel):
         updated = torch.stack(updated, dim=1)
         # Communication: the modules attend to each other; the result is added to the active ones.
         exchanged, unused_weights = self.communication(updated, updated, updated)
-        updated = updated + exchanged * mask.unsqueeze(-1)
+        # The exchange is added and the result squashed back to [-1, 1]: a GRU memory that keeps an unbounded sum drifts
+        # over long episodes (the training loss went non-finite within a few hundred steps on three tasks without this).
+        updated = torch.tanh(updated + exchanged * mask.unsqueeze(-1))
         memories = mask.unsqueeze(-1) * updated + (1.0 - mask.unsqueeze(-1)) * memories
         return memories, mask
 
