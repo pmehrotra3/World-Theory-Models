@@ -314,6 +314,15 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 05:40 UTC — CAR ROOT CAUSE: the training data and held-out sets come from the OFFICIAL random policy (a
+  random linear controller: the car drives), but the adaptation exploration (07) and the matched test (08) used uniformly
+  random pedals (the car crawls). On 'driving' test episodes both models are poor (14-27) and the WTM adapted on crawling
+  data blows up at speed (NoGas n=100: 15,082). Fix: algorithms/world_models/random_policy.py (the official policy as a
+  module), 07 phase2.exploration_policy: official (car), 08/10 --matched-policy official -> matched_official. All 108
+  car adaptations (12 worlds x WM/WTM/noknobs x 3) redone; fair tests follow. Smoke on faistos first (background).
+- 2026-12-02 04:45 UTC — tick: 70 running / 6 idle, 0 held; baselines trained 23/30; car driving fair 10/11; StuckLeft
+  adaptations 9/9 -> its driving fair test submitted; kb adaptations still running (none finished); final-layout commit
+  04afb8a; test suite rerunning on faistos (4.4 GB free, release reserve_06 if below 3 GB).
 - 2026-12-02 05:00 UTC — car driving fair tests came back with no model rows: run_fair.sh read the run list AFTER the
   new 'shift 5' (empty). Fixed (list read before the shift); 11 jobs resubmitted. Side note: on SwapPedals and NoGas the
   driving policy still leaves the car still (gas brakes / gas dead) -> 'nothing changes' = 0 there by construction.

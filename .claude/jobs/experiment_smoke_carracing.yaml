@@ -1,0 +1,69 @@
+collect:
+  env_id: CarRacingWM-Random-v0
+  heldout_fraction: 0.05
+  num_episodes: 1000
+compute:
+  device: cuda
+  num_workers: 100
+  train_threads: 16
+environment:
+  action_mapping: carracing
+  action_size: 3
+  id_prefix: CarRacingWM
+  probe_state_index: 6
+experiment_name: carracing
+memory:
+  eval_every_steps: 500
+  log_every_steps: 100
+  probe_train_episodes: 200
+  wm_use_reward_head: true
+  wtm_reward_mode: persistent
+normal_world:
+  env_id: CarRacingWM-v0
+  heldout_fraction: 0.2
+  num_episodes: 100
+  seed_offset: 500000
+phase1:
+  eval_env_id: CarRacingWM-v0
+  eval_episodes: 100
+phase2:
+  adapt_controller: false
+  buffer_actions: exploration
+  changes:
+  - SwapPedals
+  - WeakGas
+  dream_cmaes:
+    generations: 20
+    horizon: 20
+    population_size: 32
+    rollouts_per_candidate: 256
+    sigma_init: 0.02
+  episode_rounds: []
+  episode_seed: 700000
+  episode_segment_length: 50
+  eval_episodes: 50
+  eval_seed_start: 800000
+  eval_workers: 50
+  exploration_policy: official
+  finetune_learning_rates:
+  - 1.0e-05
+  - 0.0001
+  - 0.0003
+  - 0.001
+  finetune_min_improvement: 0.05
+  heldout_episodes: 20
+  heldout_rollout:
+    first_start: 50
+    horizon: 10
+    start_every: 50
+  heldout_seed_start: 900000
+  rounds:
+  - 0
+  - 5
+  - 20
+  skip_controller_if_model_unchanged: true
+  warmup_steps: 60
+  wm_finetune_min_transitions: 5
+  wm_finetune_num_steps: 200
+seeds:
+- 0

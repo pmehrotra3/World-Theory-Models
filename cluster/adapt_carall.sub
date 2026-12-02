@@ -1,0 +1,17 @@
+# CHTC submit file: one adaptation job per line of adapt_jobs_carall.txt
+# (env, name, base, algo, change, repeat, repair). Submit from ~/wtm/jobs with: condor_submit adapt.sub
+container_image = ../wtm-car.sif
+executable = run_adapt.sh
+arguments = $(task) $(name) $(base) $(algo) $(change) $(repeat) $(repair)
+transfer_input_files = ../inputs/code.tar.gz, ../inputs/shared_$(task).tar.gz, ../inputs/run_$(task)_$(base).tar.gz
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_output_files = out_$(task)_$(name)_$(change)_r$(repeat).tar.gz
+transfer_output_remaps = "out_$(task)_$(name)_$(change)_r$(repeat).tar.gz = ../outputs/adapt/$(task)/$(change)/out_$(task)_$(name)_$(change)_r$(repeat).tar.gz"
+log = logs/adapt_$(Cluster).log
+output = logs/adapt_$(task)_$(name)_$(change)_r$(repeat).out
+error = logs/adapt_$(task)_$(name)_$(change)_r$(repeat).err
+request_cpus = 2
+request_memory = 16GB
+request_disk = 8GB
+queue task, name, base, algo, change, repeat, repair from adapt_jobs_carall.txt

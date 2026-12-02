@@ -95,6 +95,10 @@ phase2:
   # [-1, 1], gas and brake in [0, 1]) with fixed seeds, the same for both algorithms; "policy" = the agent's own
   # controller (which parks the car under SwapPedals).
   buffer_actions: exploration
+  # Which random actions the exploration draws: "uniform" (every command uniformly random; the MuJoCo tasks) or
+  # "official" (the data-collection policy itself, a random linear controller per episode). CarRacing uses "official":
+  # with uniformly random pedals the car only crawls, so the transitions after the change would say nothing.
+  exploration_policy: official
   # Whether the controller is adapted inside the adapted dream at all. false = the Phase 1 controller is kept in
   # every round, so Figure 2 isolates the memory model (adapting the controller in the dream lowered the
   # return for both algorithms).

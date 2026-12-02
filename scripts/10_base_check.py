@@ -52,8 +52,8 @@ def load_fair_test_module(root):
 #   series: dictionary with "mu", "logvar", "action", "reward", "terminated".
 def matched_normal_series(fair, args, experiment_config, shared_dir, max_frames, device):
     suffix = ""
-    if args.matched_policy == "driving":
-        suffix = "_driving"
+    if args.matched_policy != "uniform":
+        suffix = "_" + args.matched_policy
     path = os.path.join(shared_dir, "series_matched" + suffix + "_Normal.npz")
     if os.path.exists(path):
         return fair.load_series(path)
@@ -62,7 +62,7 @@ def matched_normal_series(fair, args, experiment_config, shared_dir, max_frames,
     for index in range(args.episodes):
         jobs.append({"env_id": environment_config["id_prefix"] + "-v0",
                      "seed": fair.MATCHED_SEED_START + index, "max_frames": max_frames,
-                     "environment_config": environment_config, "policy": args.matched_policy})
+                     "environment_config": environment_config, "policy": args.matched_policy, "wm_config": wm_config})
     # One episode after the other (a worker pool cannot ship a function of a module loaded by file name; 20 episodes
     # take a few minutes, which is fine here).
     episodes = []
@@ -102,7 +102,7 @@ def main():
     # More run folders to score, as in the fair test: name:algo,name:algo,... (algo = world_models or world_theory_model).
     parser.add_argument("--extra-runs", default="")
     # The policy of the matched episodes (see scripts/08_fair_test.py): "uniform" or "driving" (CarRacing).
-    parser.add_argument("--matched-policy", choices=["uniform", "driving"], default="uniform")
+    parser.add_argument("--matched-policy", choices=["uniform", "driving", "official"], default="uniform")
     args = parser.parse_args()
     root = os.path.abspath(args.root)
     sys.path.insert(0, root)

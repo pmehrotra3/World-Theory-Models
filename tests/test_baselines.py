@@ -29,9 +29,9 @@ from algorithms.baselines.memory.adapt import fine_tune, heldout_errors
 
 
 # What it does:
-#   The config of one baseline for the test: the shared section, the model's section, 4 motors, smaller sizes.
+#   The config of one baseline for the check: the shared section, the model's section, 4 motors.
 # Inputs: algo: string.   Returns: dictionary.
-def test_config(algo):
+def config_for(algo):
     config_file = load_config(os.path.join(PROJECT_ROOT, "configs", "hopper_stand", "baselines.yaml"))
     config = dict(config_file["shared"])
     config.update(config_file[algo])
@@ -55,7 +55,7 @@ def random_batch(batch_size, length, action_size):
 #   Builds one baseline and checks losses, one step, the final memory, save/load and one fine-tune step.
 # Inputs: algo: string.   Returns: nothing (it raises on failure).
 def check_baseline(algo):
-    config = test_config(algo)
+    config = config_for(algo)
     change_scale = np.ones(32, dtype=np.float32)
     model = build_baseline(algo, config, change_scale)
     batch = random_batch(3, 12, 4)

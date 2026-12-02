@@ -39,71 +39,8 @@ from algorithms.world_models.data import log_message, load_config, save_config, 
 from algorithms.world_models.vision.vae import ConvVAE, frames_to_tensor
 from algorithms.world_models.memory.mdn_rnn import MDNRNN
 from algorithms.world_models.controller.linear import LinearController
-
-
-# What it does:
-#   Builds the random policy of one episode: a VAE, an MDN-RNN and a controller with random weights.
-# Inputs:
-#   wm_config: dictionary, the contents of configs/<environment>/world_models.yaml.
-#   random_generator: a numpy random Generator seeded with the episode seed.
-# Returns:
-#   vae, rnn, controller: the three models with random Cauchy weights.
-def build_random_policy(wm_config, random_generator):
-    # Official: extract.py line 36 — stdev = rand() * 0.01, drawn once per episode.
-    stdev = random_generator.random() * wm_config["collect"]["random_stdev_max"]
-    # Build the VAE with the official latent size.
-    vae = ConvVAE(z_size=wm_config["vae"]["z_size"])
-    # Build the MDN-RNN from its config section.
-    rnn = MDNRNN(wm_config["mdn_rnn"])
-    # Build the linear controller (288 inputs, one output per action dimension).
-    controller = LinearController(wm_config["controller"]["input_size"], wm_config["controller"]["action_size"],
-                                  wm_config["controller"]["action_mapping"])
-    # Official: model.py lines 147-148 — random Cauchy weights for the controller.
-    controller.set_random_parameters(random_generator, stdev)
-    # Official: vae/vae.py line 150 and rnn/rnn.py line 226 — set_model_params divides the values it is
-    # given by 10000 (it expects the integer format of the JSON files). The official random policy passes
-    # the raw Cauchy values, so the random VAE and MDN-RNN weights really are 10000 times smaller.
-    # The controller (model.py line 131) has no such division. We copy this behaviour exactly.
-    stdev_after_division = stdev / 10000.0
-    # Official: model.py lines 149-150 — random Cauchy weights for the VAE (then divided by 10000).
-    vae.set_random_parameters(random_generator, stdev_after_division)
-    # Official: model.py lines 151-152 — random Cauchy weights for the MDN-RNN (then divided by 10000).
-    rnn.set_random_parameters(random_generator, stdev_after_division)
-    # Give the three models back.
-    return vae, rnn, controller
-
-
-# What it does:
-#   Chooses the action for one frame with the random policy, and updates the memory.
-# Inputs:
-#   observation: uint8 array of shape (64, 64, 3).
-#   vae, rnn, controller: the three models.
-#   state: pair (h, c), each of shape (1, 256), the memory before this frame.
-# Returns:
-#   action: float32 numpy array of shape (3,): (steer, gas, brake).
-#   next_state: pair (h, c), each of shape (1, 256), the memory after this frame.
-def choose_action(observation, vae, rnn, controller, state):
-    # No training here, so no gradients are needed.
-    with torch.no_grad():
-        # Official: model.py lines 89-90 — scale the frame to [0, 1]. images has shape (1, 3, 64, 64).
-        images = frames_to_tensor(observation[np.newaxis])
-        # Official: model.py line 91 — encode the frame. mu and logvar have shape (1, 32).
-        mu, logvar = vae.encode(images)
-        # Official: model.py line 95 — sample z = mu + exp(logvar / 2) * noise. z has shape (1, 32).
-        z = vae.sample_z(mu, logvar)
-        # Official: model.py line 99 and rnn.py line 326 — the features are [z, h]. Shape (1, 288).
-        features = torch.cat([z, state[0]], dim=1)
-        # Official: model.py lines 111-114 — the controller gives (steer, gas, brake). Shape (1, 3).
-        action_tensor = controller(features)
-        # Ours: random Cauchy weights can overflow to inf or NaN, which would crash the physics engine.
-        # Replace such values by 0 (do nothing).
-        action_tensor = torch.nan_to_num(action_tensor, nan=0.0, posinf=0.0, neginf=0.0)
-        # Official: model.py line 116 — update the memory with (z, action).
-        next_state = rnn.observe(z, action_tensor, state)
-    # Turn the action into a numpy array of shape (3,).
-    action = action_tensor[0].numpy().astype(np.float32)
-    # Give the action and the new memory back.
-    return action, next_state
+# The official random policy (shared with the fair test and the adaptation's exploration).
+from algorithms.world_models.random_policy import build_random_policy, choose_action
 
 
 # What it does:

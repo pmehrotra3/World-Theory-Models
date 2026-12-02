@@ -71,7 +71,10 @@ def load_change_function(env_name):
 #   exploration: a numpy Generator.   environment_config: the "environment" config section.
 # Returns:
 #   action: list of numbers. CarRacing: steer in [-1, 1], gas and brake in [0, 1]. Otherwise every number in [-1, 1].
-def random_environment_action(exploration, environment_config):
+def random_environment_action(exploration, environment_config, observation=None):
+    # The official random policy (phase2.exploration_policy: official): it needs the current frame.
+    if hasattr(exploration, "action"):
+        return exploration.action(observation).tolist()
     if environment_config["action_mapping"] == "carracing":
         return [exploration.uniform(-1.0, 1.0), exploration.uniform(0.0, 1.0), exploration.uniform(0.0, 1.0)]
     action = []
@@ -210,12 +213,32 @@ def measure_heldout(algo, model, heldout_batch, change_scale, rollout_config):
 
 
 # What it does:
+#   Builds the exploration of the change episode: uniformly random actions (a numpy Generator), or, with
+#   phase2.exploration_policy "official", the data-collection policy itself (algorithms/world_models/random_policy.py),
+#   so that the transitions after the change come from the same distribution of driving as the training data.
+# Inputs:
+#   phase2_config: the "phase2" config section.   env_name: string, the task (its World Models config gives the sizes).
+#   seed: integer.
+# Returns:
+#   a numpy Generator, or a RandomPolicyExplorer.
+def make_exploration(phase2_config, env_name, seed):
+    if phase2_config.get("exploration_policy", "uniform") == "official":
+        from algorithms.world_models.data import load_config
+        from algorithms.world_models.random_policy import RandomPolicyExplorer
+        wm_config = load_config(os.path.join(PROJECT_ROOT, "configs", env_name, "world_models.yaml"))
+        return RandomPolicyExplorer(wm_config, seed)
+    return np.random.default_rng(seed)
+
+
+# What it does:
 #   Encodes the current real frame and stores its latents in the driver.
 # Inputs:
 #   driver: dictionary that holds the real episode (see start_real_episode).   parts: the algorithm parts.
 #   observation: uint8 array (64, 64, 3), the current frame.
 # Returns: nothing (driver["z"] and driver["mu"] are set, each a tensor of shape (1, 32)).
 def encode_current_frame(driver, parts, observation):
+    # Keep the raw frame too: the official exploration policy reads it.
+    driver["observation"] = observation
     # No training here, so no gradients are needed.
     with torch.no_grad():
         # Scale the frame to [0, 1] and encode it. mu and logvar have shape (1, 32).
@@ -246,7 +269,7 @@ def drive_real_steps(driver, parts, memory, agent, num_steps, buffer, exploratio
             features = torch.cat([driver["z"], driver["state"][0]], dim=1)
             if exploration is not None:
                 # Exploration: a uniformly random action, the same for both algorithms (fixed seeds).
-                random_action = random_environment_action(exploration, driver["environment_config"])
+                random_action = random_environment_action(exploration, driver["environment_config"], driver["observation"])
                 action_tensor = torch.tensor([random_action], dtype=torch.float32)
             else:
                 # The linear controller has no sampling: its action is its only action.
@@ -291,7 +314,7 @@ def start_real_episode(parts, paths, change, phase2_config, environment_config, 
     # Warm-up: drive in the normal world with uniformly random actions from a fixed seed (nothing is recorded).
     # They are the same for every algorithm, so every algorithm meets the change in the same state and adapts on the
     # same frames. (Driving with each agent's own controller put the world in a different state for each.)
-    warmup_actions = np.random.default_rng(phase2_config["episode_seed"] + 2)
+    warmup_actions = make_exploration(phase2_config, env_name, phase2_config["episode_seed"] + 2)
     drive_real_steps(driver, parts, base_memory, base_agent, phase2_config["warmup_steps"], None, warmup_actions)
     # THE CHANGE: switch the world of the running environment in place.
     apply_change_to_env = load_change_function(env_name)
@@ -533,11 +556,14 @@ def collect_whole_episodes(context, driver, exploration, episodes, num_episodes)
         episode = {"z": [], "mu": [], "action": [], "reward": []}
         # Every episode has its own fixed seed, after the one of the first real episode.
         observation, info = env.reset(seed=phase2_config["episode_seed"] + 1 + len(episodes))
+        # A new random controller per episode, as the data collection does.
+        if hasattr(exploration, "reseed"):
+            exploration.reseed(phase2_config["episode_seed"] + 1 + len(episodes))
         encode_current_frame(driver, context["parts"], observation)
         finished = False
         while not finished:
             # A random action, as in the first rounds.
-            action = random_environment_action(exploration, environment_config)
+            action = random_environment_action(exploration, environment_config, driver["observation"])
             action_tensor = torch.tensor([action], dtype=torch.float32)
             episode["z"].append(driver["z"])
             episode["mu"].append(driver["mu"])
@@ -732,7 +758,7 @@ def main():
     # The random numbers of the exploration actions (fixed seed: the same actions for both algorithms).
     exploration = None
     if phase2_config["buffer_actions"] == "exploration":
-        exploration = np.random.default_rng(phase2_config["episode_seed"] + 1)
+        exploration = make_exploration(phase2_config, context["args"].env, phase2_config["episode_seed"] + 1)
     # Go through the rounds: n = 0, 1, 5, 20, 50, 100 real transitions since the change.
     for target_count in phase2_config["rounds"]:
         # Collect real transitions until the buffer holds n (exploration actions, or the agent's own controller).

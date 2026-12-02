@@ -39,6 +39,8 @@ from algorithms.world_models.memory.mdn_rnn import load_memory_model as load_wor
 from algorithms.world_theory_model.memory.wtm import load_memory_model as load_world_theory_model
 # The baselines (DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 and TD-MPC2) share one loader.
 from algorithms.baselines.memory.common import BASELINE_NAMES, load_memory_model as load_baseline
+# The official random policy (the data-collection policy), for --matched-policy official.
+from algorithms.world_models.random_policy import RandomPolicyExplorer
 
 # The first seed of the matched test episodes (no other stage uses these seeds).
 MATCHED_SEED_START = 950000
@@ -56,12 +58,18 @@ def collect_episode(job):
     observation, info = env.reset(seed=job["seed"])
     random_generator = np.random.default_rng(job["seed"])
     lists = {"obs": [], "action": [], "reward": [], "terminated": []}
+    # The "official" policy: the data-collection policy itself (one random controller per episode, from the seed).
+    explorer = None
+    if job.get("policy", "uniform") == "official":
+        explorer = RandomPolicyExplorer(job["wm_config"], job["seed"])
     for frame_index in range(job["max_frames"]):
         lists["obs"].append(observation)
         # A uniformly random action: CarRacing steer in [-1, 1], gas and brake in [0, 1]; otherwise all in [-1, 1].
         # The "driving" policy (CarRacing only): gas in [0.3, 1], no brake, so the car moves; with uniformly random pedals
         # it crawls, and a test on such episodes is passed by predicting that nothing changes.
-        if job["environment_config"]["action_mapping"] == "carracing" and job.get("policy", "uniform") == "driving":
+        if explorer is not None:
+            action = explorer.action(observation)
+        elif job["environment_config"]["action_mapping"] == "carracing" and job.get("policy", "uniform") == "driving":
             action = np.array([random_generator.uniform(-1.0, 1.0), random_generator.uniform(0.3, 1.0), 0.0],
                               dtype=np.float32)
         elif job["environment_config"]["action_mapping"] == "carracing":
@@ -89,10 +97,10 @@ def collect_episode(job):
 #   device: torch.device.
 # Returns:
 #   series: dictionary with "mu", "logvar" (N, T, 32), "action" (N, T, m), "reward", "terminated" (N, T).
-def matched_series(args, experiment_config, shared_dir, max_frames, device):
+def matched_series(args, experiment_config, shared_dir, max_frames, device, wm_config=None):
     suffix = ""
-    if args.matched_policy == "driving":
-        suffix = "_driving"
+    if args.matched_policy != "uniform":
+        suffix = "_" + args.matched_policy
     path = os.path.join(shared_dir, "series_matched" + suffix + "_" + args.change + ".npz")
     if os.path.exists(path):
         return load_series(path)
@@ -101,7 +109,7 @@ def matched_series(args, experiment_config, shared_dir, max_frames, device):
     for index in range(args.episodes):
         jobs.append({"env_id": environment_config["id_prefix"] + "-" + args.change + "-v0",
                      "seed": MATCHED_SEED_START + index, "max_frames": max_frames,
-                     "environment_config": environment_config, "policy": args.matched_policy})
+                     "environment_config": environment_config, "policy": args.matched_policy, "wm_config": wm_config})
     context = multiprocessing.get_context("spawn")
     with context.Pool(processes=args.workers) as pool:
         episodes = pool.map(collect_episode, jobs, chunksize=1)
@@ -172,7 +180,9 @@ def main():
     parser.add_argument("--extra-runs", default="")
     # The policy of the matched test episodes: "uniform" (every command uniformly random) or "driving" (CarRacing: gas
     # in [0.3, 1] and no brake, so the car moves; the file is series_matched_driving_<change>.npz).
-    parser.add_argument("--matched-policy", choices=["uniform", "driving"], default="uniform")
+    # "official": the data-collection policy itself (a random linear controller per episode): the test episodes then
+    # come from the same distribution as the training data (used for CarRacing; series_matched_official_<change>.npz).
+    parser.add_argument("--matched-policy", choices=["uniform", "driving", "official"], default="uniform")
     # The folder (inside the experiment folder) the CSV is written to, so two tests can run at once without clashing.
     parser.add_argument("--output-folder", default="matched")
     args = parser.parse_args()
@@ -185,7 +195,7 @@ def main():
     rollout = experiment_config["phase2"]["heldout_rollout"]
     device = pick_device(experiment_config["compute"])
     # The two test sets.
-    all_series = {"matched": matched_series(args, experiment_config, shared_dir, wm_config["collect"]["max_frames"], device),
+    all_series = {"matched": matched_series(args, experiment_config, shared_dir, wm_config["collect"]["max_frames"], device, wm_config),
                   "official": load_series(os.path.join(shared_dir, "series_heldout_" + args.change + ".npz"))}
     batches = {}
     for name in all_series:
