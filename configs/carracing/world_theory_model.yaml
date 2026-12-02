@@ -84,6 +84,14 @@ repair:
   # Ours: the motor knobs (wtm.py model.gain). The re-link edit may also reverse a motor, and the settings edit may also
   # refit one motor's gain or one common gain of all motors (a weak or reversed motor becomes a one-number edit).
   motor_knobs: true
+  # Ours (2 Dec, after the car blow-ups): every fitted setting and knob stays within these bounds (settings: twice the
+  # largest value seen in training; gains: 3; offsets: the command range). Missing = no bound (the MuJoCo runs).
+  theta_bound: 3.0
+  gain_bound: 3.0
+  offset_bound: 1.0
+  # Ours (2 Dec): the offset knobs, one per motor, added after the gain, so a command stuck at some value (the
+  # steering stuck full right) is a one-number settings edit.
+  motor_offsets: true
   # Accept an edit only if it lowers the error by at least alpha * (E - epsilon0) ...
   alpha: 0.1
   # ... and by at least beta * E0, where E0 = error before repair - epsilon0.

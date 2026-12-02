@@ -318,6 +318,15 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 07:25 UTC — CAR BLOW-UPS FOUND: in several car worlds a SETTINGS edit accepted at n=5 (4 transitions fitted,
+  1 held out) drives the 10-step error to 10^2-10^5 on the test episodes (AlwaysGas r1: 1-step error 1,802 after
+  'settings:dim0->rule0'; StuckLeft r1 n=20: 439,666). The car's n=5/20/50 means on page v20 are dominated by these.
+  Fix in progress: bound every fitted setting/knob to the range seen in training (a prior, not a new search rule).
+- 2026-12-02 07:10 UTC — CAR REDONE (official policy, matched_official, WTM vs WM at n=20): SwapPedals 0.15 vs 5.48,
+  NoGas 1.18 vs 6.80, NoSteer 0.72 vs 3.22 (wins; note nothing-changes = 0 on SwapPedals/NoGas: the car stands still there
+  by construction); FlipSteer 5.20 vs 6.44 (base-model lead, little adaptation); StuckLeft 9.9 vs 13.0 (base lead);
+  StuckRight 13.8 vs 12.6, AlwaysGas 14.2 vs 13.4 (no repair found: a constant push is outside the theory's edits).
+  Page v20. NEXT: a per-motor OFFSET knob (action' = gain*a + offset) so 'stuck' commands become a settings edit.
 - 2026-12-02 06:50 UTC — MULTI-STEP LOSS CLOSES THE GAP (base check, matched 10-step, normal world): hopper WTM 12.34 ->
   wtm_ms 6.23 vs wm_ms 6.55 (WM was 7.63); walker 11.32 -> 5.72 vs wm_ms 5.78 (WM 5.61). Both memories improve; the WTM is
   now level or ahead on the normal world. DECISION: hopper and walker use the multi-step memories for BOTH models.

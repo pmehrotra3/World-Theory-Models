@@ -31,9 +31,9 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | Reacher | 100 | 27.51 | 5.60 | +80% | 8.09 | 10 / 10 |
 | Reacher | 500 | 28.21 | 6.67 | +76% | 9.70 | 10 / 10 |
 | Reacher | 10000 | 27.33 | 5.81 | +79% | 7.72 | 10 / 10 |
-| CarRacing | 0 | 3.23 | 0.14 | +96% | 0.14 | 10 / 11 |
-| CarRacing | 20 | 4.17 | 0.14 | +97% | 0.14 | 11 / 11 |
-| CarRacing | 100 | 3.74 | 0.12 | +97% | 0.12 | 11 / 11 |
+| CarRacing | 0 | 8.69 | 7.14 | +18% | 7.14 | 9 / 12 |
+| CarRacing | 20 | 9.00 | 20966 | -232979% | 20.23 | 6 / 12 |
+| CarRacing | 100 | 9.30 | 482 | -5081% | 6.23 | 8 / 12 |
 
 ## Summary, official set (mean over each task's worlds)
 
@@ -64,9 +64,9 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 | Reacher | 100 | 20.45 | 2.46 | +88% | 3.54 | 10 / 10 |
 | Reacher | 500 | 20.68 | 2.69 | +87% | 4.05 | 10 / 10 |
 | Reacher | 10000 | 20.32 | 2.52 | +88% | 3.48 | 10 / 10 |
-| CarRacing | 0 | 6.83 | 5.46 | +20% | 5.46 | 8 / 11 |
-| CarRacing | 20 | 7.98 | 7.92 | +1% | 5.44 | 9 / 11 |
-| CarRacing | 100 | 7.36 | 10.35 | -41% | 7.54 | 8 / 11 |
+| CarRacing | 0 | 7.50 | 5.71 | +24% | 5.71 | 9 / 12 |
+| CarRacing | 20 | 7.77 | 19035 | -244906% | 173 | 7 / 12 |
+| CarRacing | 100 | 8.03 | 6656 | -82757% | 4.87 | 8 / 12 |
 
 ## Cheetah
 
@@ -465,69 +465,71 @@ Both models trained on the normal world only (1,000 random-policy episodes per t
 
 ## CarRacing
 
-### Mean 10-step error over 11 worlds, matched set
+### Mean 10-step error over 12 worlds, matched set
 
 | model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
 |---|---|---|---|---|---|---|
-| Nothing changes | 0.17 | – | – | – | – | – |
-| World Models | 3.23 | 3.23 | 3.92 | 4.17 | 4.12 | 3.74 |
-| WTM (search + knobs) | 0.14 | 0.14 | 0.43 | 0.14 | 0.12 | 0.12 |
-| WTM (no knobs) | 0.14 | 0.14 | 0.14 | 0.14 | 0.13 | 0.12 |
+| Nothing changes | 14.20 | – | – | – | – | – |
+| World Models | 8.69 | 8.69 | 9.27 | 9.00 | 9.30 | 9.30 |
+| WTM (search + knobs) | 7.14 | 7.14 | 1194 | 20966 | 21461 | 482 |
+| WTM (no knobs) | 7.14 | 7.14 | 33.55 | 20.23 | 6.76 | 6.23 |
 
 ### Per world at n=20, matched set
 
 | world | World Models | WTM (search + knobs) | WTM (no knobs) |
 |---|---|---|---|
-| AlwaysGas | 4.84 | 0.37 | 0.40 |
-| FlipSteer | 4.28 | 0.10 | 0.11 |
-| LowGrip | 3.00 | 0.04 | 0.04 |
-| NoBrake | 33.17 | 23.96 | 40.41 |
-| NoGas | 4.14 | 0.01 | 0.02 |
-| NoSteer | 4.23 | 0.11 | 0.11 |
-| StuckRight | 3.71 | 0.11 | 0.10 |
-| SwapPedals | 3.80 | 0.16 | 0.10 |
-| SwapPedalsWeakSteer | 3.87 | 0.16 | 0.10 |
-| WeakGas | 3.53 | 0.05 | 0.05 |
-| WeakSteer | 3.77 | 0.11 | 0.11 |
+| AlwaysGas | 13.68 | 97.99 | 27.59 |
+| FlipSteer | 6.87 | 4.60 | 4.61 |
+| LowGrip | 11.03 | 30.24 | 30.24 |
+| NoBrake | 11.87 | 16.95 | 14.73 |
+| NoGas | 7.38 | 1.68 | 1.76 |
+| NoSteer | 3.22 | 81.10 | 81.11 |
+| StuckLeft | 13.02 | 146562 | 11.67 |
+| StuckRight | 12.63 | 14.21 | 14.21 |
+| SwapPedals | 6.17 | 0.30 | 0.65 |
+| SwapPedalsWeakSteer | 6.52 | 0.29 | 0.68 |
+| WeakGas | 4.32 | 1.64 | 1.67 |
+| WeakSteer | 4.09 | 1.96 | 1.49 |
 
 ### Steps to recover (first n with 50% / 90% of the error drop from n=0 to n=100), matched set
 
 | world | WTM (search + knobs) | World Models | WTM (no knobs) |
 |---|---|---|---|
-| AlwaysGas | 50 / 50 | 0 / 0 | 50 / 100 |
-| FlipSteer | 50 / 100 | 0 / 0 | 50 / 100 |
-| LowGrip | 50 / 50 | 0 / 0 | 20 / 50 |
-| NoBrake | 5 / 5 | 0 / 0 | 100 / 100 |
-| NoGas | 20 / 20 | 100 / 100 | 20 / 20 |
-| NoSteer | 50 / 100 | 0 / 0 | 20 / 100 |
-| StuckRight | 100 / 100 | 0 / 0 | 20 / 100 |
-| SwapPedals | 0 / 0 | 0 / 0 | 20 / 20 |
-| SwapPedalsWeakSteer | 0 / 0 | 0 / 0 | 20 / 20 |
-| WeakGas | 20 / 50 | 0 / 0 | 20 / 20 |
-| WeakSteer | 20 / 50 | 0 / 0 | 20 / 100 |
+| AlwaysGas | 0 / 0 | 0 / 0 | 100 / 100 |
+| FlipSteer | 20 / 50 | 0 / 0 | 20 / 20 |
+| LowGrip | 0 / 0 | 0 / 0 | 0 / 0 |
+| NoBrake | 100 / 100 | 0 / 0 | 20 / 20 |
+| NoGas | 20 / 50 | 0 / 0 | 20 / 50 |
+| NoSteer | 0 / 0 | 0 / 0 | 50 / 50 |
+| StuckLeft | 0 / 0 | 0 / 0 | 0 / 0 |
+| StuckRight | 0 / 0 | 0 / 0 | 0 / 0 |
+| SwapPedals | 20 / 20 | 0 / 0 | 20 / 20 |
+| SwapPedalsWeakSteer | 20 / 20 | 0 / 0 | 20 / 20 |
+| WeakGas | 0 / 0 | 0 / 0 | 50 / 50 |
+| WeakSteer | 50 / 50 | 0 / 0 | 0 / 0 |
 
 ### Repeat spread (mean over worlds, per adaptation repeat), matched set
 
 | run | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
 |---|---|---|---|---|---|---|
-| world_models_normal | 5.80 | 5.80 | 6.38 | 6.59 | 6.46 | 6.31 |
-| world_models_normal_r1 | 5.80 | 5.80 | 6.47 | 6.61 | 6.53 | 6.38 |
-| world_models_normal_r2 | 5.80 | 5.80 | 6.34 | 6.53 | 6.82 | 6.30 |
-| world_theory_model_normal | 3.79 | 3.79 | 3.38 | 2.58 | 2.84 | 1.96 |
-| world_theory_model_normal_r1 | 3.79 | 3.79 | 2.22 | 2.19 | 2.24 | 2.24 |
-| world_theory_model_normal_r2 | 3.79 | 3.79 | 2.13 | 2.09 | 2.18 | 2.18 |
-| world_theory_model_normal_noknobs | 3.79 | 3.79 | 3.78 | 3.77 | 3.78 | 2.21 |
-| world_theory_model_normal_noknobs_r1 | 3.79 | 3.79 | 3.79 | 3.78 | 3.78 | 2.49 |
-| world_theory_model_normal_noknobs_r2 | 3.79 | 3.79 | 3.79 | 3.77 | 3.78 | 2.41 |
+| world_models_normal | 8.05 | 8.05 | 8.36 | 8.08 | 8.27 | 8.29 |
+| world_models_normal_r1 | 8.05 | 8.05 | 8.65 | 8.63 | 8.45 | 8.48 |
+| world_models_normal_r2 | 8.05 | 8.05 | 8.75 | 8.49 | 8.95 | 8.98 |
+| world_theory_model_normal | 7.06 | 7.06 | 8.74 | 6.42 | 6.25 | 5536 |
+| world_theory_model_normal_r1 | 7.06 | 7.06 | 212 | 36690 | 29866 | 12.59 |
+| world_theory_model_normal_r2 | 7.06 | 7.06 | 4248 | 6.48 | 7692 | 832 |
+| world_theory_model_normal_noknobs | 7.06 | 7.06 | 8.62 | 6.47 | 6.43 | 7.24 |
+| world_theory_model_normal_noknobs_r1 | 7.06 | 7.06 | 212 | 35.23 | 6.83 | 6.21 |
+| world_theory_model_normal_noknobs_r2 | 7.06 | 7.06 | 13.22 | 5.91 | 6.38 | 6.21 |
 
-### Mean 10-step error over 11 worlds, official set
+### Mean 10-step error over 12 worlds, official set
 
 | model | n=0 | n=1 | n=5 | n=20 | n=50 | n=100 |
 |---|---|---|---|---|---|---|
-| Nothing changes | 9.05 | – | – | – | – | – |
-| World Models | 6.83 | 6.83 | 7.73 | 7.98 | 7.67 | 7.36 |
-| WTM (search + knobs) | 5.46 | 5.46 | 5.56 | 7.92 | 7.50 | 10.35 |
-| WTM (no knobs) | 5.46 | 5.46 | 5.46 | 5.44 | 4.88 | 7.54 |
+| Nothing changes | 11.21 | – | – | – | – | – |
+| World Models | 7.50 | 7.50 | 8.02 | 7.77 | 8.02 | 8.03 |
+| WTM (search + knobs) | 5.71 | 5.71 | 1435 | 19035 | 21467 | 6656 |
+| WTM (no knobs) | 5.71 | 5.71 | 341 | 173 | 5.37 | 4.87 |
 
 ## Cheetah, independent replicate (faistos, separately trained memories, 1 adaptation repeat), matched set
 

@@ -145,6 +145,9 @@ class WorldTheoryModel(MemoryModel):
         # it. 1 = as trained (always, in training), -1 = a reversed motor, 0.5 = a motor at half strength. Repair fits
         # them from the changed world's data (repair.py); saved with the model, not trained.
         self.register_buffer("gain", torch.ones(self.action_size))
+        # Ours: a second motor knob, one offset per action dimension, ADDED after the gain: a command stuck at full is
+        # gain 0 and offset 1 (the car's stuck steering). 0 = as trained; fitted by the repair when motor_offsets is on.
+        self.register_buffer("offset", torch.zeros(self.action_size))
         # The typical one-step change of each latent mean, shape (32,). Saved, not trained.
         self.register_buffer("change_scale", torch.from_numpy(np.asarray(change_scale, dtype=np.float32)))
         # Which next latent the reward network is trained on: "persistent" (sampled z_t + real change, for the
@@ -231,13 +234,16 @@ class WorldTheoryModel(MemoryModel):
     #   z: (batch, 32).   h: (batch, 256).   action: (batch, 3).
     #   theta_table: (batch, K + 1, 2).   link: whole-number tensor (3,), -1 means unlinked.
     #   gain: None (the model's stored motor knobs) or a float tensor (3,), the gain of each action dimension.
+    #   offset: None (the stored offsets) or a float tensor (3,), added to each command after its gain.
     # Returns:
     #   effects: tensor of shape (batch, 3, 64): e_i for each action dimension (exactly 0 if unlinked
     #   or if the action value is 0).
-    def action_effects(self, z, h, action, theta_table, link, gain=None):
-        # The motor knobs: the stored ones unless others were passed in (a repair trying new gains).
+    def action_effects(self, z, h, action, theta_table, link, gain=None, offset=None):
+        # The motor knobs: the stored ones unless others were passed in (a repair trying new gains or offsets).
         if gain is None:
             gain = self.gain
+        if offset is None:
+            offset = self.offset
         # Which action dimensions are linked to a rule: 1.0 if linked, 0.0 if unlinked. Shape (3,).
         linked = (link >= 0).float()
         # neotm.py line 293 — one row per action dimension with a 1 in the column of its rule. Shape (3, K).
@@ -254,7 +260,7 @@ class WorldTheoryModel(MemoryModel):
         rule_input = torch.cat([chosen_code, chosen_theta, state], dim=-1)
         # neotm.py line 333 — each action value, through its motor knob, as its own number; an unlinked value is
         # zeroed. (batch, 3, 1).
-        action_on = (action * gain * linked).unsqueeze(-1)
+        action_on = ((action * gain + offset) * linked).unsqueeze(-1)
         # neotm.py line 337 — the same shape but all zeros: "this action dimension at rest".
         action_off = torch.zeros_like(action_on)
         # neotm.py line 340 / Eq. 8 — u(c, theta, z, h, a_i) - u(c, theta, z, h, 0). Shape (batch, 3, 64).
@@ -276,7 +282,7 @@ class WorldTheoryModel(MemoryModel):
     # Returns:
     #   change: (batch, 32), the predicted change of the latent mean divided by change_scale.
     #   next_state: pair (h, c), the memory after this step.
-    def forward(self, z, action, state, theta=None, link=None, gain=None):
+    def forward(self, z, action, state, theta=None, link=None, gain=None, offset=None):
         # neotm.py lines 275-278 — use the links passed in, or the model's stored links.
         if link is None:
             link = self.link
@@ -286,7 +292,7 @@ class WorldTheoryModel(MemoryModel):
         h = state[0]
         c = state[1]
         # Eq. 8 — the effect of each action dimension. Shape (batch, 3, 64).
-        effects = self.action_effects(z, h, action, theta_table, link, gain)
+        effects = self.action_effects(z, h, action, theta_table, link, gain, offset)
         # neotm.py line 350 / Eq. 9 — add up the effects into the total effect E. Shape (batch, 64).
         total_effect = effects.sum(dim=1)
         # [z, h], shape (batch, 288).
@@ -321,7 +327,7 @@ class WorldTheoryModel(MemoryModel):
     # Returns:
     #   changes: (batch, T, 32) predicted normalized changes.
     #   hidden: (batch, T, 256), the memory h after each step.   final_state: pair (h, c).
-    def run_sequence(self, z, action, state, theta=None, link=None, keep_states=None, gain=None):
+    def run_sequence(self, z, action, state, theta=None, link=None, keep_states=None, gain=None, offset=None):
         # Lists for the prediction and the memory of every step.
         change_list = []
         hidden_list = []
@@ -331,7 +337,7 @@ class WorldTheoryModel(MemoryModel):
             if keep_states is not None and time_index in keep_states:
                 keep_states[time_index] = state
             # Predict step t and update the memory.
-            change, state = self.forward(z[:, time_index], action[:, time_index], state, theta, link, gain)
+            change, state = self.forward(z[:, time_index], action[:, time_index], state, theta, link, gain, offset)
             # Keep the prediction and the new h.
             change_list.append(change)
             hidden_list.append(state[0])
@@ -415,13 +421,13 @@ class WorldTheoryModel(MemoryModel):
     #   state: None (memory starts at zero) or a pair (h, c) to start from.   gain: None or a gain tensor (3,).
     # Returns:
     #   error: tensor with one number, the mean squared error of the normalized change.
-    def sequence_error(self, batch, theta=None, link=None, state=None, gain=None):
+    def sequence_error(self, batch, theta=None, link=None, state=None, gain=None, offset=None):
         # Start the memory at zero unless a start state was given.
         if state is None:
             state = self.initial_state(batch["z"].shape[0])
         # Inputs are frames 0..L-2 (sampled z and actions).
         changes, hidden, final_state = self.run_sequence(batch["z"][:, :-1], batch["action"][:, :-1], state, theta, link,
-                                                         gain=gain)
+                                                         gain=gain, offset=offset)
         # neotm.py line 447 — mean squared error between predicted and real normalized changes.
         error = ((changes - self.change_target(batch["mu"], batch["z"])) ** 2).mean()
         # Give the error back.
@@ -604,7 +610,7 @@ class WorldTheoryModel(MemoryModel):
 #   state: None or a pair (h, c), the memory at the first transition of the batch.
 # Returns:
 #   fitted_theta: tensor of shape (K + 1, 2).
-def fit_theta(model, batch, rows, num_steps, learning_rate, state=None):
+def fit_theta(model, batch, rows, num_steps, learning_rate, state=None, bound=None):
     # neotm.py line 461 — a copy of the current settings: the fixed starting point.
     start = model.theta.clone()
     # neotm.py line 463 — a second copy that will be adjusted, with gradients switched on.
@@ -624,6 +630,10 @@ def fit_theta(model, batch, rows, num_steps, learning_rate, state=None):
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+        # Ours: a setting fitted from a few transitions must stay in the range seen in training (bound = None: no limit).
+        if bound is not None:
+            with torch.no_grad():
+                theta.clamp_(-bound, bound)
     # neotm.py line 490 — fitted rows from theta, the rest from start; detach drops the gradient history.
     fitted_theta = start * (1.0 - mask) + theta.detach() * mask
     # Give the fitted table back.
@@ -642,7 +652,7 @@ def fit_theta(model, batch, rows, num_steps, learning_rate, state=None):
 #   the listed dimensions (every motor weaker by the same amount is then a ONE-number edit).
 # Returns:
 #   fitted_gain: tensor of shape (3,).
-def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, shared=False):
+def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, shared=False, bound=None):
     # The current knobs: the fixed starting point.
     start = model.gain.clone()
     # One number per dimension: 1 for the dimensions being fitted, 0 for the fixed ones. Shape (3,).
@@ -668,6 +678,13 @@ def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, sha
         optimizer.zero_grad()
         loss.backward()
         optimizer.step()
+        # Ours: keep the gains (or the common factor) within the bound (None: no limit).
+        if bound is not None:
+            with torch.no_grad():
+                if shared:
+                    factor.clamp_(-bound, bound)
+                else:
+                    gain.clamp_(-bound, bound)
     # The fitted knobs; detach drops the gradient history.
     if shared:
         fitted_gain = start * (1.0 - mask) + start * factor.detach() * mask
@@ -675,6 +692,34 @@ def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, sha
         fitted_gain = start * (1.0 - mask) + gain.detach() * mask
     # Give them back.
     return fitted_gain
+
+
+# What it does:
+#   Ours: fits the offset knobs of some action dimensions to the given transitions by gradient descent, with
+#   everything else fixed (like fit_gain). It does not change the model; it returns the fitted offsets.
+# Inputs:
+#   model: the WTM.   batch: dictionary of a sequence batch.   dimensions: list of whole numbers.
+#   num_steps: integer.   learning_rate: float.   state: None or the memory before the first frame.
+#   bound: None or a float: the offsets stay within [-bound, bound] (the command range is [-1, 1]).
+# Returns:
+#   fitted_offset: tensor of shape (action_size,).
+def fit_offset(model, batch, dimensions, num_steps, learning_rate, state=None, bound=None):
+    start = model.offset.clone()
+    mask = torch.zeros(model.action_size, device=start.device)
+    mask[dimensions] = 1.0
+    offset = start.clone().requires_grad_(True)
+    optimizer = torch.optim.Adam([offset], lr=learning_rate)
+    for step_index in range(num_steps):
+        current_offset = start * (1.0 - mask) + offset * mask
+        loss = model.sequence_error(batch, state=state, offset=current_offset)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        if bound is not None:
+            with torch.no_grad():
+                offset.clamp_(-bound, bound)
+    fitted_offset = start * (1.0 - mask) + offset.detach() * mask
+    return fitted_offset
 
 
 # What it does:
@@ -687,6 +732,9 @@ def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, sha
 def complete_state_dict(model, state_dict):
     if "gain" not in state_dict:
         state_dict["gain"] = model.state_dict()["gain"].clone()
+    # Checkpoints from before the offset knobs have no "offset" entry: all 0, "as trained".
+    if "offset" not in state_dict:
+        state_dict["offset"] = model.state_dict()["offset"].clone()
     return state_dict
 
 
