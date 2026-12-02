@@ -59,7 +59,12 @@ def collect_episode(job):
     for frame_index in range(job["max_frames"]):
         lists["obs"].append(observation)
         # A uniformly random action: CarRacing steer in [-1, 1], gas and brake in [0, 1]; otherwise all in [-1, 1].
-        if job["environment_config"]["action_mapping"] == "carracing":
+        # The "driving" policy (CarRacing only): gas in [0.3, 1], no brake, so the car moves; with uniformly random pedals
+        # it crawls, and a test on such episodes is passed by predicting that nothing changes.
+        if job["environment_config"]["action_mapping"] == "carracing" and job.get("policy", "uniform") == "driving":
+            action = np.array([random_generator.uniform(-1.0, 1.0), random_generator.uniform(0.3, 1.0), 0.0],
+                              dtype=np.float32)
+        elif job["environment_config"]["action_mapping"] == "carracing":
             action = np.array([random_generator.uniform(-1.0, 1.0), random_generator.uniform(0.0, 1.0),
                                random_generator.uniform(0.0, 1.0)], dtype=np.float32)
         else:
@@ -85,7 +90,10 @@ def collect_episode(job):
 # Returns:
 #   series: dictionary with "mu", "logvar" (N, T, 32), "action" (N, T, m), "reward", "terminated" (N, T).
 def matched_series(args, experiment_config, shared_dir, max_frames, device):
-    path = os.path.join(shared_dir, "series_matched_" + args.change + ".npz")
+    suffix = ""
+    if args.matched_policy == "driving":
+        suffix = "_driving"
+    path = os.path.join(shared_dir, "series_matched" + suffix + "_" + args.change + ".npz")
     if os.path.exists(path):
         return load_series(path)
     environment_config = experiment_config["environment"]
@@ -93,7 +101,7 @@ def matched_series(args, experiment_config, shared_dir, max_frames, device):
     for index in range(args.episodes):
         jobs.append({"env_id": environment_config["id_prefix"] + "-" + args.change + "-v0",
                      "seed": MATCHED_SEED_START + index, "max_frames": max_frames,
-                     "environment_config": environment_config})
+                     "environment_config": environment_config, "policy": args.matched_policy})
     context = multiprocessing.get_context("spawn")
     with context.Pool(processes=args.workers) as pool:
         episodes = pool.map(collect_episode, jobs, chunksize=1)
@@ -162,6 +170,9 @@ def main():
     parser.add_argument("--horizon", type=int, default=30)
     # More run folders to test, as "folder:algorithm" pairs separated by commas (for example the runs of a search).
     parser.add_argument("--extra-runs", default="")
+    # The policy of the matched test episodes: "uniform" (every command uniformly random) or "driving" (CarRacing: gas
+    # in [0.3, 1] and no brake, so the car moves; the file is series_matched_driving_<change>.npz).
+    parser.add_argument("--matched-policy", choices=["uniform", "driving"], default="uniform")
     # The folder (inside the experiment folder) the CSV is written to, so two tests can run at once without clashing.
     parser.add_argument("--output-folder", default="matched")
     args = parser.parse_args()

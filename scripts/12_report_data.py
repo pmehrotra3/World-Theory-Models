@@ -101,8 +101,12 @@ def analyse(folder, main_worlds=None):
 
 
 data = {"tasks": {}, "task_names": TASKS, "model_names": MODELS}
+# CarRacing's fair test uses the "driving" matched episodes (gas on, no brake) when they exist: with uniformly random
+# pedals the car crawls and predicting "nothing changes" passes the test.
 for task in TASKS:
     folder = os.path.join(root, "runs", task, "matched_normal")
+    if task == "carracing" and glob.glob(os.path.join(root, "runs", task, "matched_driving", "*.csv")):
+        folder = os.path.join(root, "runs", task, "matched_driving")
     if glob.glob(folder + "/*.csv"):
         data["tasks"][task] = analyse(folder, MAIN_WORLDS.get(task))
 faistos = os.path.join(root, "runs", "cheetah_run", "matched_normal_faistos")

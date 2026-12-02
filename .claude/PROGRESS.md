@@ -314,6 +314,17 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 04:50 UTC — car new-world fair tests in: WTM 0.10-0.37 vs WM 3.3-5.0 at n=20 BUT 'nothing changes' = 0.14-0.48:
+  with uniformly random pedals the test car crawls, so the matched test is nearly static and the WM's poor car base
+  model (3.1 on the normal world) is all that shows. Fix: 08/10 --matched-policy driving (gas in [0.3,1], no brake) ->
+  series_matched_driving_<change>.npz, folder matched_driving; 11 car fair tests resubmitted with it; report data
+  uses matched_driving for the car when present. Car numbers on the page wait for these.
+- 2026-12-02 04:30 UTC — USER: why can't the WTM match WM on the normal world? Diagnosis: (a) over-fitting (held-out
+  loss rises from step 1500) partly via the per-EPISODE settings table (1000 rows, a memorisation channel that has no
+  purpose when every episode is the same world); (b) 10-step drift of a mean-regression model on contact dynamics.
+  Added wtm 'shared_theta' (one settings row); variants wtm_shared and wtm_ms_shared (+ rollout loss) submitted for
+  hopper/walker (cluster 9143577); base_shared.sub auto-submits. StuckLeft car world added (9 adapt jobs, 9143563).
+  Page v18: six-world car gallery, early-stopped column in the base table. WTM tests pass (10).
 - 2026-12-02 04:00 UTC — car strips for StuckRight/AlwaysGas/NoSteer rendered (faistos) and copied (figures/rounds, 61
   files). Preparing: car main set in the report data (mean over 6 main worlds, all 11 per world), page gallery + wins.
 - 2026-12-02 03:45 UTC — tick: 69 running / 13 idle, 0 held; baselines trained 15/30; ms retrains, car fair tests, kb
