@@ -591,20 +591,20 @@ Each variant is compared with the main WTM and World Models on the same worlds (
 
 10-step open-loop error of the two trained memories on the normal world itself, same unit as above. "official" = the held-out episodes of the training series; "matched" = 20 new episodes with uniformly random actions. A model that is already weak here cannot be rescued by adaptation.
 
-| task | set | nothing changes | World Models | WTM | WTM early-stopped | WTM 1-step | World Models 1-step |
-|---|---|---|---|---|---|---|---|
-| Cheetah | matched | 19.79 | 2.64 | 2.36 | – | 1.45 | 2.22 |
-| Cheetah | official | 8.04 | 1.03 | 0.79 | – | 0.55 | 0.84 |
-| Walker | matched | 10.99 | 5.61 | 11.32 | 8.37 | 3.11 | 3.63 |
-| Walker | official | 3.65 | 1.88 | 3.81 | 3.12 | 0.87 | 1.06 |
-| Hopper | matched | 15.69 | 7.63 | 12.34 | 10.64 | 2.71 | 6.14 |
-| Hopper | official | 5.08 | 2.66 | 3.16 | 3.11 | 0.70 | 2.07 |
-| Finger | matched | 7.73 | 5.08 | 3.29 | – | 0.92 | 3.27 |
-| Finger | official | 3.52 | 3.15 | 1.27 | – | 0.33 | 2.75 |
-| Reacher | matched | 21.23 | 17.83 | 8.21 | – | 1.63 | 15.14 |
-| Reacher | official | 8.09 | 15.32 | 4.03 | – | 0.69 | 14.07 |
-| CarRacing | matched | 0.14 | 3.12 | 0.11 | – | 0.01 | 3.09 |
-| CarRacing | official | 9.71 | 5.73 | 3.98 | – | 0.47 | 4.64 |
+| task | set | nothing changes | World Models | WTM | WTM early-stopped | WTM multi-step | World Models multi-step | WTM 1-step | World Models 1-step |
+|---|---|---|---|---|---|---|---|---|---|
+| Cheetah | matched | 19.79 | 2.64 | 2.36 | – | – | – | 1.45 | 2.22 |
+| Cheetah | official | 8.04 | 1.03 | 0.79 | – | – | – | 0.55 | 0.84 |
+| Walker | matched | 10.99 | 5.61 | 11.32 | 8.37 | 5.72 | 5.78 | 3.11 | 3.63 |
+| Walker | official | 3.65 | 1.88 | 3.81 | 3.12 | 1.83 | 1.95 | 0.87 | 1.06 |
+| Hopper | matched | 15.69 | 7.63 | 12.34 | 10.64 | 6.23 | 6.55 | 2.71 | 6.14 |
+| Hopper | official | 5.08 | 2.66 | 3.16 | 3.11 | 1.79 | 1.97 | 0.70 | 2.07 |
+| Finger | matched | 7.73 | 5.08 | 3.29 | – | – | – | 0.92 | 3.27 |
+| Finger | official | 3.52 | 3.15 | 1.27 | – | – | – | 0.33 | 2.75 |
+| Reacher | matched | 21.23 | 17.83 | 8.21 | – | – | – | 1.63 | 15.14 |
+| Reacher | official | 8.09 | 15.32 | 4.03 | – | – | – | 0.69 | 14.07 |
+| CarRacing | matched | 0.14 | 3.12 | 0.11 | – | – | – | 0.01 | 3.09 |
+| CarRacing | official | 9.71 | 5.73 | 3.98 | – | – | – | 0.47 | 4.64 |
 
 ## Hedged start at n = 0 (every motor gain 0.5 until data arrives), matched set
 

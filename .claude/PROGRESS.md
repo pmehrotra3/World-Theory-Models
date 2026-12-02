@@ -318,6 +318,10 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-02 06:50 UTC — MULTI-STEP LOSS CLOSES THE GAP (base check, matched 10-step, normal world): hopper WTM 12.34 ->
+  wtm_ms 6.23 vs wm_ms 6.55 (WM was 7.63); walker 11.32 -> 5.72 vs wm_ms 5.78 (WM 5.61). Both memories improve; the WTM is
+  now level or ahead on the normal world. DECISION: hopper and walker use the multi-step memories for BOTH models.
+  Adaptation of wtm_ms + wm_ms submitted (10 worlds x 3 repeats x 2 tasks = 120 jobs); fair-all includes them.
 - 2026-12-02 06:30 UTC — 4 multi-step retrains done (hopper WTM: best held-out at step 4000 = no over-fitting under the
   rollout loss); base_ms submitted (9143917).
 - 2026-12-02 06:15 UTC — tick: 273 running / 131 idle, 0 held. Baselines trained 28/30; reacher baseline adaptations

@@ -27,7 +27,7 @@ MODELS = {"world_models_normal": "World Models", "world_theory_model_normal": "W
           "world_theory_model_normal_noknobs": "WTM (no knobs)", "nothing_changes": "Nothing changes",
           "dreamer_style_normal": "DreamerV3-style", "tdmpc2_style_normal": "TD-MPC2-style", "rim_style_normal": "RIM-style",
           "dreamerv3_official_normal": "DreamerV3 (official RSSM)", "tdmpc2_official_normal": "TD-MPC2 (official)",
-          "wtm_kb": "WTM (early-stopping memory)"}
+          "wtm_kb": "WTM (early-stopping memory)", "wtm_ms": "WTM (multi-step memory)", "wm_ms": "World Models (multi-step memory)"}
 MASSIVE = ["DisableHalf", "WeakAll", "SwapSides", "FlipAll", "HeavyGravity", "HugeDamping"]
 # CarRacing: the six worlds of the main comparison (the drastic, visible changes); the five subtle ones stay in the
 # per-world tables only. Every other task uses all of its worlds.

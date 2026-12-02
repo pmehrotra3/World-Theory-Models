@@ -16,7 +16,8 @@ out = open(sys.argv[2], "w")
 NAMES = data["model_names"]; TASKS = data["task_names"]
 ORDER = ["cheetah_run", "walker_walk", "hopper_stand", "finger_spin", "reacher_easy", "carracing"]
 MODELS = ["world_models_normal", "world_theory_model_normal", "world_theory_model_normal_noknobs", "dreamer_style_normal",
-          "tdmpc2_style_normal", "rim_style_normal", "dreamerv3_official_normal", "tdmpc2_official_normal", "wtm_kb"]
+          "tdmpc2_style_normal", "rim_style_normal", "dreamerv3_official_normal", "tdmpc2_official_normal", "wtm_kb", "wtm_ms",
+          "wm_ms"]
 
 
 def f(v):
@@ -162,18 +163,21 @@ if "base" in data and data["base"]:
       "held-out episodes of the training series; \"matched\" = 20 new episodes with uniformly random actions. A model that is "
       "already weak here cannot be rescued by adaptation.")
     w()
-    w("| task | set | nothing changes | World Models | WTM | WTM early-stopped | WTM 1-step | World Models 1-step |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| task | set | nothing changes | World Models | WTM | WTM early-stopped | WTM multi-step | World Models multi-step | WTM 1-step | World Models 1-step |")
+    w("|---|---|---|---|---|---|---|---|---|---|")
     for task in ORDER:
         if task not in data["base"]:
             continue
         e = data["base"][task]
         for set_name in ["matched", "official"]:
-            kb = "–"
-            if "wtm_kb" in e:
-                kb = f(e["wtm_kb"][set_name]["mean1to10"])
-            w("| %s | %s | %s | %s | %s | %s | %s | %s |" % (TASKS.get(task, task), set_name, f(e["nothing_changes"][set_name]["mean1to10"]),
-              f(e["world_models_normal"][set_name]["mean1to10"]), f(e["world_theory_model_normal"][set_name]["mean1to10"]), kb,
+            extra = []
+            for name in ["wtm_kb", "wtm_ms", "wm_ms"]:
+                if name in e:
+                    extra.append(f(e[name][set_name]["mean1to10"]))
+                else:
+                    extra.append("–")
+            w("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (TASKS.get(task, task), set_name, f(e["nothing_changes"][set_name]["mean1to10"]),
+              f(e["world_models_normal"][set_name]["mean1to10"]), f(e["world_theory_model_normal"][set_name]["mean1to10"]), extra[0], extra[1], extra[2],
               f(e["world_theory_model_normal"][set_name]["step1"]), f(e["world_models_normal"][set_name]["step1"])))
     w()
 # The hedged start (every motor gain 0.5 before any data), scored at n = 0 only.
