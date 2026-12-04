@@ -6,8 +6,14 @@
   (pose error through a fixed linear read-out code -> MuJoCo state, pixel error vs real and vs the VAE reconstruction,
   latent error as before) + scripts/11_filmstrip.py --recon-row (row 2 = shared VAE reconstruction) on CHTC:
   cluster/{probe.sub,run_probe.sh,make_jobs_probe.sh}, one job per world (62), outputs/probe/probe_<task>_<world>.tar.gz.
-  Upload of the archived WTM/WM(+ms) adaptation tars to chtc:~/wtm/outputs/adapt/ in progress (~12 GB); smoke test on
-  faistos (motion_smoke, figures_smoke) in progress. Reported NEXT TO the fair test, never instead (post hoc).
+  Smoke test on faistos passed (walker Disable0: read-out R^2 0.93-0.96 on height/hips/knees; WTM n=20 wins pose
+  0.545 vs 0.587 and pixel 0.0072 vs 0.0083 while losing latent 4.55 vs 3.98). SUBMITTED 06:05 UTC: clusters 9195835
+  cheetah, 9195836 finger, 9195837 hopper, 9195838 reacher, 9196042 walker (10 jobs each), 9196043 car (12 jobs), all
+  submitted by 06:12 UTC (the AP's stray carracing_* copies were deleted and the car folder re-synced from
+  adapt_car_final before the car submit). Collect with cluster/collect_probe.sh, summarise with
+  scripts/15_probe_summary.py (tested on the smoke CSV).
+  Results: outputs/probe/probe_<task>_<world>.tar.gz (runs/<task>/motion_normal/<world>.csv + _readout.json,
+  figures_probe[_ms]/). Reported NEXT TO the fair test, never instead (post hoc).
 - The main study stays final: report material and results page version 23; the WTM-vs-WM page
   https://claude.ai/artifact/Lqe4kExpmc4CWxib6LVYSm (version 4). GitHub private repo pushed to e471ae8 (4 Dec).
 
