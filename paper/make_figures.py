@@ -482,6 +482,9 @@ def table_probe(probe):
                         continue
                     va = total_a / count * scale
                     vb = total_b / count * scale
+                    if va != va or vb != vb:
+                        cells.extend(["--", "--", "--"])
+                        continue
                     if va < vb:
                         cells.append("\\textbf{" + fmt(va, decimals) + "}")
                         cells.append(fmt(vb, decimals))
@@ -490,6 +493,8 @@ def table_probe(probe):
                         cells.append("\\textbf{" + fmt(vb, decimals) + "}")
                     cells.append(str(wins) + "/" + str(count))
                     summary[(key + suffix, column, n)] = [va, vb, wins, count]
+                if cells[2] == "--" and cells[5] == "--":
+                    continue
                 lines.append(" & ".join(cells) + " \\\\")
             lines.append("\\addlinespace[2pt]")
     lines.append("\\bottomrule")
@@ -516,6 +521,9 @@ def table_probe(probe):
             if "matched" in entry["floors"][world]:
                 floors.append(entry["floors"][world]["matched"]["pose_rmse_mean1to10"])
         floor = fmt(sum(floors) / len(floors), 3) if floors else "--"
+        if text == "":
+            text = "no state number readable from a frame; pose score skipped"
+            floor = "--"
         lines.append(name + " & " + text + " & " + floor + " \\\\")
     lines.append("\\bottomrule")
     lines.append("\\end{tabular}")

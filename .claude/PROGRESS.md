@@ -1,6 +1,11 @@
 # PROGRESS
 
-## RUNNING JOBS (2026-12-04 06:00 UTC) - READ FIRST
+## RUNNING JOBS (2026-12-04 09:10 UTC) - READ FIRST
+- NONE. The probe study is complete (62/62 worlds; reacher and car re-run after the read-out fix), the WTM-vs-WM page
+  is at version 6 with all strips carrying the reconstruction row, the paper (paper/main.pdf, 18 pages) and the report
+  material include the probe scores; everything committed and pushed. Nothing runs on faistos or CHTC.
+
+## PROBE STUDY (history, 4 Dec)
 - PROBE STUDY (user, 4 Dec: "do on chtc"): a post-hoc second score that separates motion from looks, because the
   Walker Disable0 strip shows the WTM pose right while the latent number says World Models wins. scripts/14_motion_score.py
   (pose error through a fixed linear read-out code -> MuJoCo state, pixel error vs real and vs the VAE reconstruction,

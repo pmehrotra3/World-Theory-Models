@@ -1,0 +1,69 @@
+{
+ "r2_per_state_number": [
+  0.04297918081283569,
+  0.4850583076477051,
+  -0.08878684043884277,
+  -0.013147115707397461,
+  0.16250884532928467,
+  -0.08732843399047852,
+  0.4585857391357422,
+  0.42263180017471313,
+  0.4150047302246094,
+  0.35468143224716187,
+  0.35746049880981445
+ ],
+ "state_names": [
+  "state_0",
+  "state_1",
+  "state_2",
+  "state_3",
+  "state_4",
+  "state_5",
+  "state_6",
+  "state_7",
+  "state_8",
+  "state_9",
+  "state_10"
+ ],
+ "wraps": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "pose_dims": [],
+ "pose_names": [],
+ "pose_wraps": [],
+ "position_count": 0,
+ "pose_scale": [
+  NaN
+ ],
+ "floors": {
+  "matched": {
+   "pose": NaN,
+   "pose_rmse": NaN,
+   "pose_rmse_per_number": [],
+   "pixel": 0.0002662656690517906
+  },
+  "official": {
+   "pose": NaN,
+   "pose_rmse": NaN,
+   "pose_rmse_per_number": [],
+   "pixel": 0.00031691641815996264
+  }
+ },
+ "checks": {
+  "official_max_abs_code_difference": 0.19267022609710693,
+  "official_max_abs_state_difference": 2.0431365966796875
+ },
+ "readout_frames": 200000,
+ "readout_epochs": 8,
+ "r2_minimum": 0.5
+}

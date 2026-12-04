@@ -1,0 +1,59 @@
+{
+ "r2_per_state_number": [
+  0.9089665412902832,
+  0.3412435054779053,
+  -0.3989359140396118,
+  -0.0012230873107910156
+ ],
+ "state_names": [
+  "shoulder",
+  "wrist",
+  "shoulder_velocity",
+  "wrist_velocity"
+ ],
+ "wraps": [
+  true,
+  false,
+  false,
+  false
+ ],
+ "pose_dims": [
+  0
+ ],
+ "pose_names": [
+  "shoulder"
+ ],
+ "pose_wraps": [
+  true
+ ],
+ "position_count": 2,
+ "pose_scale": [
+  1.8137993812561035
+ ],
+ "floors": {
+  "matched": {
+   "pose": 0.016547419130802155,
+   "pose_rmse": 0.23332129418849945,
+   "pose_rmse_per_number": [
+    0.23332129418849945
+   ],
+   "pixel": 0.001522727287374437
+  },
+  "official": {
+   "pose": 0.013624914921820164,
+   "pose_rmse": 0.21171718835830688,
+   "pose_rmse_per_number": [
+    0.21171718835830688
+   ],
+   "pixel": 0.0014805409184191376
+  }
+ },
+ "checks": {
+  "matched_max_abs_code_difference": 0.22923314571380615,
+  "official_max_abs_code_difference": 0.17126703262329102,
+  "official_max_abs_state_difference": 0.19077742099761963
+ },
+ "readout_frames": 200000,
+ "readout_epochs": 8,
+ "r2_minimum": 0.5
+}

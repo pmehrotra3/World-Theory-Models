@@ -199,3 +199,37 @@ and 200 adaptation runs with 20 fair tests for the sweeps and ablations. Fixed h
 one error unit per task; the same budgets and the same acceptance rule for every fine-tuning model; no changed or
 randomised world in training for any model. Every number in this file and on the results page is read from the CSVs in
 `csv/` by `scripts/12_report_data.py`; nothing is typed in by hand.
+
+## Motion against looks: the probe scores (added 4 December, after the main study)
+
+The filmstrips raised a question the latent error cannot answer: in walker Disable0 the WTM at n = 20 holds the dead
+motor still like the real world while World Models lifts the leg, yet the latent number prefers World Models. The
+latent error mixes the pose with the appearance of the frame. So the same adapted memories were scored again on the
+same held-out episodes two more ways (`probe_tables.md`, `probe_data.json`, `csv/<task>/motion_normal/`,
+`scripts/14_motion_score.py`, run as one CHTC job per world): a **pose** score (a read-out network from code to
+MuJoCo joint angles, fit once on normal-world frames and frozen, the same for every model; root-mean-square error in
+radians against the recorded pose) and a **pixel** score (the decoded prediction against the shared VAE's own
+reconstruction of the real frame, which removes the VAE's limits, identical for both models). Matched set, n = 20,
+WTM vs World Models:
+
+| task | latent (10 steps) | pose, radians | pixel vs reconstruction (x1000) |
+|---|---|---|---|
+| Cheetah | **4.86** vs 12.00 | **0.069** vs 0.129 (10/10) | **0.59** vs 1.44 (8/10) |
+| Finger | **1.93** vs 6.95 | **0.230** vs 0.686 (10/10) | **0.60** vs 5.00 (10/10) |
+| Reacher | **7.23** vs 27.80 | **0.260** vs 0.419 (9/10; shoulder only) | **0.36** vs 1.53 (9/10) |
+| CarRacing (12 worlds) | **6.97** vs 8.38 | no readable pose | 1.32 vs **1.00** (5/12); n = 100: **1.01** vs 1.02 (7/12) |
+| Hopper, single-step | 11.47 vs **10.00** | **0.588** vs 0.670 (6/10) | **0.89** vs 1.15 (6/10) |
+| Walker, single-step | 6.98 vs **5.35** | **0.535** vs 0.647 (6/10) | **5.41** vs 7.49 (6/10) |
+| Hopper, multi-step | **7.05** vs 9.20 | **0.543** vs 0.610 (10/10) | **0.79** vs 1.15 (8/10) |
+| Walker, multi-step | **4.14** vs 5.27 | **0.505** vs 0.647 (7/10) | **5.12** vs 7.44 (7/10) |
+
+Where the latent score prefers World Models (hopper and walker with the single-step memories) the pose and the pixel
+scores prefer the WTM: the latent number charged the WTM for drift in the appearance dimensions of the code, not for
+a wrong motion. On the car the pixel score splits the way the latent one does per world (the WTM wins the pedal and
+steering edits, SwapPedals 0.00 vs 0.27, and loses the off-road worlds), but its mean over the 12 worlds favours World
+Models at n = 20 because NoBrake dominates (7.2 vs 4.5). The read-out explains 85-99% of every joint used on cheetah,
+finger and hopper (floors 0.05, 0.13 and 0.45 rad), 73-96% on walker (0.37 rad), only the shoulder on the reacher
+(its sine and cosine; 0.24 rad), and nothing on the car. The latent numbers here differ by a few percent from the main
+tables because the held-out episodes were collected again on the pool's machines (chaotic divergence after contacts);
+every model is scored on the same new episodes. The strips in `figures/probe/` carry the VAE reconstruction as row 2.
+This scoring was added after the pictures raised the question and is reported next to the fair test, not instead of it.
