@@ -52,9 +52,11 @@ The mixing network $\mu$ turns the total effect into a change of code, the backg
   h_{t+1} &= \rho(z_t, E_t, h_t), \label{eq:rho}
 \end{align}
 where $\sigma \in \mathbb{R}^{32}$ is the typical one-step change of each latent number, so the networks predict in the unit of the error.
+On cheetah the networks predict the next code itself instead of its change, $\hat z_{t+1} = g(s_t, \theta_0) + \mu(s_t, E_t) - \mu(s_t, 0)$, as World Models' memory does (its ten-step error on the unchanged cheetah was 0.60 against 0.85 with the change form); the other five tasks use \cref{eq:next}.
+Both forms are scored, trained and repaired as the normalised change $(\hat z_{t+1} - z_t) / \sigma$.
 The memory reads $E_t$, never the raw command: an edit of the theory therefore also reaches the memory, which is what makes a re-link or a new gain change a whole rollout and not only the next step.
 \Cref{fig:model} draws the model.
-A reward network exists for the controller and plays no part in this paper.
+A reward network $\nu(z_t, a_t, \hat z_{t+1}, h_{t+1})$ exists for the controller; it is trained alongside the memory on its own loss, with the real next code and the memory detached, so its error never reaches the rules, and it plays no part in this paper.
 
 \begin{figure*}[t]
   \centering
@@ -138,8 +140,8 @@ The codes, the four networks and one settings row per training episode $\theta^{
 where $j_t$ is the episode of transition $t$ and $\eta = 10^{-3}$ keeps the settings small.
 The recipe is the one of World Models' memory, unchanged: 4{,}000 Adam steps on batches of 100 episodes at learning rate $10^{-3}$, gradients clipped to $[-1,1]$, the last 5\% of the episodes held out.
 The spare codes receive no gradient.
-After training the networks and codes are frozen, the per-episode settings are discarded, and one setting $\theta$ is fitted to held-out transitions of the unchanged world by gradient descent from zero.
-This setting and the links $\ell(i) = i$ are the agent's starting theory; the model's error on further held-out transitions is its noise floor $\varepsilon_0$.
+After training the networks and codes are frozen, the per-episode settings are discarded, and one setting $\theta$ (every rule row and the background row) is fitted to the training episodes of the unchanged world by gradient descent from zero.
+This setting and the links $\ell(i) = i$ are the agent's starting theory; the model's error on the held-out episodes is its noise floor $\varepsilon_0$.
 
 \paragraph{Multi-step loss.}
 \Cref{eq:loss} scores one step.
@@ -186,11 +188,14 @@ An edit that lowers the fitted error from $E$ to $E'$ is kept only if
   \label{eq:accept}
 \end{equation}
 with $\alpha = 0.1$ and $\beta = 0.05$, and only if it also lowers the error on the held-out part of the buffer by at least 2\% (fine-tuning: 5\%).
-Settings, knobs, re-links and new rules need at least two transitions, fine-tuning at least five.
+The excess $E_0$ is taken as at least a tenth of the error itself, because a buffer that starts mid-episode with a warm memory can score below $\varepsilon_0$, which was measured from a cold one.
+Settings, knobs, re-links and new rules need at least two transitions, fine-tuning at least five; the held-out check applies from five transitions on (car: ten).
+Before the search one untrained spare code per motor is added to the two of training, so that every motor can receive a new rule.
 Repair stops when less than 20\% of the excess error $E_0$ remains.
+The WTM's fine-tune trains the codes, the four networks and the memory on its squared normalised error; the per-episode settings and the reward network stay fixed.
 
 \paragraph{The rival's adaptation.}
-World Models and the five further rivals adapt by fine-tuning only, with exactly the WTM's fine-tuning stage: the same learning-rate menu, the same 200 steps, the same split of the buffer, the same held-out acceptance, and the same option to continue from the previous round.
+World Models and the five further rivals adapt by fine-tuning only, with the WTM's fine-tuning stage: the same learning-rate menu, the same 200 steps, the same split of the buffer, the same held-out acceptance, and the same option to continue from the previous round; each trains all of its weights on its own training loss (World Models its mixture likelihood on the latent means, with its gradient clipping).
 This is the fairest version of fine-tuning we could give them: an edit that over-fits the buffer is rejected for them as for us.
 
 \paragraph{Guards for the car.}

@@ -61,7 +61,10 @@ Every value is in the configuration files of the repository; \cref{tab:settings}
     Error unit & the standard deviation of the one-step latent change in the training data, per latent number \\
     Memory training & 4{,}000 Adam steps, 100 episodes per batch, learning rate $10^{-3}$, gradient values clipped to $[-1,1]$ (the World Models recipe, unchanged); early stopping on the held-out loss for every memory trained after 2 December \\
     MDN-RNN & 256 LSTM units, 5 Gaussians, temperature 1 \\
-    WTM & 256 LSTM units; $m+2$ codes of 16 numbers; 2-number settings per rule and for the background; action, background and mixing networks with 256 hidden units; effect size 64; settings penalty $\eta = 10^{-3}$ \\
+    WTM & 256 LSTM units; $m+2$ codes of 16 numbers; 2-number settings per rule and for the background; action, background and mixing networks with 256 hidden units (SiLU); effect size 64; settings penalty $\eta = 10^{-3}$; the memory reads $[z_t, E_t]$ \\
+    Output form & cheetah: the networks give the next code itself (\texttt{prediction: direct}); the other five tasks: the change of code, \cref{eq:next} \\
+    After training & one settings table fitted on the training episodes of the unchanged world; noise floor $\varepsilon_0$ on its held-out episodes; one spare code per motor added at repair \\
+    Excess error $E_0$ & $\max\{E - \varepsilon_0,\ 0.1\,E\}$ on the fitted part of the buffer \\
     Multi-step loss & ten-step open-loop rollout loss, weight 1, 8 start frames per batch, for both memories on hopper and walker; selected on the unchanged world only \\
     Edit order & setting or knob, re-link or reversal, new rule, fine-tune \\
     Acceptance & \cref{eq:accept} with $\alpha=0.1$, $\beta=0.05$; stop when $<20\%$ of the excess error remains \\
