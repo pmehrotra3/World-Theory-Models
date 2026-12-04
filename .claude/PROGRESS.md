@@ -12,6 +12,13 @@
   submitted by 06:12 UTC (the AP's stray carracing_* copies were deleted and the car folder re-synced from
   adapt_car_final before the car submit). Collect with cluster/collect_probe.sh, summarise with
   scripts/15_probe_summary.py (tested on the smoke CSV).
+  07:02 UTC: the CHTC ssh master DIED (control socket gone) with 42 of 62 results in and 20 jobs running; one login
+  attempt failed (gssapi/keyboard-interactive). DO NOT retry logins: ask the user to open a new master (Duo), then
+  `ssh -O check chtc`, collect_probe.sh, 15_probe_summary.py, paper/make_figures.py, fill paper/sections/probe_text.tex,
+  republish the WTM-vs-WM page section 4.
+- PAPER (user, 4 Dec): paper/main.tex + sections/ in the ICML 2026 format of the user's draft "Theory-Based Dynamics
+  Models for Continuous Control"; every table/figure from paper/make_figures.py (report_data.json, probe_data.json);
+  builds with `cd paper && tectonic -X compile main.tex` (17 pages).
   Results: outputs/probe/probe_<task>_<world>.tar.gz (runs/<task>/motion_normal/<world>.csv + _readout.json,
   figures_probe[_ms]/). Reported NEXT TO the fair test, never instead (post hoc).
 - The main study stays final: report material and results page version 23; the WTM-vs-WM page

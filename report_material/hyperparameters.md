@@ -72,3 +72,14 @@ term.
 | official DreamerV3 | the RSSM of the NM512 PyTorch port (its GRU cell, learned initial state, unimix, KL balancing, free bits), with the port's vector encoder/decoder style | 256-unit memory and hidden layers, 32 x 32 classes; decoder loss in the common unit instead of symlog MSE |
 | official TD-MPC2 | the encoder and latent dynamics of nicklashansen/tdmpc2 (its layers, SimNorm, initialisation, multi-step consistency), plus a read-out to the next latent since TD-MPC2 has no decoder; no memory across steps | latent 512, MLP 512, encoder 256, SimNorm 8; consistency over 3 steps, rho 0.5, coefficient 20; learning rate 0.0003 (the authors') |
 
+
+## Probe scores (post hoc, added 4 December after the filmstrips raised the question; `scripts/14_motion_score.py`)
+
+| Setting | Value | How chosen |
+|---|---|---|
+| Episodes and rollouts | the fair test's own held-out episodes (matched set: seeds 950000+, same policy; official set: the recorded held-out episodes replayed by seed and actions), the same starts, horizon 30, real past, real actions | the three scores must be computed on exactly the predictions the fair test scores |
+| Pose read-out | one network per task, 32 → 256 → 256 → state size (ReLU), standardised inputs and outputs, Adam 1e-3, 8 passes over 200,000 normal-world training frames, then frozen; the same network for every model | a linear read-out explained only about half of the joint angles; the network reaches R² 0.93–0.99 on held-out normal frames for height, hips and knees |
+| Pose numbers used | the joint positions whose held-out R² is ≥ 0.5; the body's position along the track (`rootx`) is excluded (the camera follows the body, so no frame shows it) | the read-out must not add noise of its own; its remaining error on the real frame's code is reported as the floor |
+| Pose score | root-mean-square error of the read-out pose against MuJoCo's recorded joint positions, in radians (height in metres), at 1 step and over steps 1–10 | the state's own units, readable without a scale |
+| Pixel score | mean squared error of the decoded prediction (shared VAE decoder) against the shared VAE's reconstruction of the real frame, pixels in [0, 1]; also against the real frame; steps 1–10 | against the reconstruction the VAE's own limits (identical for both models) drop out; the VAE's reconstruction error is reported as the floor |
+| Latent score | the fair test's error, recomputed | so the three scores sit on the same rows |

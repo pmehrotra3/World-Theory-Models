@@ -1,0 +1,146 @@
+\section{The changed worlds}
+\label{app:worlds}
+
+\Cref{tab:worlds} lists every changed world. The five massive worlds of each robot change every motor or the physics of the whole body; the car's three stuck worlds hold a control at a constant value.
+``Repair'' names the edit a correct theory would make.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{The changed worlds. Motor numbers follow the simulator's order (cheetah and walker: back/right thigh, shin, foot, then front/left; hopper: waist, hip, knee, ankle; finger and reacher: proximal/shoulder, distal/wrist).}
+  \label{tab:worlds}
+  \resizebox{\textwidth}{!}{\begin{tabular}{llll}
+    \toprule
+    World & Change & Repair & Tasks \\
+    \midrule
+    Disable0 & motor 0 does nothing & unlink & all robots \\
+    Weak$k$ & one motor at half strength (cheetah, walker: 3; hopper: 2; finger, reacher: 1) & setting or gain & all robots \\
+    Swap$ij$ & the commands of two motors are crossed (03, 02 or 01) & re-link & all robots \\
+    Flip0 & motor 0 is reversed & gain $-1$ & all robots \\
+    LowFriction & every surface has $0.3\times$ the friction & background & cheetah, walker, hopper, finger \\
+    HighDamping & joints damped $5\times$ & background & reacher \\
+    DisableHalf & the first half of the motors does nothing & unlink & all robots \\
+    WeakAll & every motor at a fifth of its strength & settings, common gain & all robots \\
+    SwapSides & the two halves of the body are crossed, motor by motor & re-link all & all robots \\
+    FlipAll & every motor is reversed & gain $-1$ for all & all robots \\
+    HeavyGravity & gravity $3\times$ & background & cheetah, walker, hopper \\
+    HugeDamping & joints damped $20\times$ & background & finger, reacher \\
+    \midrule
+    SwapPedals & gas and brake commands crossed & re-link & car (main) \\
+    NoGas & the gas pedal does nothing & unlink / gain 0 & car (main) \\
+    FlipSteer & steering reversed & gain $-1$ & car (main) \\
+    NoSteer & steering does nothing & unlink & car (main) \\
+    StuckRight & steering stuck full right & gain 0, offset $+1$ & car (main) \\
+    StuckLeft & steering stuck full left & gain 0, offset $-1$ & car (main) \\
+    AlwaysGas & gas stuck on & gain 0, offset $+1$ & car (main) \\
+    WeakGas & gas at half strength & gain & car \\
+    NoBrake & brake does nothing & unlink & car \\
+    WeakSteer & steering at half strength & gain & car \\
+    LowGrip & tyre friction $0.5\times$ & background & car \\
+    SwapPedalsWeakSteer & pedals crossed and steering at half strength & re-link and gain & car \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\section{Settings}
+\label{app:settings}
+
+Every value is in the configuration files of the repository; \cref{tab:settings} lists the ones that matter and how each was chosen.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Settings of the data, the memories, the repair and the test.}
+  \label{tab:settings}
+  \begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+    \toprule
+    Setting & Value and reason \\
+    \midrule
+    Training episodes & 1{,}000 per task, unchanged world only, random policy, 500 frames (car 1{,}000); the last 5\% held out \\
+    Vision & $64\times64$ frames to 32 latents, one VAE per task, shared by every memory \\
+    Error unit & the standard deviation of the one-step latent change in the training data, per latent number \\
+    Memory training & 4{,}000 Adam steps, 100 episodes per batch, learning rate $10^{-3}$, gradient values clipped to $[-1,1]$ (the World Models recipe, unchanged); early stopping on the held-out loss for every memory trained after 2 December \\
+    MDN-RNN & 256 LSTM units, 5 Gaussians, temperature 1 \\
+    WTM & 256 LSTM units; $m+2$ codes of 16 numbers; 2-number settings per rule and for the background; action, background and mixing networks with 256 hidden units; effect size 64; settings penalty $\eta = 10^{-3}$ \\
+    Multi-step loss & ten-step open-loop rollout loss, weight 1, 8 start frames per batch, for both memories on hopper and walker; selected on the unchanged world only \\
+    Edit order & setting or knob, re-link or reversal, new rule, fine-tune \\
+    Acceptance & \cref{eq:accept} with $\alpha=0.1$, $\beta=0.05$; stop when $<20\%$ of the excess error remains \\
+    Held-out gate & the last 20\% of the buffer is never fitted; an edit is kept only if its error there drops by $\ge 2\%$ (from 5 transitions on); the sensitivity variable (0, 2, 5, 10\%) \\
+    Minimum transitions & 2 for settings, knobs, re-links and new rules; 5 for fine-tuning; car: 10 for every edit \\
+    Settings fit & 100 Adam steps at 0.05 on one row of the table; a new rule's code 100 steps at 0.01 \\
+    Knobs & one gain per motor and one common gain, fitted like a setting; a reversal in the re-link stage; one offset per motor (car); a re-link resets gain and offset \\
+    Fine-tune (all memories) & 200 steps at the best of $\{10^{-5}, 10^{-4}, 3\cdot10^{-4}, 10^{-3}\}$ on the first 80\% of the buffer, kept if the last 20\% improves by $\ge 5\%$; both memories may continue from the previous round's model if it predicts held-out transitions better \\
+    Car guards & settings within $\pm1.5$, gains within $\pm3$, offsets within $\pm1$; a pedal's gain in $[0,3]$ and offset in $[0,1]$; rollout guard factor 2 (ten-step rollouts every ten frames along the buffer); training-world check factor 3 on 8 episodes \\
+    Rounds and repeats & $n = 0, 1, 5, 20, 50, 100$, then 1, 5 and 20 whole episodes; car to 100; 3 repeats per model and world \\
+    Fair test & 20 fixed episodes per world (seeds 950{,}000 and up), rollouts from every 50th frame (first start 50), horizon 10 (30 recorded); car episodes driven by the official data-collection controller \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{The five further rivals}
+\label{app:rivals}
+
+Every rival reads the same 32 latent codes and commands, trains with the recipe of \cref{tab:settings} on the squared next-code error in the common unit plus its own term, and adapts by fine-tuning under the WTM's rule.
+\begin{itemize}
+  \item \textbf{DreamerV3-style}: a compact recurrent state-space model with a 256-unit GRU and a categorical stochastic state of $16\times16$ classes with 1\% uniform mixing; KL term with balancing $0.5/0.1$ and one free nat.
+  \item \textbf{TD-MPC2-style}: compact latent dynamics with a 128-number SimNorm state (groups of 8) and a 256-unit GRU memory; a consistency term between the predicted and the stop-gradient encoded next state, weight 1.
+  \item \textbf{RIM-style}: recurrent independent mechanisms, 6 modules of 64 units, 3 active per step, chosen by input attention with 64-number tokens and 4 heads.
+  \item \textbf{DreamerV3 (official RSSM)}: the RSSM of the NM512 PyTorch port with its GRU cell, learned initial state, unimix, KL balancing and free bits, and the port's vector encoder and decoder style; 256 units, $32\times32$ classes; decoder loss in the common unit instead of symlog MSE. The initial state is detached during fine-tuning.
+  \item \textbf{TD-MPC2 (official)}: the encoder and latent dynamics of the authors' code, with their layers, SimNorm, initialisation and multi-step consistency over 3 steps ($\rho=0.5$, coefficient 20), plus a read-out to the next code since TD-MPC2 has no decoder; latent 512, MLP 512, encoder 256, learning rate $3\cdot10^{-4}$; no memory across steps.
+\end{itemize}
+
+\section{Every world}
+\label{app:perworld}
+
+\Cref{tab:w_cheetah,tab:w_finger,tab:w_reacher,tab:w_car,tab:w_hopper,tab:w_walker} give the per-world errors at $n=20$ and $n=500$ (car 100), matched set, mean of three repeats, WTM against World Models; bold is lower.
+The steps-to-recover numbers quoted in \cref{sec:adapt} (the first $n$ at which half, and 90\%, of the drop from $n=0$ to $n=10{,}000$ is reached) are in the released tables.
+
+\begin{table}[h]\centering\small\caption{Cheetah, every world.}\label{tab:w_cheetah}\input{tables/worlds_cheetah_run}\end{table}
+\begin{table}[h]\centering\small\caption{Finger, every world.}\label{tab:w_finger}\input{tables/worlds_finger_spin}\end{table}
+\begin{table}[h]\centering\small\caption{Reacher, every world.}\label{tab:w_reacher}\input{tables/worlds_reacher_easy}\end{table}
+\begin{table}[h]\centering\small\caption{CarRacing, every world (the seven main worlds first in the text; all twelve here), $n=20$ and $n=100$.}\label{tab:w_car}\input{tables/worlds_carracing}\end{table}
+\begin{table}[h]\centering\small\caption{Hopper, every world, single-step and multi-step memories.}\label{tab:w_hopper}\input{tables/worlds_hopper_stand}\end{table}
+\begin{table}[h]\centering\small\caption{Walker, every world, single-step and multi-step memories.}\label{tab:w_walker}\input{tables/worlds_walker_walk}\end{table}
+
+\section{The official held-out set}
+\label{app:official}
+
+The second score uses the held-out episodes of the training policy. It agrees with the matched set everywhere: at $n=20$ the WTM against World Models is 2.33 against 5.60 on cheetah, 0.80 against 4.21 on finger, 3.14 against 20.70 on reacher, 5.86 against 7.77 on the car, 3.84 against 4.75 on hopper and 1.73 against 1.78 on walker (single-step memories); at $n=500$, 1.39 against 5.97, 1.44 against 4.27, 2.69 against 20.68, 5.01 against 8.03 (car $n=100$), 2.67 against 4.60 and 1.77 against 1.75.
+
+\section{The cheetah replicate}
+\label{app:replicate}
+
+On the second machine (same trained memories, new exploration random numbers and test episodes, one repeat), the mean ten-step error over the ten worlds was, for $n = 0, 5, 20, 100, 500, 10{,}000$: World Models 11.22, 12.39, 10.74, 9.79, 5.61, 2.38; WTM 11.27, 6.11, 3.88, 2.94, 1.90, 1.54; WTM without knobs 11.27, 9.10, 5.49, 3.81, 2.98, 2.12.
+World Models' fine-tunes passed the held-out check on that machine from $n=500$ on; in the main run they did not.
+
+\section{The probe scores}
+\label{app:probe}
+
+\IfFileExists{tables/probe_readout.tex}{%
+The read-out network has two hidden layers of 256 units, standardised inputs and outputs, and is trained for 8 passes over 200{,}000 frames of the unchanged world with Adam at $10^{-3}$, then frozen.
+It is applied to joint positions whose held-out $R^2$ is at least 0.5; the body's position along the track is excluded (the camera follows the body, so no frame shows it).
+\Cref{tab:readout} lists, per task, the joints used with their $R^2$ and the read-out's own error on the real frame's code, averaged over the task's changed worlds.
+\begin{table}[h]
+  \centering
+  \small
+  \caption{The read-out behind the pose score.}
+  \label{tab:readout}
+  \input{tables/probe_readout}
+\end{table}
+}{The probe scoring runs at the time of writing.}
+
+\section{A car filmstrip}
+
+\Cref{fig:carstrip} shows the car's clearest case, the crossed pedals, with the same layout as \cref{fig:strips}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/strip_car_swappedals}
+  \caption{CarRacing SwapPedals, gas held down (which now brakes): the real car stays still. World Models keeps driving forward after 0, 20 and 100 transitions; the WTM drives at $n=0$ and, after 20 transitions, has learned that the pedal no longer moves the car.}
+  \label{fig:carstrip}
+\end{figure}
+
+\section{Reproducibility}
+
+Everything in this paper is produced by the released code: the environments and their changed worlds, the memories and the five rivals (one folder each), the repair, the fair test, the cluster job files, and the scripts that turn the result CSVs into every table and figure here.
+No number is typed in by hand.
