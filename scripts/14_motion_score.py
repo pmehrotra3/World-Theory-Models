@@ -178,19 +178,77 @@ class Readout(torch.nn.Module):
 
 
 # What it does:
+#   Turns recorded states into the read-out's targets: every state number as it is, except a wrapping angle, which
+#   becomes its sine and cosine (two columns).
+# Inputs:
+#   states: numpy array (N, s).   wraps: list of s booleans.
+# Returns:
+#   targets: numpy array (N, s + number of wrapping angles).
+#   columns: list of s entries; a state number's entry is [column] or [sine column, cosine column].
+def state_targets(states, wraps):
+    pieces = []
+    columns = []
+    for index in range(states.shape[1]):
+        if wraps[index]:
+            columns.append([len(pieces), len(pieces) + 1])
+            pieces.append(np.sin(states[:, index]))
+            pieces.append(np.cos(states[:, index]))
+        else:
+            columns.append([len(pieces)])
+            pieces.append(states[:, index])
+    return np.stack(pieces, axis=1).astype(np.float32), columns
+
+
+# What it does:
+#   Turns the read-out's output back into state numbers: a wrapping angle comes back from its sine and cosine.
+# Inputs:
+#   outputs: tensor (..., number of target columns).   columns: from state_targets.
+# Returns:
+#   tensor (..., s).
+def targets_to_states(outputs, columns):
+    pieces = []
+    for entry in columns:
+        if len(entry) == 2:
+            pieces.append(torch.atan2(outputs[..., entry[0]], outputs[..., entry[1]]))
+        else:
+            pieces.append(outputs[..., entry[0]])
+    return torch.stack(pieces, dim=-1)
+
+
+# What it does:
+#   The difference between two poses, with wrapping angles taken the short way round the circle.
+# Inputs:
+#   predicted, true: tensors (..., d).   wraps_used: list of d booleans.
+# Returns:
+#   tensor (..., d).
+def pose_difference(predicted, true, wraps_used):
+    difference = predicted - true
+    pieces = []
+    for index in range(len(wraps_used)):
+        piece = difference[..., index]
+        if wraps_used[index]:
+            piece = torch.atan2(torch.sin(piece), torch.cos(piece))
+        pieces.append(piece)
+    return torch.stack(pieces, dim=-1)
+
+
+# What it does:
 #   Fits the fixed read-out from latent code to physical state on normal-world frames (the training episodes of the
 #   series), and measures how much of each state number it explains on the held-out normal episodes.
 # Inputs:
 #   train_series: the training series (series.npz) with "mu", "true_state" and "is_heldout".
 #   max_frames: integer, how many frames to fit on (a random subset keeps it fast).
-#   device: torch.device.
+#   device: torch.device.   wraps: list of s booleans (which state numbers are wrapping angles).
 # Returns:
-#   readout: the frozen Readout network.
-#   r2: numpy array (s,), the share of variance explained per state number on the held-out normal episodes.
-def fit_readout(train_series, max_frames, device):
+#   readout: the frozen Readout network (its outputs are the target columns of state_targets).
+#   r2: numpy array (s,), the share of variance explained per state number on the held-out normal episodes (for a
+#   wrapping angle: the mean over its sine and cosine columns).
+#   columns: from state_targets.
+def fit_readout(train_series, max_frames, device, wraps):
     fit_mask = ~train_series["is_heldout"]
     codes = train_series["mu"][fit_mask].reshape(-1, train_series["mu"].shape[2])
-    states = train_series["true_state"][fit_mask].reshape(-1, train_series["true_state"].shape[2])
+    raw_states = train_series["true_state"][fit_mask].reshape(-1, train_series["true_state"].shape[2])
+    states, columns = state_targets(raw_states, wraps)
     random_generator = np.random.default_rng(0)
     if len(codes) > max_frames:
         chosen = random_generator.choice(len(codes), size=max_frames, replace=False)
@@ -216,24 +274,30 @@ def fit_readout(train_series, max_frames, device):
         parameter.requires_grad_(False)
     # The accuracy on the held-out normal episodes.
     test_codes = torch.from_numpy(train_series["mu"][~fit_mask].reshape(-1, train_series["mu"].shape[2])).to(device)
-    test_states = train_series["true_state"][~fit_mask].reshape(-1, train_series["true_state"].shape[2])
+    test_states, unused = state_targets(train_series["true_state"][~fit_mask].reshape(-1, train_series["true_state"].shape[2]), wraps)
     with torch.no_grad():
         predicted = readout(test_codes).cpu().numpy()
     residual = ((predicted - test_states) ** 2).mean(axis=0)
     variance = test_states.var(axis=0) + 1e-12
-    r2 = 1.0 - residual / variance
-    return readout, r2
+    column_r2 = 1.0 - residual / variance
+    r2 = []
+    for entry in columns:
+        total = 0.0
+        for column in entry:
+            total = total + column_r2[column]
+        r2.append(total / len(entry))
+    return readout, np.array(r2), columns
 
 
 # What it does:
-#   Applies the read-out to latent codes.
+#   Applies the read-out to latent codes and gives state numbers back (wrapping angles from their sine and cosine).
 # Inputs:
-#   readout: the Readout network.   codes: tensor (..., 32).
+#   readout: the Readout network.   codes: tensor (..., 32).   columns: from state_targets.
 # Returns:
 #   states: tensor (..., s).
-def apply_readout(readout, codes):
+def apply_readout(readout, codes, columns):
     with torch.no_grad():
-        return readout(codes)
+        return targets_to_states(readout(codes), columns)
 
 
 # What it does:
@@ -259,16 +323,20 @@ def choose_pose_dims(r2, position_count, names):
 
 
 # What it does:
-#   The number of position coordinates of a MuJoCo task (the state is positions followed by velocities) and the name of
-#   every state number; 0 and generic names for the car.
+#   The number of position coordinates of a MuJoCo task (the state is positions followed by velocities), the name of
+#   every state number, and which state numbers are angles that wrap around (hinge joints without limits, such as the
+#   reacher's shoulder: their angle is only defined up to a full turn, so the read-out learns its sine and cosine);
+#   0, generic names and no wrapping for the car.
 # Inputs:
 #   env_id: string.   state_size: integer.
 # Returns:
 #   count: integer.   names: list of strings (positions by joint name, velocities with "_velocity").
+#   wraps: list of booleans, one per state number.
 def position_count_of(env_id, state_size):
     env = gymnasium.make(env_id)
     count = 0
     names = []
+    wraps = []
     inner = getattr(env.unwrapped, "inner_env", None)
     if inner is not None and hasattr(inner, "physics"):
         model = inner.physics.model
@@ -276,12 +344,16 @@ def position_count_of(env_id, state_size):
         if int(model.njnt) == count:
             for index in range(count):
                 names.append(model.id2name(index, "joint"))
+                # MuJoCo joint type 3 is a hinge; an unlimited hinge wraps around.
+                wraps.append(int(model.jnt_type[index]) == 3 and int(model.jnt_limited[index]) == 0)
             for index in range(count):
                 names.append(model.id2name(index, "joint") + "_velocity")
+                wraps.append(False)
     env.close()
     while len(names) < state_size:
         names.append("state_" + str(len(names)))
-    return count, names[:state_size]
+        wraps.append(False)
+    return count, names[:state_size], wraps[:state_size]
 
 
 # What it does:
@@ -308,6 +380,7 @@ def decode_codes(vae, codes):
 #   "pixel" (pixel_horizon,), "pixel_vs_recon" (pixel_horizon,).
 def score_model(model, batch, series, setting):
     device = setting["device"]
+    has_pose = len(setting["pose_dims"]) > 0
     true_state = torch.from_numpy(series["true_state"][:, :, setting["pose_dims"]]).to(device)
     # The frames stay as bytes (N, T, 64, 64, 3); one step's frames are turned into floats when needed.
     frames = torch.from_numpy(series["frames"]).to(device)
@@ -325,10 +398,14 @@ def score_model(model, batch, series, setting):
                     z, state = model.step_mean(z, batch["action"][:, start + k], state)
                 normalized = (z - batch["mu"][:, start + k + 1]) / setting["change_scale"]
                 per_step["latent"].append((normalized ** 2).mean())
-                pose = apply_readout(setting["readout"], z)[:, setting["pose_dims"]]
-                pose_difference = pose - true_state[:, start + k + 1]
-                per_step["pose"].append(((pose_difference / pose_scale) ** 2).mean())
-                per_step["pose_rmse"].append((pose_difference ** 2).mean().sqrt())
+                if has_pose:
+                    pose = apply_readout(setting["readout"], z, setting["columns"])[:, setting["pose_dims"]]
+                    difference = pose_difference(pose, true_state[:, start + k + 1], setting["pose_wraps"])
+                    per_step["pose"].append(((difference / pose_scale) ** 2).mean())
+                    per_step["pose_rmse"].append((difference ** 2).mean().sqrt())
+                else:
+                    per_step["pose"].append(torch.tensor(float("nan")))
+                    per_step["pose_rmse"].append(torch.tensor(float("nan")))
                 if k < setting["pixel_horizon"]:
                     pictures = decode_codes(setting["vae"], z)
                     real = frames[:, start + k + 1].permute(0, 3, 1, 2).float() / 255.0
@@ -443,17 +520,26 @@ def main():
                 + ", state difference " + str(checks["official_max_abs_state_difference"]))
     # The read-out and the units.
     train_series = load_series(os.path.join(shared_dir, "series.npz"))
-    readout, r2 = fit_readout(train_series, args.readout_frames, device)
-    position_count, state_names = position_count_of(env_id, train_series["true_state"].shape[2])
+    position_count, state_names, wraps = position_count_of(env_id, train_series["true_state"].shape[2])
+    readout, r2, columns = fit_readout(train_series, args.readout_frames, device, wraps)
     pose_dims = choose_pose_dims(r2, position_count, state_names)
+    pose_wraps = []
+    for index in pose_dims:
+        pose_wraps.append(wraps[index])
     if len(pose_dims) == 0:
-        raise RuntimeError("the read-out explains no state number well enough; R^2 = " + str(r2.tolist()))
+        # No state number can be read from a frame well enough (the car): the pose score is left empty, the latent and
+        # pixel scores are still computed.
+        log_message("the read-out explains no state number well enough (R^2 = " + str(np.round(r2, 3).tolist()) + "); pose score skipped")
     train_mu = train_series["mu"][~train_series["is_heldout"]]
     change = train_mu[:, 1:, :] - train_mu[:, :-1, :]
     change_scale = torch.from_numpy((change.reshape(-1, change.shape[2]).std(axis=0) + 1e-6).astype(np.float32)).to(device)
-    # The unit of the normalised pose error: the spread (standard deviation) of each pose number in the training data.
+    # The unit of the normalised pose error: the spread (standard deviation) of each pose number in the training data;
+    # for a wrapping angle the spread of a uniform angle, pi / sqrt(3).
     train_state = train_series["true_state"][~train_series["is_heldout"]][:, :, pose_dims]
-    pose_scale = (train_state.reshape(-1, train_state.shape[2]).std(axis=0) + 1e-6).astype(np.float32)
+    pose_scale = (train_state.reshape(-1, max(train_state.shape[2], 1)).std(axis=0) + 1e-6).astype(np.float32)
+    for position in range(len(pose_dims)):
+        if pose_wraps[position]:
+            pose_scale[position] = np.pi / np.sqrt(3.0)
     used_names = []
     for index in pose_dims:
         used_names.append(state_names[index])
@@ -464,7 +550,8 @@ def main():
     for name in all_series:
         torch.manual_seed(args.seed)
         batches[name] = make_sequence_batch(all_series[name], np.arange(len(all_series[name]["mu"])), device)
-        settings[name] = {"change_scale": change_scale, "readout": readout, "pose_dims": pose_dims, "pose_scale": pose_scale,
+        settings[name] = {"change_scale": change_scale, "readout": readout, "columns": columns, "pose_dims": pose_dims,
+                          "pose_wraps": pose_wraps, "pose_scale": pose_scale,
                           "horizon": args.horizon, "start_every": rollout["start_every"], "first_start": rollout["first_start"],
                           "pixel_horizon": args.pixel_horizon, "vae": vae, "device": device,
                           "recon": reconstruct_all(vae, all_series[name], device)}
@@ -472,12 +559,20 @@ def main():
     floors = {}
     for name in all_series:
         codes = torch.from_numpy(all_series[name]["mu"]).to(device)
-        pose = apply_readout(readout, codes)[:, :, pose_dims]
-        true_state = torch.from_numpy(all_series[name]["true_state"][:, :, pose_dims]).to(device)
-        difference = pose - true_state
-        floors[name] = {"pose": float(((difference / torch.from_numpy(pose_scale).to(device)) ** 2).mean()),
-                        "pose_rmse": float((difference ** 2).mean().sqrt()),
-                        "pose_rmse_per_number": (difference ** 2).mean(dim=(0, 1)).sqrt().cpu().numpy().tolist(),
+        if len(pose_dims) > 0:
+            pose = apply_readout(readout, codes, columns)[:, :, pose_dims]
+            true_state = torch.from_numpy(all_series[name]["true_state"][:, :, pose_dims]).to(device)
+            difference = pose_difference(pose, true_state, pose_wraps)
+            pose_floor = float(((difference / torch.from_numpy(pose_scale).to(device)) ** 2).mean())
+            pose_rmse_floor = float((difference ** 2).mean().sqrt())
+            per_number = (difference ** 2).mean(dim=(0, 1)).sqrt().cpu().numpy().tolist()
+        else:
+            pose_floor = float("nan")
+            pose_rmse_floor = float("nan")
+            per_number = []
+        floors[name] = {"pose": pose_floor,
+                        "pose_rmse": pose_rmse_floor,
+                        "pose_rmse_per_number": per_number,
                         "pixel": pixel_floor(settings[name]["recon"], all_series[name]["frames"], device)}
     # The models: every saved round of every run, and the baseline that predicts no change.
     entries = [("nothing_changes", "none", 0, None, None)]
@@ -537,8 +632,8 @@ def main():
             csv_file.flush()
             log_message("scored " + algo + " n=" + str(n))
     # The read-out report.
-    report = {"r2_per_state_number": r2.tolist(), "state_names": state_names, "pose_dims": pose_dims,
-              "pose_names": used_names, "position_count": position_count,
+    report = {"r2_per_state_number": r2.tolist(), "state_names": state_names, "wraps": wraps, "pose_dims": pose_dims,
+              "pose_names": used_names, "pose_wraps": pose_wraps, "position_count": position_count,
               "pose_scale": pose_scale.tolist(), "floors": floors, "checks": checks, "readout_frames": args.readout_frames,
               "readout_epochs": READOUT_EPOCHS, "r2_minimum": READOUT_R2_MINIMUM}
     with open(os.path.join(out_dir, args.change + "_readout.json"), "w") as report_file:
