@@ -81,6 +81,29 @@ def decode_latents(vae, latents):
 
 
 # What it does:
+#   Rebuilds one recorded held-out episode when its frame file is not present (for example on the cluster, which only
+#   has the encoded series): the simulator is deterministic for a seed, so replaying the recorded actions gives the
+#   recorded frames back.
+# Inputs:
+#   shared: string, the shared folder.   change: string, the world.   env_id: string.   index: which episode.
+# Returns:
+#   episode: dictionary with "obs" (T, 64, 64, 3), "action" (T, m) and "seed".
+def episode_from_series(shared, change, env_id, index):
+    series = np.load(os.path.join(shared, "series_heldout_" + change + ".npz"))
+    actions = series["action"][index]
+    env = gymnasium.make(env_id, full_episode=True)
+    obs, info = env.reset(seed=int(series["seed"][index]))
+    frames = []
+    for t in range(len(actions)):
+        frames.append(obs)
+        obs, reward, terminated, truncated, info = env.step(actions[t])
+        if terminated or truncated:
+            break
+    env.close()
+    return {"obs": np.stack(frames), "action": actions[:len(frames)], "seed": int(series["seed"][index])}
+
+
+# What it does:
 #   Draws the strip: a label column, then one cell per step; rows = the real frames and each model's prediction.
 # Inputs:
 #   rows: list of [label, frames (H + 1, 64, 64, 3)].   scale: whole number, how much each 64x64 frame is enlarged.
@@ -134,6 +157,7 @@ def main():
     parser.add_argument("--auto-start", action="store_true", help="pick the start frame where the real world moves most over the horizon")
     parser.add_argument("--diff", action="store_true", help="under each model's last shown round, add a row of |prediction - real| (amplified 3x)")
     parser.add_argument("--rounds", default="", help="several rounds in one strip, for example 0,20,500 (overrides --n and --also-n for the rows shown)")
+    parser.add_argument("--recon-row", action="store_true", help="add row 2: the real frames passed through the shared VAE (encode, then decode), the ceiling any prediction can reach")
     args = parser.parse_args()
     experiment = load_config(os.path.join(PROJECT_ROOT, "configs", args.env, "experiment.yaml"))
     shared = os.path.join(PROJECT_ROOT, "runs", experiment["experiment_name"], "shared", "0")
@@ -142,7 +166,12 @@ def main():
     vae.eval()
     # The held-out episode of the changed world: its frames and actions.
     files = sorted(glob.glob(os.path.join(shared, "episodes_heldout_" + args.change, "*.npz")))
-    episode = np.load(files[args.episode])
+    if len(files) > 0:
+        episode = np.load(files[args.episode])
+    else:
+        # No frame files (the cluster): replay the recorded episode from its seed and actions.
+        episode = episode_from_series(shared, args.change, experiment["environment"]["id_prefix"] + "-" + args.change + "-v0",
+                                      args.episode)
     frames = episode["obs"]
     actions = torch.from_numpy(episode["action"].astype(np.float32))
     mu = encode_frames(vae, frames)
@@ -184,6 +213,10 @@ def main():
     else:
         real = frames[args.start: args.start + H + 1]
     rows = [["real world", real]]
+    if args.recon_row:
+        # The shared VAE's own reconstruction of the real frames: both models decode through this same VAE, so this row
+        # is the best any prediction row could look.
+        rows.append(["VAE reconstruction (shared)", decode_latents(vae, encode_frames(vae, real))])
     names = args.runs.split(",")
     labels = args.labels.split(",") if args.labels != "" else []
     loaders = {"world_models": load_world_models, "world_theory_model": load_world_theory_model}

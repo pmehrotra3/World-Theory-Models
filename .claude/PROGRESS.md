@@ -1,9 +1,15 @@
 # PROGRESS
 
-## RUNNING JOBS (2026-12-02 23:30 UTC) - READ FIRST
-- NONE. Everything is done and final: all CHTC adaptation runs and fair tests are in, archived on the laptop
-  (trash/chtc_archive/) and removed from the AP; the report material and the results page (version 21) are final.
-  Nothing runs on faistos or CHTC. The user writes the report and slides from report_material/.
+## RUNNING JOBS (2026-12-04 06:00 UTC) - READ FIRST
+- PROBE STUDY (user, 4 Dec: "do on chtc"): a post-hoc second score that separates motion from looks, because the
+  Walker Disable0 strip shows the WTM pose right while the latent number says World Models wins. scripts/14_motion_score.py
+  (pose error through a fixed linear read-out code -> MuJoCo state, pixel error vs real and vs the VAE reconstruction,
+  latent error as before) + scripts/11_filmstrip.py --recon-row (row 2 = shared VAE reconstruction) on CHTC:
+  cluster/{probe.sub,run_probe.sh,make_jobs_probe.sh}, one job per world (62), outputs/probe/probe_<task>_<world>.tar.gz.
+  Upload of the archived WTM/WM(+ms) adaptation tars to chtc:~/wtm/outputs/adapt/ in progress (~12 GB); smoke test on
+  faistos (motion_smoke, figures_smoke) in progress. Reported NEXT TO the fair test, never instead (post hoc).
+- The main study stays final: report material and results page version 23; the WTM-vs-WM page
+  https://claude.ai/artifact/Lqe4kExpmc4CWxib6LVYSm (version 4). GitHub private repo pushed to e471ae8 (4 Dec).
 
 ## MUJOCO TASKS (2026-11-24) - user said "yes sure this works, build everything"; CPU LIMIT NOW 100 CORES
 - One self-contained folder per environment (user instruction): envs/{carracing,cheetah_run,walker_walk,hopper_stand,
@@ -266,6 +272,9 @@ world_models/memory/adapt.py, world_models/controller/cmaes.py, scripts 05-08.
 - Remote: github.com/pmehrotra3/World-Theory-Models (private), all faistos files copied and pushed (9c3b9c0).
 
 ## LOG (newest first)
+- 2026-12-04 06:00 UTC — Probe study started (see RUNNING JOBS): 14_motion_score.py written, 11_filmstrip.py gained
+  --recon-row and an episode replay fallback (the cluster has no frame files), cluster probe job files written. Archive
+  upload to the AP and the faistos smoke test running. Next: read the smoke test, fix, stage code.tar.gz, submit 62 jobs.
 - 2026-12-02 23:35 UTC — Normal-world base check for EVERY model (user request): the five rivals' CHTC-trained memories and
   the hopper/walker ms/kb memories staged on faistos; .claude/jobs/base_check_all.sh (EGL rendering, one process per
   task) wrote runs/<task>/base_check_all/Normal.csv (copies in report_material/csv/<task>/base_check_all/). Matched set:
