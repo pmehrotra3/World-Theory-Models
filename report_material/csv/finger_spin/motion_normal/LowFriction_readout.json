@@ -1,0 +1,58 @@
+{
+ "r2_per_state_number": [
+  0.9945820569992065,
+  0.9859977960586548,
+  -0.03292703628540039,
+  -0.0013560056686401367,
+  -0.0014567375183105469,
+  0.0029450058937072754
+ ],
+ "state_names": [
+  "proximal",
+  "distal",
+  "hinge",
+  "proximal_velocity",
+  "distal_velocity",
+  "hinge_velocity"
+ ],
+ "pose_dims": [
+  0,
+  1
+ ],
+ "pose_names": [
+  "proximal",
+  "distal"
+ ],
+ "position_count": 3,
+ "pose_scale": [
+  1.2722408771514893,
+  1.1630761623382568
+ ],
+ "floors": {
+  "matched": {
+   "pose": 0.014200262725353241,
+   "pose_rmse": 0.1418699324131012,
+   "pose_rmse_per_number": [
+    0.10571153461933136,
+    0.17052632570266724
+   ],
+   "pixel": 0.0002449475614412222
+  },
+  "official": {
+   "pose": 0.012798769399523735,
+   "pose_rmse": 0.13471446931362152,
+   "pose_rmse_per_number": [
+    0.10080420225858688,
+    0.16166163980960846
+   ],
+   "pixel": 0.00023446648265235126
+  }
+ },
+ "checks": {
+  "official_max_abs_code_difference": 3.9535584449768066,
+  "official_max_abs_state_difference": 21.47945785522461
+ },
+ "readout_frames": 200000,
+ "readout_epochs": 8,
+ "r2_minimum": 0.5
+}

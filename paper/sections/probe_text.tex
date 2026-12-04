@@ -1,1 +1,8 @@
-% Filled in from the probe results (report_material/probe_tables.md) once every job is in.
+The three scores agree wherever the latent score already favoured the WTM, and they overturn it where it did not.
+On cheetah and finger the WTM wins all three at $n=20$ in 10 of 10 worlds on pose, and its pixel error against the reconstruction is 2.4 and 8 times lower than World Models'.
+On hopper and walker with the single-step memories, where the latent score prefers World Models at $n=20$ (11.47 against 10.00; 6.98 against 5.35), the pose score prefers the WTM (0.588 against 0.670 radians; 0.535 against 0.647) and so does the pixel score (0.89 against 1.15; 5.41 against 7.49), and at $n=500$ the WTM wins the pose score in 9 of 10 hopper worlds.
+What the latent number charged the WTM for was drift in the appearance dimensions of the code, not a wrong motion; the read-out and the decoder, which see only the body, do not charge it.
+With the multi-step memories all three scores agree again, and the WTM wins them in 7 to 10 of 10 worlds.
+The read-out itself is accurate on cheetah and finger ($R^2 \ge 0.85$ on every joint used, floor 0.05 and 0.13 radians) and coarser on hopper and walker (floor 0.45 and 0.37 radians, in part because these bodies spend much of a random episode on the ground in poses the unchanged-world frames rarely show); the pixel score, which needs no read-out, tells the same story there.
+The latent numbers in \cref{tab:probe} differ by a few percent from \cref{tab:main} because the held-out episodes were collected again on other machines, whose physics diverges after contacts; every model is scored on the same new episodes.
+On the reacher only the shoulder can be read from a frame (the read-out learns its sine and cosine, since the joint has no limits), and on the car nothing in the recorded state is readable from a frame, so there the pixel score alone separates motion from looks.
