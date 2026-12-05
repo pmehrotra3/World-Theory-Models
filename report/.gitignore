@@ -1,0 +1,7 @@
+main.log
+slides.log
+*.aux
+*.nav
+*.snm
+*.toc
+*.out

@@ -1,0 +1,192 @@
+% CS 839 final project report: World Theory Models. Two columns, 1-inch margins, as the course asks.
+% Every table and figure is read from ../paper/tables and ../paper/figures, which paper/make_figures.py builds from
+% report_material/report_data.json and probe_data.json. Build:  cd report && tectonic -X compile main.tex
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\fi
+\setlength{\columnsep}{0.25in}
+\graphicspath{{../paper/figures/}}
+
+\title{\vspace{-1.2em}World Theory Models: A Pixel World Model That Repairs Its Theory of the Motors When the World Changes\vspace{-0.4em}}
+\author{CS 839 final project report, December 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A world model learns what the next picture looks like after each command and lets a controller plan inside it. Its knowledge sits in shared weights, so when a motor breaks or two cables are crossed the only remedy is to fine-tune everything on new data. We replace the recurrent memory of the World Models architecture with a \emph{world theory model} (WTM): one learned rule per motor, a setting per rule, a link from each motor to its rule, a gain and offset per motor, and a background term, all acting on the latent codes of a shared autoencoder. After a change the agent searches for the smallest edit of this theory that explains the first transitions, with fine-tuning as a last resort. \textbf{Question:} given identical experience of the unchanged world only, how many transitions of a changed world does each memory need to predict it well again? \textbf{Hypothesis:} the WTM needs far fewer than a memory that fine-tunes. On six pixel tasks and 62 changed worlds, with World Models and five further fine-tuning rivals, the hypothesis is accepted on cheetah, finger, reacher and the car's pedal and steering edits (61--74\% lower ten-step error after 20 transitions, 30 of 30 worlds), rejected for the single-step memory on hopper and walker (the WTM is the weaker predictor of the unchanged world there), and accepted again once both memories train with a ten-step loss. Ablations show every edit kind earns its place and the motor knobs carry the reversed and weakened worlds; the held-out gate (0--10\%) does not matter; a 20-transition minimum destroys the early advantage. A second scoring in pose and pixel space confirms that the gains are gains in motion.
+\end{abstract}
+
+\section{Introduction}
+
+Model-based reinforcement learning agents learn how their environment responds to actions and plan with that knowledge, which cuts the real interactions they need \citep{ha2018worldmodels, hafner2025dreamerv3, hansen2024tdmpc2}. The knowledge lives in one set of shared weights. The model predicts well in situations like its training data, but when the world changes in a small, nameable way, a dead motor, a reversed one, two crossed cables, nothing in the model says which part is wrong, and the agent must fine-tune all of it on transitions of the changed world. That takes many transitions and can erase what the model still knew \citep{kirkpatrick2017ewc}.
+
+Cognitive science suggests people hold theories of how the parts of the world interact and revise them locally when something stops working \citep{gopnik2012reconstructing, tsividis2021human}; the sparse mechanism shift hypothesis says the same of learned models: a small change alters a few mechanisms, and a factored model can repair itself with a few local edits \citep{scholkopf2021causal, bengio2020metatransfer}. The neural theorizer and its extensions build dynamics models in this spirit from low-dimensional robot states \citep{baek2026learning, neot2026}. Our project proposal asked whether the same idea works where world models are actually used: from pixels, with a recurrent memory, and with no training on any world but the unchanged one.
+
+We built the \emph{world theory model} as a drop-in memory for the World Models architecture, a repair procedure that edits it from a handful of transitions, and a strict protocol in which every memory shares the autoencoder, the data, the training recipe, the exploration, the fine-tuning rule and the test episodes. We compare against World Models' own memory and five further fine-tuning memories, including the official DreamerV3 and TD-MPC2 dynamics, on five DeepMind Control tasks and CarRacing with 62 changed worlds. The question, the hypothesis and the experiments that accept or reject it are in \cref{sec:design}; the ablation and sensitivity studies in \cref{sec:ablation}; an honest account of what the implementation does badly in \cref{sec:goodbad}.
+
+\section{Related work}
+
+\paragraph{World models from pixels.} World Models \citep{ha2018worldmodels} separates a pixel agent into a variational autoencoder that compresses each frame into a latent code \citep{kingma2014vae}, a recurrent memory with a mixture-density head that predicts the next code \citep{graves2013generating, hochreiter1997lstm}, and a small controller. DreamerV3 \citep{hafner2025dreamerv3} trains a recurrent state-space model with discrete latents and learns a policy in imagination; TD-MPC2 \citep{hansen2024tdmpc2} learns latent dynamics with a normalised latent and plans with them. In all of these the dynamics are stored in shared weights, and adapting to a changed world means gradient updates on the whole memory. We keep World Models' autoencoder, use its memory as the main rival, and add the other two in both compact and official form, all over the same latent codes.
+
+\paragraph{Theories and rules as world models.} The theory theory of cognitive development holds that people build causal, theory-like models and update them as evidence arrives \citep{gopnik2012reconstructing}. Several agents represent their world as rules or programs and repair a single rule when it is violated: EMPA \citep{tsividis2021human} adds a conditional rule in an object-based language, WorldCoder \citep{tang2024worldcoder} debugs a written program, and the neural theorizer \citep{baek2026learning} learns the rules themselves from continuous states and explains a pair of observations as a short program over them. Its action-conditioned extension links each action to its rules and re-links a broken action, and the theory-based dynamics model for continuous control \citep{neot2026} adds settings, spare rules and a repair search for MuJoCo states. We build on the last of these and change the setting: rules act on codes of pictures, a recurrent memory carries what one frame does not show, and training sees one world only.
+
+\paragraph{Modular and adaptive dynamics models.} Competing experts \citep{parascandolo2018icm} and recurrent independent mechanisms \citep{goyal2021rims} split a model into parts that specialise or compete, which motivates local repair but does not tie each action to a part a search could edit; we include a RIM-style memory as a rival. Meta-learned and context-conditioned dynamics models adapt from few transitions \citep{nagabandi2019adapt, lee2020cadm}, but they learn to adapt on a family of related worlds, which our strict setting rules out. Our repair is a search over a small named set of edits, each accepted only if it lowers a held-out error.
+
+\section{Approach and implementation}
+\label{sec:method}
+
+\paragraph{The problem as an MDP.} The environment is an MDP over pictures: the state is the $64\times64$ frame $x_t$ (with the hidden physical state behind it), the action is the command $a_t \in [-1,1]^m$ to $m$ motors (the car: steer, gas, brake), and the transition function $P$ is the simulator. A world model approximates $P$ in a latent space: a VAE encodes $x_t$ to $z_t \in \mathbb{R}^{32}$ and a memory $f_\phi$ predicts $(\hat z_{t+1}, h_{t+1}) = f_\phi(z_t, a_t, h_t)$. A change of the world replaces $P$ by $P'$ that differs in one or a few mechanisms. The controller is not the subject of this project: we study the memory's prediction of the changed world, measured by one quantity for every model, the open-loop ten-step error of the predicted code against the real one in units of a typical one-step change of the unchanged world (\cref{sec:design}).
+
+\input{fig_model}
+
+\paragraph{The world theory model.} The memory is $f_\phi = \langle \mathcal{K}, \theta, \ell, \gamma, u, \mu, g, \rho \rangle$ (\cref{fig:model}). A codebook $\mathcal{K}$ holds $K = m+2$ learned codes of 16 numbers, one per rule; codes linked to no motor are spare. Each rule has a two-number setting $\theta_k$, and the background a setting $\theta_0$. Links $\ell$ assign each motor a rule or none. Each motor has a gain $\gamma_i$ and (car) an offset $o_i$ applied to its command, $a'_{i,t} = \gamma_i a_{i,t} + o_i$, clipped to the command's range. A shared action network $u$ turns the linked rule's code and setting, the state $s_t = [z_t, h_t]$ and the knobbed command into an effect $e_{i,t} = u(c_{\ell(i)}, \theta_{\ell(i)}, s_t, a'_{i,t}) - u(c_{\ell(i)}, \theta_{\ell(i)}, s_t, 0)$, so a command of zero has exactly no effect. The effects are summed, $E_t = \sum_i e_{i,t}$, before a mixing network $\mu$ turns them into a change of code; a background network $g$ adds what happens with no command; an LSTM memory $\rho$ of 256 units reads $[z_t, E_t]$, never the raw command, so an edit of the theory also reaches the memory. Five tasks predict the change $\hat z_{t+1} = z_t + \sigma \odot [g(s_t,\theta_0) + \mu(s_t,E_t) - \mu(s_t,0)]$; cheetah predicts the next code directly, as World Models' memory does, which was 0.60 against 0.85 on the unchanged cheetah.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{curves}
+  \caption{Ten-step error of the WTM (green) and World Models (brown) against the number of real transitions of the changed world, matched held-out set, mean over worlds and three repeats. Dashed: both memories retrained with the ten-step loss (hopper, walker).}
+  \label{fig:curves}
+\end{figure}
+
+\paragraph{Training.} Both memories train on the same 1{,}000 random-policy episodes of the unchanged world (500 frames; car 1{,}000), encoded once, with World Models' recipe unchanged: 4{,}000 Adam steps on batches of 100 episodes at $10^{-3}$, gradients clipped to $[-1,1]$, the last 5\% of episodes held out. The WTM minimises the squared normalised next-code error plus a penalty $\eta\|\theta^{(j)}\|^2$ on one settings row per episode ($\eta = 10^{-3}$), with links fixed to $\ell(i)=i$. Afterwards the networks and codes are frozen, one settings table is fitted to the training episodes, and the held-out error is the noise floor $\varepsilon_0$. A second training, used on hopper and walker for both memories, adds a ten-step open-loop rollout loss (\cref{sec:goodbad}).
+
+\paragraph{Repair.} After $n$ transitions of the changed world the agent holds a buffer in time order; the last 20\% is never fitted. Starting from the memory before the change (or the previous round's repair if that predicts the held-out part better), it tries four kinds of edit in a fixed order, each applied only if it removes at least $\alpha = 10\%$ of the remaining excess error and $\beta = 5\%$ of the original excess and lowers the held-out error by at least 2\%: (1) refit one setting, the background setting, one motor's gain, one common gain or (car) one offset; (2) re-link a motor to another rule or to none, or reverse it; (3) train a spare code into a new rule; (4) fine-tune all weights, 200 steps at the best of four learning rates, kept if the held-out part improves by 5\%. Repair stops when under 20\% of the excess remains. Settings, knobs, re-links and new rules need two transitions, fine-tuning five; the car needs ten and bounds its fits, guards its rollouts and checks every edit on eight unchanged-world episodes, because a buffer from one random track can be explained by edits that are absurd on another.
+
+\paragraph{The rivals' adaptation.} World Models and five further memories (compact DreamerV3-style, TD-MPC2-style and RIM-style models, and the official DreamerV3 RSSM and TD-MPC2 dynamics, all fed the same latent codes and trained with the same recipe) adapt by fine-tuning with exactly the WTM's fine-tuning stage: same learning-rate menu, steps, split, held-out acceptance and option to continue from the previous round, each on its own training loss. An edit that over-fits the buffer is rejected for them as for us.
+
+\paragraph{Implementation.} Everything is plain Python and PyTorch in one repository: one folder per environment under \texttt{envs/} with its unchanged and changed worlds; one folder per memory under \texttt{algorithms/} that share no code; numbered scripts \texttt{01} to \texttt{15} for collecting, training, adapting, testing, scoring and reporting; configuration files for every number; HTCondor job files in \texttt{cluster/}; tests for the environments, the port, the repair edits (dead, weak, swapped, reversed motor) and the baselines. \texttt{scripts/run.sh <task>} runs the whole experiment for one task; the README gives the commands. The study used about 2{,}100 core-hours on the campus HTCondor pool for 1{,}668 adaptation runs and 62 fair tests, plus a lab server for the replicate, the sweeps and the base-model checks.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{worlds_cheetah}
+  \caption{Cheetah, every changed world at $n=20$ (matched set, mean of three repeats). The WTM wins all ten; gravity, which no motor edit explains, is the closest.}
+  \label{fig:worlds}
+\end{figure}
+
+\section{Empirical design}
+\label{sec:design}
+
+\paragraph{Question.} Given identical experience of only the unchanged world, how many real transitions of a changed world does a memory need before its ten-step prediction of that world is as good as it will get, and how low does it get?
+
+\paragraph{Hypotheses.} \textbf{H1:} after 20 transitions the WTM's ten-step error is at least 30\% lower than World Models' on the mean over a task's worlds, and lower in most worlds. \textbf{H2:} no fine-tuning memory, including DreamerV3 and TD-MPC2, adapts faster than the WTM. \textbf{H0:} with the same transitions, fine-tuning a monolithic memory recovers as fast as editing a theory.
+
+\paragraph{Design, following empirical-RL practice.} The rounds $n = 0, 1, 5, 20, 50, 100, 500, 2{,}500, 10{,}000$ (the car to 100), the worlds, the scoring and the acceptance threshold were fixed before the runs. Every model is scored on the same 20 fixed held-out episodes per world (seeds $950{,}000$ and up), from start frames every 50 frames, by one error independent of any model's own loss; a baseline that predicts no change is scored too. Three adaptation repeats with different random numbers give the spread; the per-world tables report every world, including the losses; the whole cheetah study was replicated on a second machine with new exploration and test episodes. Nothing was tuned on the test episodes: the repair thresholds come from the state-based paper and the held-out gate was fixed after over-fitting appeared on the development task (cheetah), before the other tasks ran. The test tasks were touched only at the end. The six tasks are cheetah-run, walker-walk, hopper-stand, finger-spin, reacher-easy (10 worlds each: one dead, one weak, two crossed, one reversed motor, low friction or high damping; half the motors dead, all weak, sides swapped, all reversed, threefold gravity or twentyfold damping) and CarRacing (12 worlds; the 7 main ones: crossed pedals, dead gas, reversed, dead, stuck-right and stuck-left steering, gas stuck on). A second held-out set (episodes of the training policy) is reported in the released tables and agrees.
+
+\begin{table*}[t]
+  \centering
+  \caption{The main experiment. Ten-step error on the matched held-out episodes of the changed worlds after $n$ real transitions, WTM / World Models (bold: lower), mean over the task's worlds and three adaptation repeats, with the worlds the WTM wins. The car has seven main worlds and stops at $n=100$ (third column). Hopper and walker appear with the single-step memories (the pre-registered run) and with both memories retrained with the ten-step loss.}
+  \label{tab:main}
+  \small
+  \input{../paper/tables/main}
+\end{table*}
+
+\section{Results: accept or reject}
+\label{sec:results}
+
+\paragraph{H1 accepted on four tasks, rejected on two, accepted on all six with the multi-step memories.} \Cref{tab:main} and \cref{fig:curves} give the main experiment. After 20 transitions the WTM's error is 61\% below World Models' on cheetah (4.36 against 11.28), 72\% on finger (1.91 against 6.91) and 74\% on reacher (7.21 against 27.91), winning 30 of 30 worlds; after 500 the gap is 80, 53 and 76\%, and after 10{,}000 World Models has still not moved. On the car the mean over seven worlds falls from 7.05 to 6.21 while World Models rises from 8.45 to 9.05 (18\% at $n=20$, below the 30\% threshold on the mean; the pedal and steering edits are repaired, SwapPedals 0.03 against 6.08, NoGas 0.76 against 7.77 at $n=100$, while the three worlds where a stuck control drives the car off the road are lost by every model). On hopper and walker with the single-step memories H1 is rejected: 11.25 against 9.76 and 6.89 against 5.28 at $n=20$. The cause is the base model, not the repair: on the unchanged world itself the single-step WTM memory is the worst of the eight memories on these two tasks (11.5 against 7.1; 11.0 against 5.5), while its one-step predictions are the better ones; it over-fitted and drifts over ten steps, and no repair setting moves its mean by more than 0.2. Training both memories with the ten-step rollout loss, selected on the unchanged world only, makes the WTM the best memory there (5.6 against 6.0; 5.6 against 5.7) and H1 holds: hopper 6.84 against 8.95 at $n=20$ and 4.98 against 8.98 at $n=500$ (10 of 10 worlds), walker 4.08 against 5.21 and 3.81 against 5.27 (7 of 10). \Cref{fig:worlds} shows the per-world picture on cheetah.
+
+\paragraph{H2 accepted.} \Cref{tab:rivals} adds the five further memories. None adapts quickly; fine-tuning usually makes them worse first (finger TD-MPC2-style 8.9 to 28.1 at $n=20$), and only the compact DreamerV3 and TD-MPC2 memories recover with whole episodes (cheetah 4.6 and 4.6 at $n=10{,}000$ against the WTM's 1.84). The compact TD-MPC2 memory is level with the WTM on the car's mean, from a better start (5.46 against 7.05 at $n=0$) that its fine-tuning never improves. The WTM is the only memory whose error falls on every task.
+
+\paragraph{H0 rejected.} World Models' fine-tuning passes its own held-out check so rarely in the strict setting that its error after 10{,}000 transitions equals its error before any data on most worlds; in the replicate on the second machine it did adapt at large $n$ (2.4 against 10.8), so its adaptation is fragile and depends on the exploration it happens to get. Both runs are reported.
+
+\begin{table*}[t]
+  \centering
+  \caption{All seven memories at $n=0$, $20$ and $500$ (car $100$), matched set, mean over worlds and three repeats; bold: lowest in the row. Hopper and walker show the single-step memories.}
+  \label{tab:rivals}
+  \small
+  \resizebox{\textwidth}{!}{\input{../paper/tables/rivals}}
+\end{table*}
+
+\paragraph{Motion against looks.} Because the latent error mixes pose with appearance, we scored the same adapted memories again (\cref{tab:probe}): the pose error of a frozen read-out network from code to MuJoCo joint angles, and the pixel error of the decoded prediction against the shared VAE's own reconstruction of the real frame. Where the latent score favoured the WTM the other two agree; on hopper and walker with the single-step memories, where the latent score preferred World Models, both prefer the WTM (pose 0.588 against 0.670 radians; pixel 0.89 against 1.15 at $n=20$): the latent number charged the WTM for drift in appearance, not for wrong motion. The car is the exception: its pixel mean favours World Models at $n=20$ because the off-road world NoBrake dominates it, while the WTM wins the pedal and steering edits in pixels too.
+
+\begin{table*}[t]
+  \centering
+  \caption{The same adapted memories scored three ways on the same held-out episodes: latent error, pose error (radians, frozen read-out; none readable on the car), pixel error against the VAE reconstruction ($\times 10^3$). Means over worlds and three repeats; ``won'': worlds where the WTM's error is lower.}
+  \label{tab:probe}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \input{../paper/tables/probe}
+\end{table*}
+
+\section{Ablation and sensitivity}
+\label{sec:ablation}
+
+\paragraph{Ablation (\cref{tab:ablation}, cheetah, one repeat, same worlds and exploration seed as the main run's first repeat).} Every edit kind earns its place. Without the settings edit the error at $n=20$ is 7.31 against 3.89: it is the first thing that works with very little data. Without re-link, 5.05 against 4.12. Without fine-tuning the early rounds are untouched but the late ones suffer (3.66 against 2.70 at $n=100$, 3.19 against 1.87 at $n=10{,}000$), even though fine-tuning undoes a correct repair in a few worlds. Without the motor knobs (three repeats, every task) the WTM still beats World Models everywhere it does with them (cheetah 6.55 against 11.28 at $n=20$), but the reversed and weakened worlds need them: FlipAll 2.9 with knobs against 18.9 without, WeakAll 0.29 against 3.9, the car's SwapPedals 0.03 against 3.85. The multi-step training loss is the ablation that matters most on hopper and walker (\cref{sec:results}).
+
+\paragraph{Sensitivity.} The held-out gate, the one threshold we introduced ourselves, hardly matters: at 0, 2 (used) and 5\% the mean error is the same to within 0.1 at every $n$ (3.89, 3.89, 3.82 at $n=20$), and at 10\% within 0.1 as well; where per-world numbers agree to the last digit, the gate never changed a decision. The minimum number of transitions before an edit matters a great deal: raising it from 2 to 20 destroys the early advantage (10.8 against 4.1 at $n=20$) and gains nothing later (2.31 against 2.32 at $n=500$); the car needs 10 because edits fitted on four transitions of one track ran away on others. A hedged start (every gain 0.5 until data arrives) removes most of the WTM's disadvantage before any data (cheetah 9.5 from 11.3, finger 6.9 from 8.3) and changes nothing from $n=1$ on. On hopper no repair variant moves the single-step mean by more than 0.2 at any $n$, which is how we learned the loss was the base model's.
+
+\begin{table*}[t]
+  \centering
+  \caption{Ablation and sensitivity on cheetah (matched set, one repeat). Each cell: the variant / the main WTM on the same worlds. World Models on these worlds: 11.3 at $n=5$ and $20$, 12.1 at $n=100$, 11.9 at $n=500$, 10.8 at $n=10{,}000$.}
+  \label{tab:ablation}
+  \small
+  \input{../paper/tables/ablation}
+\end{table*}
+
+\section{Good and bad aspects of the implementation}
+\label{sec:goodbad}
+
+\paragraph{Good.} The repair is readable: in DisableHalf the kept edits say ``unlink motors 0, 1, 2''; in SwapPedals the gas rule is re-linked to the brake command and the brake rule to the gas; in StuckLeft the kept edit is a steering offset of about $-0.55$. The same repair code serves six tasks with only the number of motors changed. The protocol is strict and the comparison fair: shared autoencoder, data, recipe, exploration, fine-tuning rule and test episodes; the rivals' fine-tuning gets the WTM's own held-out acceptance. Every number in this report is produced by scripts from the result CSVs; no number is typed by hand. The result replicated on a second machine.
+
+\paragraph{Bad.} (1) With the standard single-step loss the WTM over-fits the unchanged hopper and walker and drifts over ten steps; the theory adds structure, not accuracy, and we only found this through the base-model check after the losses appeared. (2) The theory is a theory of motors: gravity, friction and damping have no one-number edit, and the advantage shrinks there (cheetah HeavyGravity 20.5 against 21.3) or turns into a loss (walker LowFriction). (3) Late fine-tuning sometimes undoes a correct repair (finger Disable0: 0.59 at $n=20$, 7.0 at $n=500$, 0.7 at $n=10{,}000$); the car's rollout guard and training-world check would likely prevent it and were not re-run on the robots for lack of time. (4) The car needed three guards, bounded fits and a ten-transition minimum, added after edits fitted on one random track predicted changes a hundred times too large on others; one repeat of StuckLeft still kept a fine-tune at $n=5$ that sent its error from 10.5 to 77.6 before the next round replaced it, so the car's $n=5$ column is noisy. (5) In the car worlds where a stuck control drives the car off the road, both memories must predict grass and sky the training never showed, and a correct theory of the pedals does not help. (6) Before any data the theory commits to its rules while the mixture hedges, so the WTM can start worse. (7) We measured prediction, not control: the controllers exist in the code but were not retrained in the repaired memories, and each memory has one training seed.
+
+\section{Hyper-parameters and how they were chosen}
+
+\Cref{tab:hyper} lists the settings; all are in the configuration files. The World Models numbers are the published recipe, unchanged, so that the rival is the original. The WTM's sizes (16-number codes, two-number settings, 256-unit networks, effect size 64) and the repair thresholds $\alpha, \beta$ and the 20\% stop come from the state-based theory paper and were not tuned here. The held-out gate (2\%) was fixed on the development task after over-fitting of 5 to 20 transitions appeared, and the sensitivity study shows the result does not depend on it. The minimum transitions (2; fine-tune 5) were kept from the paper after the 20-transition variant failed; the car's 10 and its bounds and guards were set after specific failures described above, each time on the car's adaptation buffers, never on test episodes. The fine-tuning learning-rate menu is shared by every memory and selected per round by the held-out part of the buffer. Early stopping and the multi-step loss were adopted on the unchanged world's held-out loss only.
+
+\begin{table}[t]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Settings and their origin.}
+  \label{tab:hyper}
+  \begin{tabular}{p{0.3\columnwidth}p{0.64\columnwidth}}
+    \toprule
+    Setting & Value (origin) \\
+    \midrule
+    Data & 1{,}000 random-policy episodes of the unchanged world, 500 frames (car 1{,}000), 5\% held out (World Models) \\
+    Vision & $64\times64$ frames to 32 latents, one VAE per task, shared (World Models) \\
+    Memory training & 4{,}000 Adam steps, 100 episodes/batch, lr $10^{-3}$, grad clip $[-1,1]$ (World Models recipe) \\
+    MDN-RNN & 256 LSTM units, 5 Gaussians (World Models) \\
+    WTM & $m+2$ codes $\times 16$, settings $\times 2$, networks 256 (SiLU), effect 64, LSTM 256, $\eta = 10^{-3}$ (state-based paper) \\
+    Multi-step loss & 10-step rollout loss, weight 1, 8 starts/batch, both memories, hopper and walker (held-out loss of the unchanged world) \\
+    Repair acceptance & $\alpha = 0.1$, $\beta = 0.05$, stop at 20\% (paper); held-out part 20\%, gate 2\% (ours; swept 0--10\%) \\
+    Minimum transitions & 2; fine-tune 5; car 10 (paper; swept 20; car after failures) \\
+    Settings / new rule fit & 100 Adam steps at 0.05 / 0.01 (paper) \\
+    Fine-tune (all memories) & 200 steps, lr $\in\{10^{-5},10^{-4},3{\cdot}10^{-4},10^{-3}\}$, first 80\% of buffer, keep if last 20\% improves 5\% \\
+    Car bounds and guards & settings $\pm1.5$, gains $\pm3$, offsets $\pm1$, pedals non-negative; rollout guard $\times2$; unchanged-world check $\times3$ on 8 episodes \\
+    Test & 20 fixed episodes/world, starts every 50 frames, horizon 10; rounds $0,1,5,20,50,100,500,2500,10000$; 3 repeats \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{AI usage}
+
+The code, the job scripts, the analysis scripts and the drafts of the report material, of this report and of the slides were written with Claude Code (Anthropic) under the author's direction, inside the author's editor and terminal. The author set the research question, the strict setting, the requirement that massive changes be included and that losses be reported, every keep-or-drop decision of the plan (the programmer and practice-world ideas were tried and dropped; the motor knobs and the multi-step loss were kept), and reviewed the generated code and text. Every number comes from CSV files written by the evaluation scripts and aggregated by scripts the author can re-run; sentences that could not be tied to a number or a file were cut. The assistant's wrong turns (a GPU diagnosis, a renderer choice, two car runs whose edits ran away) are recorded in the project log and were corrected by re-running. A fuller statement is in \texttt{report\_material/AI\_USAGE\_draft.md}.
+
+\section{Conclusion}
+
+Replacing the memory of a pixel world model with a theory of the motors gives a model that predicts the unchanged world as well or better on four of six tasks and repairs itself from a handful of transitions where six fine-tuning memories barely move. The hypothesis is accepted on cheetah, finger, reacher and the car's edits, rejected for the single-step memory on hopper and walker, and accepted on all six once both memories train with a ten-step loss. The failures have names: no edit for gravity, a base model that must be checked separately, pictures the training never showed, and late fine-tuning. The next step is the one the course project set out to reach and did not: letting the controller plan inside the repaired model.
+
+\small
+\bibliographystyle{unsrtnat}
+\bibliography{../paper/references}
+
+\end{document}

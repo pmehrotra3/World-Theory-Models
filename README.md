@@ -53,6 +53,22 @@ The results, tables, figures and the settings of every run are in `report_materi
 
 ## How to run it
 
+Quick start (one task, end to end, on a machine with a GPU for the memory training; about a day for cheetah):
+
+    git clone https://github.com/pmehrotra3/World-Theory-Models.git && cd World-Theory-Models
+    python -m venv .venv && .venv/bin/pip install -r requirements.txt
+    bash scripts/run_tests.sh                       # every test must pass
+    bash scripts/run.sh cheetah_run --name first_try   # collect, train the VAE and both memories, adapt, fair test
+    cat runs/first_try/cheetah_run/matched/*.csv       # the fair-test results (one CSV per changed world)
+
+The tables of the report are rebuilt from the released CSVs without running anything:
+
+    python3 scripts/12_report_data.py "$PWD" report_material/report_data.json
+    python3 scripts/13_report_tables.py report_material/report_data.json report_material/tables.md
+    python3 paper/make_figures.py && (cd paper && tectonic -X compile main.tex)   # the paper
+    (cd report && tectonic -X compile main.tex && tectonic -X compile slides.tex)  # the course report and the slides
+
+
 Install once:
 
     git clone https://github.com/pmehrotra3/World-Theory-Models.git

@@ -1,0 +1,164 @@
+% Lightning talk (5 minutes): World Theory Models. Build:  cd report && tectonic -X compile slides.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seagull}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{frametitle}{series=\bfseries,size=\large}
+\setbeamercolor{frametitle}{fg=black}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{../paper/figures/}}
+\definecolor{wtm}{HTML}{1B7F79}
+\definecolor{wm}{HTML}{9A6B2F}
+
+\title{World Theory Models}
+\subtitle{A pixel world model that repairs its theory of the motors when the world changes}
+\author{CS 839 final project, lightning talk}
+\date{December 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{The problem}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item A world model learns what the next picture looks like after each command; a controller plans inside it.
+        \item Its knowledge sits in \textbf{shared weights}. When a motor dies, two cables cross, or every motor is reversed, nothing says \emph{which part} is wrong.
+        \item The only remedy is to fine-tune everything on new transitions: slow, and it can erase what was right.
+      \end{itemize}
+      \vspace{0.5em}
+      \textbf{Goal.} A memory with a \emph{theory} of the motors that it can fix locally, from a few transitions, without retraining.
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \includegraphics[width=\textwidth]{strip_cheetah_swap03}
+      \scriptsize Cheetah, two thigh motors crossed. Rows: real; VAE ceiling; World Models after 0/20/500 transitions; ours after 0/20/500.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The RL problem we study}
+  \begin{itemize}
+    \item \textbf{MDP:} state = the $64\times64$ frame (physics hidden behind it); action = command to $m$ motors in $[-1,1]^m$; transition $P$ = the simulator. Five DeepMind Control tasks from pixels (cheetah, walker, hopper, finger, reacher) and CarRacing.
+    \item \textbf{The world changes:} $P \to P'$ in one or a few mechanisms. 62 changed worlds: dead, weak, crossed, reversed motors; half the motors dead, all weak, sides swapped, all reversed; gravity, friction, damping; crossed or stuck pedals, dead or reversed steering.
+    \item \textbf{What we measure:} the memory's prediction, not the policy. Ten-step open-loop error of the predicted latent code on 20 fixed held-out episodes of the changed world, after $n = 0, 1, 5, 20, \dots, 10{,}000$ real transitions.
+    \item \textbf{Strict setting:} every memory sees only the unchanged world in training; same autoencoder, data, recipe, exploration, fine-tuning rule, test episodes.
+  \end{itemize}
+  \vspace{0.4em}
+  \textbf{Hypothesis.} After 20 transitions the theory-based memory's error is $\ge 30\%$ below World Models', and no fine-tuning memory adapts faster.
+\end{frame}
+
+\begin{frame}{The method: World Theory Model as the memory of World Models}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item VAE encodes the frame to a 32-number code $z_t$ (shared by every model).
+        \item \textbf{One rule per motor}: a learned code $c_k$, a setting $\theta_k$ (how strongly), a \textbf{link} from each motor to its rule, a \textbf{gain and offset} per motor.
+        \item Effects $e_{i,t} = u(c, \theta, s_t, \gamma_i a_i + o_i) - u(c, \theta, s_t, 0)$ are \textbf{summed before mixing}, so rules recombine after a re-link.
+        \item A background network for ``no command''; an LSTM memory that reads the rules' \textbf{effect}, not the raw command, so an edit reaches the whole rollout.
+        \item Trained with World Models' recipe, unchanged, on the unchanged world only.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Repair} after $n$ transitions (last 20\% held out):
+      \begin{enumerate}
+        \item refit a setting, a gain, an offset
+        \item re-link a motor, unlink it, or reverse it
+        \item train a spare code into a new rule
+        \item fine-tune everything (last resort)
+      \end{enumerate}
+      Each edit kept only if it removes $\ge 10\%$ of the remaining excess error \emph{and} lowers the held-out error.\\[0.5em]
+      \textbf{Rivals} fine-tune with exactly our fine-tuning stage: World Models, DreamerV3-style, TD-MPC2-style, RIM-style, official DreamerV3 RSSM, official TD-MPC2.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Main result: the theory repairs itself from 20 transitions}
+  \centering
+  \includegraphics[height=0.58\textheight]{curves}
+  \vspace{-0.3em}
+  \begin{itemize}
+    \item At $n=20$: cheetah \textcolor{wtm}{\textbf{4.36}} vs \textcolor{wm}{11.28} ($-61\%$), finger \textcolor{wtm}{\textbf{1.91}} vs \textcolor{wm}{6.91} ($-72\%$), reacher \textcolor{wtm}{\textbf{7.21}} vs \textcolor{wm}{27.91} ($-74\%$); 30 of 30 worlds. World Models has not moved after 10{,}000.
+    \item The edits are readable: ``unlink motors 0, 1, 2''; ``gas rule follows the brake command''; ``steering offset $-0.55$''.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Six fine-tuning memories, same latents, same rule}
+  \centering
+  \includegraphics[height=0.58\textheight]{rivals}
+  \vspace{-0.3em}
+  \begin{itemize}
+    \item None adapts quickly; fine-tuning usually makes them worse first. Only the compact DreamerV3 and TD-MPC2 memories recover with whole episodes.
+    \item Ours is the only memory whose error falls on every task. Hypothesis 2 accepted.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Where it fails, why, and what fixed it}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Hopper and walker (single-step loss): a loss.}
+      \begin{itemize}
+        \item 11.25 vs 9.76 and 6.89 vs 5.28 at $n=20$.
+        \item Cause: the base model. Ours over-fitted the unchanged world and drifts over ten steps (11.0 vs 5.5 before any change), though its one-step predictions are better.
+        \item Fix: a ten-step rollout loss for \emph{both} memories, chosen on the unchanged world. Then hopper 6.84 vs 8.95, walker 4.08 vs 5.21; 17 of 20 worlds.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \textbf{CarRacing.}
+      \begin{itemize}
+        \item Pedal and steering edits repaired from 20 transitions: SwapPedals 0.03 vs 6.08.
+        \item Stuck gas or steering drives the car off the road: both memories must predict grass and sky the training never showed. Lost by every model.
+        \item Needed bounded fits and two guards after edits fitted on one track ran away on others.
+      \end{itemize}
+      \textbf{Also:} no one-number edit for gravity or friction; late fine-tuning can undo a correct repair.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Ablation, sensitivity, and motion against looks}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Ablation (cheetah, $n=20$):}
+      \begin{itemize}
+        \item no settings edit: 7.31 vs 3.89
+        \item no re-link: 5.05 vs 4.12
+        \item no fine-tune: late rounds suffer (3.19 vs 1.87 at $n=10{,}000$)
+        \item no motor knobs: FlipAll 18.9 vs 2.9, WeakAll 3.9 vs 0.29
+      \end{itemize}
+      \textbf{Sensitivity:}
+      \begin{itemize}
+        \item held-out gate 0 / 2 / 5 / 10\%: same to within 0.1
+        \item minimum transitions 2 $\to$ 20: early advantage gone (10.8 vs 4.1), nothing gained later
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.5\textwidth}
+      \textbf{Is it motion or looks?} Same predictions scored by a frozen pose read-out and by pixels against the VAE's reconstruction.
+      \begin{itemize}
+        \item Agree wherever the latent score favoured us.
+        \item Hopper and walker (single-step), where the latent score said World Models: pose 0.588 vs 0.670 rad, pixel 0.89 vs 1.15, \textbf{ours}. The latent error charged appearance drift, not wrong motion.
+        \item Car: pixel mean favours World Models at $n=20$ (off-road world dominates); edits won in pixels too.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Challenges and takeaways}
+  \begin{itemize}
+    \item \textbf{Choice:} prediction before control. Repair edits a theory; it cannot make a weak predictor strong, so the base model must be checked on its own. We learned this the hard way on hopper and walker.
+    \item \textbf{Fairness cost:} giving the rivals our own held-out acceptance made World Models' fine-tuning pass rarely in the strict setting; in a replicate it did pass at large $n$. Both runs reported.
+    \item \textbf{Compute:} 1{,}668 adaptation runs and 62 fair tests on the CHTC pool, 3 repeats, every world reported including the losses.
+    \item \textbf{Takeaway:} a memory built as a theory of the motors is a better memory because it can be \emph{fixed}: readable edits from a handful of transitions, where six fine-tuning memories barely move. Next: let the controller plan in the repaired model.
+  \end{itemize}
+  \vspace{0.6em}
+  \scriptsize Code, tables, filmstrips and the full report are in the repository; every number is produced by scripts from the result CSVs.
+\end{frame}
+
+\end{document}

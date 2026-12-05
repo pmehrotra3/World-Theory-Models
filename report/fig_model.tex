@@ -1,0 +1,59 @@
+\begin{figure*}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize, >={Stealth[length=4pt]},
+      box/.style={draw, rounded corners=2pt, minimum height=14pt, inner sep=3pt},
+      rule/.style={box, minimum width=38pt},
+      theory/.style={orange!80!black},
+      node distance=6pt and 10pt]
+    % motors
+    \node (a1) {$a_{1,t}$};
+    \node[below=10pt of a1] (a2) {$a_{2,t}$};
+    \node[below=4pt of a2] (adots) {$\vdots$};
+    \node[below=4pt of adots] (am) {$a_{m,t}$};
+    \node[above=2pt of a1, align=center] {motor commands};
+    % knobs + rules
+    \node[rule, right=44pt of a1] (r1) {$c_1$, {\color{orange!80!black}$\theta_1$}};
+    \node[rule, right=44pt of a2] (r2) {$c_2$, {\color{orange!80!black}$\theta_2$}};
+    \node[rule, right=44pt of am] (rm) {$c_m$, {\color{orange!80!black}$\theta_m$}};
+    \node[above=2pt of r1] {rules};
+    \node[box, dashed, below=6pt of rm, minimum width=38pt] (spare) {spare $c_{m+1},\dots,c_K$};
+    \draw[->, theory] (a1) -- node[above, pos=.5] {$\gamma_1 a + o_1$} (r1);
+    \draw[->, theory] (a2) -- node[above, pos=.5] {$\gamma_2 a + o_2$} (r2);
+    \draw[->, theory] (am) -- node[above, pos=.5] {$\gamma_m a + o_m$} (rm);
+    \node[theory, above=14pt of r1, xshift=-30pt] {links $\ell$, knobs $\gamma, o$};
+    % sum
+    \node[circle, draw, inner sep=1pt, right=30pt of r2] (sum) {$\Sigma$};
+    \draw[->] (r1.east) -- node[above, sloped, pos=.6] {$e_{1,t}$} (sum);
+    \draw[->] (r2.east) -- node[above, pos=.5] {$e_{2,t}$} (sum);
+    \draw[->] (rm.east) -- node[below, sloped, pos=.6] {$e_{m,t}$} (sum);
+    % mixing, background, memory
+    \node[box, right=26pt of sum] (mix) {mixing $\mu$};
+    \node[box, above=16pt of mix] (bg) {background $g$, {\color{orange!80!black}$\theta_0$}};
+    \node[box, below=16pt of mix] (mem) {memory $\rho$ (LSTM)};
+    \draw[->] (sum) -- node[above] {$E_t$} (mix);
+    \draw[->] (sum) |- (mem);
+    % plus and outputs
+    \node[circle, draw, inner sep=1pt, right=30pt of mix] (plus) {$+$};
+    \node[right=16pt of plus] (zn) {$\hat z_{t+1}$};
+    \node[above=50pt of plus] (zt) {$z_t$};
+    \draw[->] (mix) -- (plus);
+    \draw[->] (bg) -| (plus);
+    \draw[->] (zt) -- (plus);
+    \draw[->] (plus) -- (zn);
+    \node[right=16pt of mem] (hn) {$h_{t+1}$};
+    \draw[->] (mem) -- (hn);
+    \node[left=14pt of mem] (ht) {$h_t$};
+    \draw[->] (ht) -- (mem);
+    % VAE
+    \node[box, right=14pt of zt] (enc) {VAE encoder};
+    \node[right=10pt of enc] (xt) {$x_t$};
+    \draw[->] (xt) -- (enc);
+    \draw[->] (enc) -- (zt);
+    \node[box, right=10pt of zn] (dec) {VAE decoder};
+    \draw[->] (zn) -- (dec);
+    \node[right=8pt of dec] {$\hat x_{t+1}$};
+  \end{tikzpicture}
+  \caption{The world theory model as the memory of a pixel world model (the figure of the longer write-up). The shared VAE encodes the picture into the code $z_t$. Each motor command passes through its knobs ($\gamma_i a + o_i$) and follows the rule it is linked to; a rule is a learned code $c_k$ adjusted by a setting $\theta_k$ and computed by the shared action network $u$, the effect equation. The effects are summed into $E_t$, which drives the change of code through the mixing network and the memory through $\rho$, the next-code and memory equations; the background network adds what happens with no command. The networks also read $[z_t, h_t]$ (not drawn). The theory, in orange, is the links, the knobs and the settings; repair edits the theory first.}
+  \label{fig:model}
+\end{figure*}

@@ -21,6 +21,9 @@
   attempt failed (gssapi/keyboard-interactive). DO NOT retry logins: ask the user to open a new master (Duo), then
   `ssh -O check chtc`, collect_probe.sh, 15_probe_summary.py, paper/make_figures.py, fill paper/sections/probe_text.tex,
   republish the WTM-vs-WM page section 4.
+- COURSE REPORT + SLIDES (user, 4 Dec): report/main.tex (CS 839 format: 2 columns, 1-inch margins, question /
+  hypotheses / accept-reject / ablation / sensitivity / hyper-parameters / AI usage) and report/slides.tex (beamer,
+  9 slides for the 5-minute lightning talk); both read ../paper/tables and ../paper/figures; build with tectonic.
 - PAPER (user, 4 Dec): paper/main.tex + sections/ in the ICML 2026 format of the user's draft "Theory-Based Dynamics
   Models for Continuous Control"; every table/figure from paper/make_figures.py (report_data.json, probe_data.json);
   builds with `cd paper && tectonic -X compile main.tex` (17 pages).
