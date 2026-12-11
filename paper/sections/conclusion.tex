@@ -1,7 +1,0 @@
-\section{Conclusion}
-\label{sec:conclusion}
-
-We replaced the recurrent memory of a pixel world model with a theory: learned rules, one per motor, with settings, links, knobs and a background, driving a memory through their combined effect.
-Trained on the unchanged world only, exactly like its rival, it predicts the unchanged world as well or better on four of six tasks, and when the world changes it repairs itself by search from a handful of transitions where six fine-tuning memories, among them the official DreamerV3 and TD-MPC2 dynamics, barely move.
-The repair is readable (``unlink motors 0, 1, 2''; ``the gas rule now follows the brake command''; ``the steering is offset by $-0.55$''), it holds up over three repeats, an independent replicate, 62 worlds and a second scoring in pose and pixel space, and it fails in ways we can name: no edit for gravity, a weak base model on two tasks until both memories get a multi-step loss, and pictures the training never showed.
-Dynamics models built as theories are better models because they can be fixed; the next step is to let the controller use the fixed model.

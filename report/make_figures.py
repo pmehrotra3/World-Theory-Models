@@ -1,10 +1,10 @@
 # What this file does:
-#   Makes every figure and every table of the paper from the report data files, so that no number in the paper is
+#   Makes every figure and every table of the report from the report data files, so that no number in the report is
 #   typed in by hand: report_material/report_data.json (the main study) and, when it exists,
-#   report_material/probe_data.json (the probe scores). Figures go to paper/figures/*.pdf, LaTeX table fragments to
-#   paper/tables/*.tex (the paper \input{}s them).
+#   report_material/probe_data.json (the probe scores). Figures go to report/figures/*.pdf, LaTeX table fragments to
+#   report/tables/*.tex (the report \input{}s them).
 # Which scripts use it:
-#   Run it directly from the project root:  python3 paper/make_figures.py
+#   Run it directly from the project root:  python3 report/make_figures.py
 
 # json reads the data files; os builds paths.
 import json
@@ -15,12 +15,12 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# The project root (the folder above paper/) and the output folders.
+# The project root (the folder above report/) and the output folders.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIGURES = os.path.join(ROOT, "paper", "figures")
-TABLES = os.path.join(ROOT, "paper", "tables")
+FIGURES = os.path.join(ROOT, "report", "figures")
+TABLES = os.path.join(ROOT, "report", "tables")
 
-# The tasks in paper order and their display names.
+# The tasks in report order and their display names.
 TASKS = [["cheetah_run", "Cheetah"], ["finger_spin", "Finger"], ["reacher_easy", "Reacher"], ["carracing", "CarRacing"],
          ["hopper_stand", "Hopper"], ["walker_walk", "Walker"]]
 # The models in table order: run name, display name.
@@ -553,7 +553,7 @@ def main():
         with open(probe_path) as probe_file:
             table_probe(json.load(probe_file))
         print("probe tables written")
-    print("figures and tables written to paper/figures and paper/tables")
+    print("figures and tables written to report/figures and report/tables")
 
 
 if __name__ == "__main__":

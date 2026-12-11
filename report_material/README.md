@@ -15,7 +15,6 @@ Nothing is typed in by hand.
 | `figures/rounds/` | **the filmstrips to use**: one per world for every task (57): `<task>_filmstrip_<world>_n0-20-500_push<motors>.png` (CarRacing `carracing_filmstrip_<world>_n0-20-100_push<pedals>.png`): row 1 the real world, then World Models after 0 / 20 / 500 transitions (car 0 / 20 / 100), then the WTM; the changed motor held at full command (all motors for massive and background changes) from frame 120 of held-out episode 0, 60 steps, every tenth frame, 4x size, no error rows |
 | `hyperparameters.md` | every setting with its value and how it was chosen, including the car's bounds and guards and the five baselines |
 | `probe_tables.md`, `probe_data.json` | the post-hoc probe scores (4 December): the same adapted memories scored in latent space, in pose space (a frozen read-out network from code to MuJoCo joint angles) and in pixels against the shared VAE's reconstruction; `figures/probe/<task>/` and `figures/probe_ms/<task>/` hold the filmstrips with the VAE reconstruction row (row 2) |
-| `AI_USAGE_draft.md` | a draft of the AI-usage statement, for the author to edit |
 | Results page | https://claude.ai/artifact/GYdZUsRk2vXThTf9wDP6UX (interactive charts of the same data for all 8 models and 6 tasks, the 57 strips, the shortfalls, the sweeps; private until shared) |
 
 Everything is in: the main comparison on six tasks with 3 adaptation repeats (8 models: World Models, the WTM with and

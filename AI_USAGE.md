@@ -1,4 +1,4 @@
-# Documentation of AI usage (draft for the author to edit)
+# Documentation of AI usage
 
 This project was built with Claude Code (Anthropic), run inside the author's editor and terminal, as a coding and
 experiment-running assistant. The author directed the work; the assistant wrote and ran code under that direction.
@@ -12,7 +12,7 @@ experiment-running assistant. The author directed the work; the assistant wrote 
   the runs, diagnosed and fixed failures (rendering libraries in the container, GPU types, file-name clashes, missing
   configuration files), and kept a running log (`.claude/PROGRESS.md`) of every step.
 - Produced the analysis: the fair-test aggregation, the steps-to-recover measure, the results page with its charts,
-  the filmstrips, the tables in this folder and the hyper-parameter list.
+  the filmstrips, the tables in `report_material/` and the hyper-parameter list.
 - Drafted this file.
 
 ## What the author decided
@@ -23,10 +23,9 @@ experiment-running assistant. The author directed the work; the assistant wrote 
 - Each gate of the plan: keeping or dropping each stage (the programmer and practice ideas were tried and set aside;
   the motor knobs were kept), moving the experiments to the campus pool, what to test when results fell short
   (hedged start, stricter edits, no fine-tune, held-out gate), and what belongs in the report.
-- The report (`report/main.tex`), the longer paper-format write-up (`paper/main.tex`) and the lightning-talk slides
-  (`report/slides.tex`) were drafted by the assistant from the report material at the author's request and are
+- The report (`report/main.tex`) and the lightning-talk slides (`report/slides.tex`) were drafted by the assistant from the report material at the author's request and are
   reviewed and edited by the author before submission; every number in them is read from the result files by
-  `paper/make_figures.py`.
+  `report/make_figures.py`.
 
 ## What was checked, and how
 
