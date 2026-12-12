@@ -83,33 +83,6 @@ Pose floor (the read-out on the real frame's own code, mean over worlds): matche
 | latent error (1 step) | **0.85** vs 16.18 (10/10) | **0.85** vs 16.18 (10/10) | **0.61** vs 16.55 (10/10) | **0.50** vs 16.56 (10/10) | **0.48** vs 16.67 (10/10) | **0.43** vs 16.37 (10/10) | **0.48** vs 16.65 (10/10) | **0.45** vs 16.32 (10/10) | **0.44** vs 16.28 (10/10) |
 | pose error, radians (1 step) | **0.254** vs 0.465 (10/10) | **0.254** vs 0.465 (10/10) | **0.254** vs 0.420 (10/10) | **0.254** vs 0.428 (10/10) | **0.254** vs 0.440 (10/10) | **0.254** vs 0.456 (10/10) | **0.255** vs 0.472 (10/10) | **0.254** vs 0.462 (10/10) | **0.255** vs 0.463 (10/10) |
 
-## CarRacing (12 worlds)
-
-Read-out R^2 on held-out normal frames (pose numbers used): .
-Pose floor (the read-out on the real frame's own code, mean over worlds): matched set nan rad; official set nan rad.
-
-### main memories, matched set: WTM vs World Models (wins / worlds)
-
-| score | n = 0 | n = 1 | n = 5 | n = 20 | n = 50 | n = 100 |
-|---|---|---|---|---|---|---|
-| latent error (10 steps) | **6.99** vs 8.02 (10/12) | **6.99** vs 8.02 (10/12) | 8.97 vs **8.55** (9/12) | **6.97** vs 8.38 (8/12) | **6.54** vs 8.53 (9/12) | **6.08** vs 8.56 (9/12) |
-| pose error, radians (10 steps) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) |
-| pixel error vs VAE reconstruction x1000 (10 steps) | 1.40 vs **0.94** (2/12) | 1.40 vs **0.94** (2/12) | 1.44 vs **1.02** (4/12) | 1.32 vs **1.00** (5/12) | 1.26 vs **1.01** (6/12) | **1.01** vs 1.02 (7/12) |
-| pixel error vs real frame x1000 (10 steps) | 1.77 vs **1.31** (2/12) | 1.77 vs **1.31** (2/12) | 1.82 vs **1.39** (5/12) | 1.69 vs **1.37** (5/12) | 1.62 vs **1.39** (5/12) | **1.38** vs 1.39 (7/12) |
-| latent error (1 step) | **0.87** vs 6.23 (12/12) | **0.87** vs 6.23 (12/12) | **0.93** vs 6.51 (12/12) | **0.92** vs 6.43 (12/12) | **0.86** vs 6.47 (12/12) | **0.83** vs 6.49 (12/12) |
-| pose error, radians (1 step) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) |
-
-### main memories, official set: WTM vs World Models (wins / worlds)
-
-| score | n = 0 | n = 1 | n = 5 | n = 20 | n = 50 | n = 100 |
-|---|---|---|---|---|---|---|
-| latent error (10 steps) | **6.02** vs 7.11 (9/12) | **6.02** vs 7.11 (9/12) | 7.70 vs **7.60** (8/12) | **5.90** vs 7.43 (9/12) | **5.56** vs 7.54 (9/12) | **5.14** vs 7.58 (9/12) |
-| pose error, radians (10 steps) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) |
-| pixel error vs VAE reconstruction x1000 (10 steps) | 0.94 vs **0.69** (2/12) | 0.94 vs **0.69** (2/12) | 0.98 vs **0.77** (5/12) | 0.85 vs **0.75** (5/12) | 0.80 vs **0.76** (6/12) | **0.71** vs 0.76 (8/12) |
-| pixel error vs real frame x1000 (10 steps) | 1.31 vs **1.07** (4/12) | 1.31 vs **1.07** (4/12) | 1.36 vs **1.15** (6/12) | 1.22 vs **1.13** (6/12) | 1.17 vs **1.14** (6/12) | **1.07** vs 1.14 (8/12) |
-| latent error (1 step) | **0.73** vs 5.66 (12/12) | **0.73** vs 5.66 (12/12) | **0.78** vs 5.95 (12/12) | **0.77** vs 5.86 (12/12) | **0.72** vs 5.88 (12/12) | **0.69** vs 5.91 (12/12) |
-| pose error, radians (1 step) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) | nan vs **nan** (0/12) |
-
 ## Hopper (10 worlds)
 
 Read-out R^2 on held-out normal frames (pose numbers used): rootz 0.96, waist 0.94, hip 0.98, knee 0.98, ankle 0.96.

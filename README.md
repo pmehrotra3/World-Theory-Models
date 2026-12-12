@@ -13,6 +13,25 @@ CS 839 (Fall 2026) final project by Pranav Mehrotra and Aniket Patel, University
 | Report and slides | `report/main.pdf`, `report/slides.pdf` |
 | Logged results behind every number | `results/` |
 
+## Repository layout
+
+    algorithms/     the seven models, one folder each (shared nothing, so each can be read on its own)
+        world_theory_model/     our model and its repair process
+        world_models/           World Models (PyTorch port of the original code)
+        dreamer_style/  tdmpc2_style/  rim_style/           our implementations of three baselines
+        dreamerv3_official/  tdmpc2_official/                baselines built on the official code (in their third_party/)
+    envs/           the six tasks: the unchanged world and the changed worlds of each
+    configs/        every setting (sizes, counts, learning rates), one folder per task
+    scripts/        the experiment, stage by stage (01 to 08), the report scripts (12, 13, 16), run.sh and run_all.sh
+    tests/          the tests (bash scripts/run_tests.sh)
+    results/        the logged results behind every number of the report (CSV tables, collected data, settings)
+    report/         the course report and the slides (LaTeX and PDF), with their figures and tables
+    third_party/    the original World Models code and weights (a git submodule), used by one test
+    AI_USAGE.md     documentation of AI usage
+    requirements.txt    the Python packages to install
+
+A longer description of every folder is in [What is where](#what-is-where) at the end.
+
 ## How the pieces fit
 
     run the experiment          log the results               collect                 visualise
@@ -62,6 +81,21 @@ Run these from a terminal, in order. Python 3.10 or newer is needed (if your sys
 
     # 6. The whole study: all six tasks at full size.
     bash scripts/run_all.sh --name run1
+
+**The options of the command** (`bash scripts/run_all.sh [--name <name>] [--only <task>] [stages...]`):
+
+| Option | What it does | If left out |
+|---|---|---|
+| `--name <name>` | the name of the run; everything it makes goes to `runs/<name>/<task>/` | today's date is used as the name |
+| `--only <task>` | run one task only: `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy` or `carracing` | all six tasks run, one after the other |
+| `[stages...]` | run only the named stages, in order: `data`, `vision`, `encode`, `memory`, `adapt`, `test`, `plot` | every stage runs |
+| `report` | rebuild the report's tables and figures from the released results; no training | |
+| `QUICK=1` (in front of the command) | a small version of every stage, as a check that everything works | the full-size experiment |
+| `PARALLEL=8` (in front of the command) | run eight adaptation runs and fair tests at the same time | one at a time |
+| `ALGORITHMS="..."` (in front of the command) | the models to run, for example `"world_models world_theory_model"` | all seven models |
+
+For example, `QUICK=1 bash scripts/run_all.sh --name quick --only cheetah_run` is a small check run named `quick` on the
+cheetah task only. What each stage reads and writes is in [How to run it](#how-to-run-it).
 
 Steps 4 to 6 run the same stages and end by writing `runs/<name>/figures/curves.pdf` (the 10-step prediction error
 of every model against n, the number of transitions seen of the changed world) and `summary.csv` (the same numbers as
