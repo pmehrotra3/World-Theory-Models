@@ -4,7 +4,7 @@
 #   WorldModelsExperiments/carracing/train.py.
 # Which scripts use it:
 #   Run it directly:  python scripts/05_train_controller.py --env cheetah_run --algo world_models
-#   Its output (policy.pt) is read by scripts/06_evaluate.py and scripts/07_adapt.py.
+#   Its output (policy.pt) is read by scripts/06_evaluate_controller.py and scripts/07_adapt.py.
 
 # argparse reads the command-line arguments.
 import argparse
@@ -64,7 +64,7 @@ def policy_file_name(policy_seed):
 
 # What it does:
 #   Trains the linear controller with CMA-ES in the real environment and saves the best one as policy.pt
-#   (so 06_evaluate.py and 07_adapt.py load it like any controller).
+#   (so 06_evaluate_controller.py and 07_adapt.py load it like any controller).
 # Inputs:
 #   args: the parsed arguments.   parts: dictionary from load_algorithm_parts.
 #   experiment_config: dictionary of configs/<environment>/experiment.yaml.

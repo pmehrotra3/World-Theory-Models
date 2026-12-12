@@ -7,7 +7,7 @@
 # Which official file it ports:
 #   The episode loop follows WorldModelsExperiments/carracing/model.py lines 154-239 (function simulate).
 # Which scripts use it:
-#   scripts/06_evaluate.py and scripts/07_adapt.py when run with --algo world_theory_model.
+#   scripts/06_evaluate_controller.py and scripts/07_adapt.py when run with --algo world_theory_model.
 
 # multiprocessing runs several evaluation episodes at once.
 import multiprocessing

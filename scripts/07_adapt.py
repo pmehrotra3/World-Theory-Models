@@ -14,7 +14,6 @@
 #   It needs the held-out set of the change first:
 #     python scripts/01_collect.py --env cheetah_run --heldout-change SwapPedals
 #     python scripts/03_encode.py  --seed 0 --heldout-change SwapPedals
-#   Its CSV is read by scripts/09_figures.py.
 
 # argparse reads the command-line arguments.
 import argparse

@@ -5,7 +5,7 @@
 #   Port of WorldModelsExperiments/carracing/vae/vae.py (class ConvVAE).
 # Which scripts use it:
 #   scripts/01_collect.py (random policy), scripts/02_train_vae.py, scripts/03_encode.py,
-#   scripts/06_evaluate.py, scripts/07_adapt.py, tests/test_port.py, tests/test_vae_shapes.py.
+#   scripts/06_evaluate_controller.py, scripts/07_adapt.py, tests/test_port.py, tests/test_vae_shapes.py.
 #   algorithms/world_theory_model/vision/vae.py is a separate, identical copy (each algorithm folder is
 #   self-contained on purpose), so a change here must be repeated there by hand.
 

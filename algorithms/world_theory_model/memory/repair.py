@@ -98,12 +98,12 @@ def holdout_error(model, limits):
 #   True if the edit passes (or no check is active), else False.
 def rollout_error(model, data, max_steps=20, start_every=None):
     # What it does:
-    #   Ours: the OPEN-LOOP error of the model on the repair data, as the fair test measures it: from the memory at a
+    #   Ours: the OPEN-LOOP error of the model on the repair data, as the evaluation measures it: from the memory at a
     #   start frame, predict up to max_steps transitions with the real actions, feeding the predictions back, and
     #   average the squared error against the real latent means in units of the typical change. An edit can fit
     #   every single transition and still make the rollouts run away (seen on the car); this catches that.
     #   With start_every set, a rollout starts every start_every frames along the whole buffer (the memory at each
-    #   start is built by reading the real frames before it), as the fair test does; without it, only from frame 0.
+    #   start is built by reading the real frames before it), as the evaluation does; without it, only from frame 0.
     # Inputs: model: the WTM.   data: dictionary with "batch", "state", "count".   max_steps: integer.
     #   start_every: None or an integer (frames between two starts).
     # Returns: a float.

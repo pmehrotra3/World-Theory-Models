@@ -13,7 +13,7 @@
 #     encode      run every collected frame through the VAE and save the 32-number codes
 #     memory      train the memory of EVERY model: World Models, the World Theory Model and the five rivals
 #     adapt       change the world and let every memory adapt to n = 0,1,5,...,10000 transitions (3 repeats)
-#     test        the fair test: score every adapted memory on the same 20 held-out episodes of each changed world
+#     test        the evaluation: score every adapted memory on the same 20 held-out episodes of each changed world
 #                 -> runs/<name>/<task>/matched/<world>.csv  (the logged results)
 #     plot        collect those tables into runs/<name>/results.json and draw runs/<name>/figures/
 #
@@ -49,13 +49,18 @@ if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
 # Special target: rebuild the report's data file, Markdown tables and figures from the CSVs already on disk
 # (the released copies in results/csv). This runs nothing on the GPU.
 if [ "${1:-}" = "report" ]; then
+  # The raw result CSVs of the study are kept outside the repository; without them there is nothing to rebuild.
+  if [ ! -d results/csv ]; then
+    echo "results/csv/ is not here: the raw result CSVs of the study are not in the repository (see results/results.csv)."
+    exit 1
+  fi
   echo "== rebuilding report data, tables and figures from the CSVs (no training) =="
-  echo "   scripts/12_report_data.py  -> results/report_data.json   (consolidates every fair-test CSV)"
-  $PYTHON scripts/12_report_data.py results/csv results/report_data.json
-  echo "   scripts/13_report_tables.py -> results/tables.md          (the Markdown tables)"
-  $PYTHON scripts/13_report_tables.py results/report_data.json results/tables.md
-  echo "   scripts/16_visualize.py      -> report/figures/, report/tables/     (the figures and LaTeX tables)"
-  $PYTHON scripts/16_visualize.py
+  echo "   scripts/09_collect_results.py  -> results/report_data.json   (consolidates every evaluation CSV)"
+  $PYTHON scripts/09_collect_results.py results/csv results/report_data.json
+  echo "   scripts/10_results_tables.py -> results/tables.md          (the Markdown tables)"
+  $PYTHON scripts/10_results_tables.py results/report_data.json results/tables.md
+  echo "   scripts/11_plot_results.py      -> report/figures/, report/tables/     (the figures and LaTeX tables)"
+  $PYTHON scripts/11_plot_results.py
   echo "ALL DONE (report)"
   exit 0
 fi

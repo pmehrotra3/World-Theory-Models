@@ -3,7 +3,7 @@
 #   the report compares against; the same file sits in each rival's folder, so every folder reads on its own). Every
 #   baseline sees the same 32 VAE latents and actions as the other two
 #   memories, keeps a memory state (h, c) like them, and follows the same interface, so scripts/04_train_memory.py,
-#   scripts/07_adapt.py and scripts/08_fair_test.py run it unchanged:
+#   scripts/07_adapt.py and scripts/08_evaluate_prediction.py run it unchanged:
 #     initial_state, observe, step, step_mean, sequence_loss, sequence_hidden, sequence_final_state.
 #   A baseline only has to write two things: run_core (its own network over a sequence) and predict_change (the
 #   CHANGE of the latent, in units of the typical one-step change, from the network's features), plus an optional extra
@@ -19,7 +19,7 @@
 #   None (the interface follows algorithms/world_models/dream_env.py MemoryModel).
 # Which scripts use it:
 #   scripts/04_train_memory.py (build and train), scripts/07_adapt.py (adapt by fine-tuning, through adapt.py),
-#   scripts/08_fair_test.py and scripts/10_base_check.py (load_memory_model).
+#   scripts/08_evaluate_prediction.py (load_memory_model).
 
 # numpy handles arrays of numbers.
 import numpy as np
@@ -137,7 +137,7 @@ class LatentModel(nn.Module):
         return next_state
 
     # What it does:
-    #   Predicts the next latent MEAN from (z, action) and the memory, deterministically (the fair test's step).
+    #   Predicts the next latent MEAN from (z, action) and the memory, deterministically (the evaluation's step).
     # Inputs: z: (batch, 32).   action: (batch, m).   state: (h, c).
     # Returns: next_z_mean: (batch, 32).   next_state: (h, c).
     def step_mean(self, z, action, state):

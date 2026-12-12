@@ -106,7 +106,7 @@ repair:
   rollout_guard: true
   rollout_guard_factor: 2.0
   # Ours (2 Dec, sixth car run): the guard's rollouts are 10 steps long and start every 10 frames along the whole buffer,
-  # as the fair test measures (before: one rollout of 20 steps from the buffer's first frame only).
+  # as the evaluation measures (before: one rollout of 20 steps from the buffer's first frame only).
   rollout_guard_horizon: 10
   rollout_guard_start_every: 10
   # Ours (2 Dec, sixth car run): the training-world check. A kept edit must keep the one-step error on 8 training-world

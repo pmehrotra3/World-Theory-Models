@@ -39,7 +39,7 @@ from algorithms.world_models.data import log_message, load_config, save_config, 
 from algorithms.world_models.vision.vae import ConvVAE, frames_to_tensor
 from algorithms.world_models.memory.mdn_rnn import MDNRNN
 from algorithms.world_models.controller.linear import LinearController
-# The official random policy (shared with the fair test and the adaptation's exploration).
+# The official random policy (shared with the evaluation and the adaptation's exploration).
 from algorithms.world_models.random_policy import build_random_policy, choose_action
 
 

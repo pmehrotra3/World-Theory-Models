@@ -34,3 +34,8 @@ NEOT.zip
 cluster/
 report_material/
 guide/
+# The results folder keeps one file in the repository, results.csv; the raw result CSVs, the collected data and the
+# notes stay on disk only. The analysis scripts that run.sh does not use stay on disk only as well.
+results/*
+!results/results.csv
+scripts/unused/

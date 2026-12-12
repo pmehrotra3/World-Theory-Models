@@ -10,7 +10,7 @@
 #     encode     turn every collected frame into those 32 numbers
 #     memory     train the memory of every model on the 1,000 normal-world episodes
 #     adapt      change the world and let every memory adapt to n = 0, 1, 5, ... transitions of it (3 repeats)
-#     test       the fair test: the 10-step prediction error of every adapted memory, on the same held-out episodes
+#     test       the evaluation: the 10-step prediction error of every adapted memory, on the same held-out episodes
 #                -> runs/<name>/<task>/matched/<world>.csv   (the logged results, one table per changed world)
 #     plot       collect those tables into runs/<name>/results.json and draw runs/<name>/figures/
 #
@@ -27,7 +27,7 @@
 # Settings read from the environment (all optional):
 #   ALGORITHMS  the models to run (default: all seven)
 #   REPEATS     the adaptation repeats (default "0 1 2", as in the report; "0" with QUICK=1)
-#   PARALLEL    how many adaptation runs and fair tests to run at the same time (default 1)
+#   PARALLEL    how many adaptation runs and evaluations to run at the same time (default 1)
 #   WORKERS     worker processes for collecting episodes (default: the number of CPU cores of this machine)
 #   QUICK       QUICK=1 runs a small version of every stage to check that everything works (a few dozen episodes,
 #               20 training steps, short fits after the change, 2 changed worlds, n up to 20, 1 repeat). Its numbers mean nothing.
@@ -94,10 +94,10 @@ if [ "$QUICK" = "1" ]; then
   WTM_TRAIN_MORE="--wtm-config runs/$NAME/$ENV/world_theory_model_quick.yaml"
   WTM_ADAPT_MORE="--repair-config runs/$NAME/$ENV/world_theory_model_quick.yaml"
 fi
-# Worker processes of one fair test (several fair tests may run at the same time).
+# Worker processes of one evaluation (several evaluations may run at the same time).
 TEST_WORKERS=8
 if [ "$WORKERS" -lt 8 ]; then TEST_WORKERS=$WORKERS; fi
-# The fair test's episodes: uniformly random actions, except CarRacing, which uses its data-collection policy.
+# The evaluation's episodes: uniformly random actions, except CarRacing, which uses its data-collection policy.
 MATCHED_POLICY=uniform
 if [ "$ENV" = "carracing" ]; then MATCHED_POLICY=official; fi
 
@@ -220,8 +220,8 @@ for STEP in $STEPS; do
       for A in $MAIN_ALGORITHMS; do run 05_$A scripts/05_train_controller.py --env $ENV --algo $A $CONTROLLER_MORE; done ;;
     score)
       for A in $MAIN_ALGORITHMS; do
-        run 06_$A scripts/06_evaluate.py --env $ENV --algo $A $SCORE_MORE
-        for C in $CHANGES; do run 06_${A}_$C scripts/06_evaluate.py --env $ENV --algo $A --env-id $PREFIX-$C-v0 $SCORE_MORE; done
+        run 06_$A scripts/06_evaluate_controller.py --env $ENV --algo $A $SCORE_MORE
+        for C in $CHANGES; do run 06_${A}_$C scripts/06_evaluate_controller.py --env $ENV --algo $A --env-id $PREFIX-$C-v0 $SCORE_MORE; done
       done ;;
     adapt)
       # One adaptation run per model, changed world and repeat. Repeat k > 0 works in its own copy of the trained
@@ -249,7 +249,7 @@ for STEP in $STEPS; do
       done
       run_list $LIST ;;
     test)
-      # The fair test scores every run (every model and repeat) of a changed world on the same held-out episodes.
+      # The evaluation scores every run (every model and repeat) of a changed world on the same held-out episodes.
       EXTRA=""
       for A in $ALGORITHMS; do
         for K in $REPEATS; do
@@ -264,20 +264,20 @@ for STEP in $STEPS; do
       LIST=$LOGS/test_list.txt
       rm -f $LIST
       for C in $CHANGES; do
-        LINE="08_fair_test_$C scripts/08_fair_test.py --env $ENV --change $C --matched-policy $MATCHED_POLICY --workers $TEST_WORKERS $TEST_MORE"
+        LINE="08_evaluate_prediction_$C scripts/08_evaluate_prediction.py --env $ENV --change $C --matched-policy $MATCHED_POLICY --workers $TEST_WORKERS $TEST_MORE"
         if [ -n "$EXTRA" ]; then LINE="$LINE --extra-runs $EXTRA"; fi
         echo "$LINE" >> $LIST
       done
       run_list $LIST ;;
     plot)
-      # Collect the fair-test tables of every task of this run into one data file, then draw it.
-      echo "   scripts/12_report_data.py runs/$NAME runs/$NAME/results.json"
-      $PYTHON scripts/12_report_data.py runs/$NAME runs/$NAME/results.json > $LOGS/12_report_data.log 2>&1 \
-        || { echo "   FAILED, see $LOGS/12_report_data.log"; exit 1; }
-      echo "   scripts/16_visualize.py --data runs/$NAME/results.json --out runs/$NAME/figures"
-      $PYTHON scripts/16_visualize.py --data runs/$NAME/results.json --out runs/$NAME/figures > $LOGS/16_visualize.log 2>&1 \
-        || { echo "   FAILED, see $LOGS/16_visualize.log"; exit 1; }
-      tail -n 2 $LOGS/16_visualize.log ;;
+      # Collect the evaluation tables of every task of this run into one data file, then draw it.
+      echo "   scripts/09_collect_results.py runs/$NAME runs/$NAME/results.json"
+      $PYTHON scripts/09_collect_results.py runs/$NAME runs/$NAME/results.json > $LOGS/09_collect_results.log 2>&1 \
+        || { echo "   FAILED, see $LOGS/09_collect_results.log"; exit 1; }
+      echo "   scripts/11_plot_results.py --data runs/$NAME/results.json --out runs/$NAME/figures"
+      $PYTHON scripts/11_plot_results.py --data runs/$NAME/results.json --out runs/$NAME/figures > $LOGS/11_plot_results.log 2>&1 \
+        || { echo "   FAILED, see $LOGS/11_plot_results.log"; exit 1; }
+      tail -n 2 $LOGS/11_plot_results.log ;;
     *)
       echo "unknown stage: $STEP"
       exit 1 ;;

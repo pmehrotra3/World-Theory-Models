@@ -6,7 +6,7 @@
 #   Port of WorldModelsExperiments/carracing/rnn/rnn.py (class MDNRNN) and the sampling in dream_env.py.
 # Which scripts use it:
 #   scripts/01_collect.py (random policy), scripts/04_train_memory.py, scripts/05_train_controller.py,
-#   scripts/06_evaluate.py, scripts/07_adapt.py, algorithms/world_models/dream_env.py, tests/test_port.py.
+#   scripts/06_evaluate_controller.py, scripts/07_adapt.py, algorithms/world_models/dream_env.py, tests/test_port.py.
 
 # math gives us the constant pi.
 import math

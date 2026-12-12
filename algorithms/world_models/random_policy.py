@@ -1,14 +1,14 @@
 # What this file is for:
 #   The official World Models random policy: a random linear controller on top of a VAE and an MDN-RNN with tiny random
 #   weights (the "random stdev" trick of the official code). The data was collected with it (scripts/01_collect.py),
-#   and, for CarRacing, the fair test's matched episodes and the exploration after the change use it as well, so that
+#   and, for CarRacing, the evaluation's matched episodes and the exploration after the change use it as well, so that
 #   every stage of the experiment sees the same distribution of driving: with uniformly random pedals the car only
 #   crawls, with this policy it drives.
 # Which official file it ports:
 #   WorldModelsExperiments/carracing/extract.py (the random policy of the data collection).
 # Which scripts use it:
-#   scripts/01_collect.py, scripts/07_adapt.py (exploration_policy: official), scripts/08_fair_test.py and
-#   scripts/10_base_check.py (--matched-policy official).
+#   scripts/01_collect.py, scripts/07_adapt.py (exploration_policy: official), scripts/08_evaluate_prediction.py
+#   (--matched-policy official).
 
 # numpy handles arrays of numbers.
 import numpy as np

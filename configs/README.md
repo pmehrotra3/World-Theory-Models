@@ -4,7 +4,7 @@ One folder per task. In each:
 
 | File | What it holds |
 |---|---|
-| `experiment.yaml` | the task: environment id, data collection, the changed worlds, the adaptation rounds, the fair test |
+| `experiment.yaml` | the task: environment id, data collection, the changed worlds, the adaptation rounds, the evaluation |
 | `world_models.yaml` | the MDN-RNN (the official World Models sizes and training recipe) and its fine-tuning |
 | `world_theory_model.yaml` | the World Theory Model: its sizes, training recipe and the repair (the search over theory edits); the car's file also holds the fit bounds (`theta_bound`, gain and offset ranges, `command_low` / `command_high`), the rollout guard (`rollout_guard*`) and the training-world check (`normal_guard*`) |
 | `baselines.yaml` | the five rivals (one folder each under `algorithms/`): the shared recipe plus one section per model |
@@ -24,5 +24,4 @@ One folder per task. In each:
 | `world_theory_model_ms.yaml`, `world_models_ms.yaml` | training with the 10-step rollout loss, for both memories | hopper, walker |
 | `world_theory_model_shared.yaml`, `_ms_shared.yaml` | one settings table shared by every training episode (alone, and with the rollout loss) | hopper, walker |
 
-The results of these runs are in `results/tables.md` (sensitivity and ablation section, base-model check) and the
-settings are explained in `results/hyperparameters.md`.
+The results of these runs are in the appendix of the report (`report/main.pdf`).
