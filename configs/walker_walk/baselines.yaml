@@ -1,4 +1,4 @@
-# The baseline memories of the report (algorithms/baselines/): every one sees the same 32 VAE latents and actions as
+# The baseline memories of the report (one folder each under algorithms/): every one sees the same 32 VAE latents and actions as
 # World Models and the World Theory Model, trains with the same recipe (scripts/04_train_memory.py: 4,000 Adam steps,
 # 100 episodes per batch, learning rate 0.001, gradient values clipped to [-1, 1]; "shared" below) and adapts by
 # fine-tuning under World Models' rule. "action_size" is filled in from experiment.yaml at build time.

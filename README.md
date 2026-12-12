@@ -113,13 +113,13 @@ on, brake dead, steering reversed, weak, dead or stuck to one side, low grip, tw
 - Every memory is trained on 1,000 random-policy episodes of the **normal world only**: no memory sees a changed or
   randomised world in training. The shared VAE (the eyes) is trained once per task on frames of the task's training
   worlds, which vary motor strength, damping and friction but look the same.
-- After the change, both get the same n transitions of random exploration, for n = 0, 1, 5, 20, 50, 100, 500, 2,500
-  and 10,000 (the car stops at 100), three times with different random numbers.
+- After the change, every memory gets the same n transitions of random exploration, for n = 0, 1, 5, 20, 50, 100, 500, 2,500
+  and 10,000 (the car stops at 100), three times with different random seeds for the fitting.
 - The fair test (`scripts/08_fair_test.py`) scores every adapted memory on the same 20 fixed held-out episodes of the
   changed world: the 10-step open-loop prediction error, in units of one typical normal-world step, next to a baseline
   that predicts that nothing changes.
-- Fine-tuning uses the same learning rates and the same held-out acceptance rule for both memories; both may continue
-  from their last adapted model if it predicts held-out transitions better.
+- Fine-tuning uses the same learning rates and the same held-out acceptance rule for every memory; each may continue
+  from its last adapted model if it predicts held-out transitions better.
 - Five more rivals (`algorithms/dreamer_style`, `tdmpc2_style`, `rim_style`, `dreamerv3_official`, `tdmpc2_official`)
   are trained on the same latents with the same recipe and adapt by fine-tuning under the same rule.
 - CarRacing explores after the change, and is tested, with the official World Models data-collection controller (the
@@ -148,7 +148,7 @@ Settings are read from the environment (all optional):
 | Setting | What it does | Default |
 |---|---|---|
 | `ALGORITHMS` | the models to run | all seven: `world_models world_theory_model dreamer_style tdmpc2_style rim_style dreamerv3_official tdmpc2_official` |
-| `REPEATS` | the adaptation repeats (different random exploration after the change) | `0 1 2`, as in the report (`0` with `QUICK=1`) |
+| `REPEATS` | the adaptation repeats (different random seeds for the fitting; the exploration and the test episodes stay the same) | `0 1 2`, as in the report (`0` with `QUICK=1`) |
 | `PARALLEL` | how many adaptation runs and fair tests run at the same time (they share the CPU cores) | `1` |
 | `WORKERS` | worker processes for collecting episodes | the machine's CPU cores |
 | `QUICK` | `QUICK=1` runs a small version of every stage as a check | off |

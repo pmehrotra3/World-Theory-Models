@@ -67,7 +67,7 @@ if [ -z "$STEPS" ]; then STEPS="data vision encode memory adapt test plot"; fi
 ALGORITHMS=${ALGORITHMS:-"world_models world_theory_model dreamer_style tdmpc2_style rim_style dreamerv3_official tdmpc2_official"}
 # The controller stages exist for the two main memories only (the baselines are compared on prediction).
 MAIN_ALGORITHMS="world_models world_theory_model"
-# The adaptation repeats (different random numbers for the exploration after the change), and how many jobs at once.
+# The adaptation repeats (different random seeds for the fitting after the change), and how many jobs at once.
 # QUICK=1 uses one repeat unless REPEATS is set.
 QUICK=${QUICK:-0}
 DEFAULT_REPEATS="0 1 2"
