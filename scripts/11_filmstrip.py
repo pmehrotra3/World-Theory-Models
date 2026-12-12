@@ -9,7 +9,6 @@
 #   Run it directly, for example:
 #   python scripts/11_filmstrip.py --env cheetah_run --change Swap03 --n 20 --rounds 0,20,500 --push 0:1 \
 #       --runs world_models_normal:world_models,world_theory_model_normal:world_theory_model --out runs/cheetah_run/figures
-#   .claude/jobs/strips_rounds.sh makes every strip of the report.
 
 # argparse reads the command line; os builds paths; sys adds the project folder to the import path; glob lists files.
 import argparse

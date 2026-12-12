@@ -69,9 +69,9 @@ phase1:
 
 # Phase 2: the world changes.
 phase2:
-  # The changes: one MASSIVE change per kind of repair (it alters at least 60 percent of the motion that the same
-  # actions cause over 5 steps). The env id is WalkerWalkWM-<change>-v0.
-  changes: [DisableHalf, WeakAll, SwapHipKnee, FlipAll, HeavyGravity]
+  # The changes: the 10 changed worlds of the study, five that touch one motor or the background and five MASSIVE
+  # ones (each alters at least 60 percent of the motion that the same actions cause over 5 steps). The env id is WalkerWalkWM-<change>-v0.
+  changes: [Swap03, Weak3, Disable0, Flip0, LowFriction, DisableHalf, WeakAll, SwapSides, FlipAll, HeavyGravity]
   # The change happens inside a real episode: first this many uniformly random actions (fixed seed, the same
   # for every algorithm) in the normal world, then the world is switched in place.
   warmup_steps: 60

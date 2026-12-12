@@ -12,14 +12,14 @@
 #     vision      train the VAE (the shared "eyes": a 64x64 frame -> 32 numbers)
 #     encode      run every collected frame through the VAE and save the 32-number codes
 #     memory      train the memory of EVERY model: World Models, the World Theory Model and the five rivals
-#     controller  (optional, not in the reported study) train the linear controller of the two main models
-#     score       (optional) score the two controllers in the normal and changed worlds
-#     adapt       break the world and let every memory adapt to n = 0,1,5,...,10000 transitions
+#     adapt       change the world and let every memory adapt to n = 0,1,5,...,10000 transitions (3 repeats)
 #     test        the fair test: score every adapted memory on the same 20 held-out episodes of each changed world
-#     figures     draw the per-task figures
+#                 -> runs/<name>/<task>/matched/<world>.csv  (the logged results)
+#     plot        collect those tables into runs/<name>/results.json and draw runs/<name>/figures/
 #
+#   Two optional stages, controller and score, are not part of the reported study and run only when named.
 #   Inputs and outputs of each stage, and the file each one writes, are documented in the README under
-#   "Running the pipeline". Everything of a run lands in  runs/<name>/<task>/ .
+#   "How to run it". Everything of a run lands in  runs/<name>/<task>/ .
 #
 # How to run it (from the project root):
 #   bash scripts/run_all.sh                          # every task, every stage (the whole study)
@@ -47,15 +47,15 @@ PYTHON=python
 if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
 
 # Special target: rebuild the report's data file, Markdown tables and figures from the CSVs already on disk
-# (the released report_material, or the runs of a finished study). This runs nothing on the GPU.
+# (the released copies in results/csv). This runs nothing on the GPU.
 if [ "${1:-}" = "report" ]; then
   echo "== rebuilding report data, tables and figures from the CSVs (no training) =="
-  echo "   scripts/12_report_data.py  -> report_material/report_data.json   (consolidates every fair-test CSV)"
-  $PYTHON scripts/12_report_data.py "$PWD" report_material/report_data.json
-  echo "   scripts/13_report_tables.py -> report_material/tables.md          (the Markdown tables)"
-  $PYTHON scripts/13_report_tables.py report_material/report_data.json report_material/tables.md
-  echo "   report/make_figures.py      -> report/figures/, report/tables/     (the figures and LaTeX tables)"
-  $PYTHON report/make_figures.py
+  echo "   scripts/12_report_data.py  -> results/report_data.json   (consolidates every fair-test CSV)"
+  $PYTHON scripts/12_report_data.py results/csv results/report_data.json
+  echo "   scripts/13_report_tables.py -> results/tables.md          (the Markdown tables)"
+  $PYTHON scripts/13_report_tables.py results/report_data.json results/tables.md
+  echo "   scripts/16_visualize.py      -> report/figures/, report/tables/     (the figures and LaTeX tables)"
+  $PYTHON scripts/16_visualize.py
   echo "ALL DONE (report)"
   exit 0
 fi

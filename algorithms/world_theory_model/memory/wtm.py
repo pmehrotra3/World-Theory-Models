@@ -5,7 +5,7 @@
 #   [z, E] (config memory_input "effect", the original design) or [z, a] ("action").
 #   This file holds the model, its training loss, its dream step, fit_theta and the after-training step.
 # Which official file it ports:
-#   Port of our own .claude/neotm.py (class NEOTM, predict, error, fit_theta), from HalfCheetah states to
+#   Port of our own prototype file neotm.py, which is not part of this repository (class NEOTM, predict, error, fit_theta), from HalfCheetah states to
 #   CarRacing latents, with an LSTM memory. Lines copied from neotm.py are marked "neotm.py line N".
 # Which scripts use it:
 #   scripts/04_train_memory.py --algo world_theory_model, algorithms/world_theory_model/memory/repair.py,
@@ -692,7 +692,8 @@ def fit_gain(model, batch, dimensions, num_steps, learning_rate, state=None, sha
                     limit = bound if not isinstance(bound, tuple) else float(bound[1].abs().max())
                     factor.clamp_(-limit, limit)
                 elif isinstance(bound, tuple):
-                    gain.copy_(torch.maximum(torch.minimum(gain, bound[1]), bound[0]))
+                    # The ranges come from the config (CPU tensors): move them to where the gains are.
+                    gain.copy_(torch.maximum(torch.minimum(gain, bound[1].to(gain.device)), bound[0].to(gain.device)))
                 else:
                     gain.clamp_(-bound, bound)
     # The fitted knobs; detach drops the gradient history.
@@ -728,7 +729,8 @@ def fit_offset(model, batch, dimensions, num_steps, learning_rate, state=None, b
         if bound is not None:
             with torch.no_grad():
                 if isinstance(bound, tuple):
-                    offset.copy_(torch.maximum(torch.minimum(offset, bound[1]), bound[0]))
+                    # The ranges come from the config (CPU tensors): move them to where the offsets are.
+                    offset.copy_(torch.maximum(torch.minimum(offset, bound[1].to(offset.device)), bound[0].to(offset.device)))
                 else:
                     offset.clamp_(-bound, bound)
     fitted_offset = start * (1.0 - mask) + offset.detach() * mask

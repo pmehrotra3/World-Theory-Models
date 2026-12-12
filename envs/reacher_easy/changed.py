@@ -1,7 +1,7 @@
 # What this file is for:
 #   The altered worlds of Reacher reaching a target (DMC task reacher-easy): one environment per change, and the function that switches a running environment.
 # Which official file it ports:
-#   Port of our own .claude/neotm.py (CHANGES, make_env), with more changes. It builds on envs/reacher_easy/base.py.
+#   Port of our own prototype file neotm.py (not part of this repository) (CHANGES, make_env), with more changes. It builds on envs/reacher_easy/base.py.
 # Which scripts use it:
 #   envs/__init__.py registers the environments. scripts/07_adapt.py uses apply_change_to_env.
 

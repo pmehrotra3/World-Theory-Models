@@ -49,7 +49,7 @@ from algorithms.world_models.memory.mdn_rnn import MDNRNN
 from algorithms.world_models.controller.linear import LinearController
 
 # The folder that holds the official code and its trained weights.
-OFFICIAL_DIR = os.path.join(PROJECT_ROOT, ".claude", "references", "WorldModelsExperiments", "carracing")
+OFFICIAL_DIR = os.path.join(PROJECT_ROOT, "third_party", "WorldModelsExperiments", "carracing")
 # The folder where the check writes its PNGs and its result file.
 OUTPUT_DIR = os.path.join(PROJECT_ROOT, "runs", "official_weights_check")
 # Official: vae/vae.py line 150 and rnn/rnn.py line 226 — the JSON files store weights as integers x 10000.

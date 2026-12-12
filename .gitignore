@@ -25,7 +25,12 @@ runs/
 .claude/archive/
 # Things taken out of the repository but not deleted.
 trash/
-# Kept on disk only, not part of the course submission: the separate paper draft, the Othello side study and a zip.
+# Kept on disk only, not part of the course submission: the separate paper draft, the Othello side study, a zip, the
+# development log and notes, the cluster job files, and the filmstrip pictures.
 paper/
 othello/
 NEOT.zip
+.claude/
+cluster/
+report_material/
+guide/

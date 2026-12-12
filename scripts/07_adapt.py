@@ -455,8 +455,9 @@ def describe_edits(edits):
         if "learning_rate" in edit:
             piece = piece + ":lr" + str(edit["learning_rate"])
         pieces.append(piece)
-    # Join the pieces with semicolons.
-    return ";".join(pieces)
+    # Join the pieces with semicolons. A knob edit's rule holds a list of numbers ("gain all [0.5, 0.5]"): its commas
+    # become slashes, so the text stays one CSV column.
+    return ";".join(pieces).replace(", ", "/").replace(",", "/")
 
 
 # What it does:

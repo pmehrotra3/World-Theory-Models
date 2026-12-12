@@ -10,7 +10,7 @@
 # Which official file it ports:
 #   None.
 # How to run it (from the project root, or inside a cluster job after unpacking the code, the shared files and both
-# run folders; cluster/run_base.sh does that):
+# run folders):
 #   python scripts/10_base_check.py --env hopper_stand
 #   It writes runs/<env>/base_check/Normal.csv with the columns of the fair-test CSVs.
 

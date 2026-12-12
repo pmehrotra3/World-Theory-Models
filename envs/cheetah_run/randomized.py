@@ -1,7 +1,7 @@
 # What this file is for:
 #   The training worlds, CheetahRunWM-Random-v0: new motor strength, joint damping and friction at every reset.
 # Which official file it ports:
-#   Port of our own .claude/neotm.py (randomise_physics). It builds on envs/cheetah_run/base.py.
+#   Port of our own prototype file neotm.py (not part of this repository) (randomise_physics). It builds on envs/cheetah_run/base.py.
 # Which scripts use it:
 #   envs/__init__.py registers it. scripts/01_collect.py collects the training data in it.
 

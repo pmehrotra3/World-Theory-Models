@@ -24,5 +24,5 @@ One folder per task. In each:
 | `world_theory_model_ms.yaml`, `world_models_ms.yaml` | training with the 10-step rollout loss, for both memories | hopper, walker |
 | `world_theory_model_shared.yaml`, `_ms_shared.yaml` | one settings table shared by every training episode (alone, and with the rollout loss) | hopper, walker |
 
-The results of these runs are in `report_material/tables.md` (sensitivity and ablation section, base-model check) and the
-settings are explained in `report_material/hyperparameters.md`.
+The results of these runs are in `results/tables.md` (sensitivity and ablation section, base-model check) and the
+settings are explained in `results/hyperparameters.md`.

@@ -6,7 +6,7 @@
 # Which official file it ports:
 #   None.
 # Which scripts use it:
-#   Run it directly:  python scripts/13_report_tables.py report_material/report_data.json report_material/tables.md
+#   Run it directly:  python scripts/13_report_tables.py results/report_data.json results/tables.md
 
 # json reads the data file; sys reads the arguments.
 import json

@@ -12,6 +12,8 @@
 
 # os builds file paths and creates folders.
 import os
+# shutil checks whether the nvidia-smi command exists.
+import shutil
 # subprocess runs the nvidia-smi command.
 import subprocess
 # time gives the current time for the log lines.
@@ -178,7 +180,9 @@ def pick_device(compute_config):
     # The GPUs are shared with other users, so we look for the one with the most free memory. We ask nvidia-smi,
     # because asking through PyTorch would open every GPU, which fails when one of them is full. The choice is made
     # visible as the only GPU of this process. This must happen before PyTorch touches a GPU.
-    if compute_config["device"] == "cuda" and "CUDA_VISIBLE_DEVICES" not in os.environ:
+    # A machine without an NVIDIA GPU has no nvidia-smi: nothing to choose, the CPU is used below.
+    if (compute_config["device"] == "cuda" and "CUDA_VISIBLE_DEVICES" not in os.environ
+            and shutil.which("nvidia-smi") is not None):
         answer = subprocess.run(["nvidia-smi", "--query-gpu=uuid,memory.free", "--format=csv,noheader,nounits"],
                                 capture_output=True, text=True, check=False)
         best_uuid = None

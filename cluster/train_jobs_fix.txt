@@ -1,6 +1,0 @@
-hopper_stand, world_theory_model, wtm_kb, series_normal1000.npz, --keep-best --eval-every 250
-hopper_stand, world_theory_model, wtm_kb_wd, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/hopper_stand/stages/world_theory_model_wd.yaml
-hopper_stand, world_theory_model, wtm_kb_slow, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/hopper_stand/stages/world_theory_model_slow.yaml
-walker_walk, world_theory_model, wtm_kb, series_normal1000.npz, --keep-best --eval-every 250
-walker_walk, world_theory_model, wtm_kb_wd, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/walker_walk/stages/world_theory_model_wd.yaml
-walker_walk, world_theory_model, wtm_kb_slow, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/walker_walk/stages/world_theory_model_slow.yaml

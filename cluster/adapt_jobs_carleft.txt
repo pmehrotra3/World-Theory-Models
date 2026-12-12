@@ -1,9 +1,0 @@
-carracing, world_models_normal, world_models_normal, world_models, StuckLeft, 0, -
-carracing, world_theory_model_normal, world_theory_model_normal, world_theory_model, StuckLeft, 0, -
-carracing, world_theory_model_normal_noknobs, world_theory_model_normal, world_theory_model, StuckLeft, 0, configs/carracing/stages/world_theory_model_noknobs.yaml
-carracing, world_models_normal_r1, world_models_normal, world_models, StuckLeft, 1, -
-carracing, world_theory_model_normal_r1, world_theory_model_normal, world_theory_model, StuckLeft, 1, -
-carracing, world_theory_model_normal_noknobs_r1, world_theory_model_normal, world_theory_model, StuckLeft, 1, configs/carracing/stages/world_theory_model_noknobs.yaml
-carracing, world_models_normal_r2, world_models_normal, world_models, StuckLeft, 2, -
-carracing, world_theory_model_normal_r2, world_theory_model_normal, world_theory_model, StuckLeft, 2, -
-carracing, world_theory_model_normal_noknobs_r2, world_theory_model_normal, world_theory_model, StuckLeft, 2, configs/carracing/stages/world_theory_model_noknobs.yaml

@@ -76,7 +76,7 @@ repair:
   # get its own new rule (training used num_spare_codes; spare slots are never trained, so more can be added later).
   spare_rules_at_repair: motors
   # Ours: the settings edit also tries refitting every rule in use and the background together, as one edit.
-  # Off: stage 1 of .claude/EXPERIMENT_PLAN.md showed it helps WeakAll but absorbs FlipAll and SwapSides.
+  # Off: an early experiment showed it helps WeakAll but absorbs FlipAll and SwapSides.
   settings_try_all_rows: false
   # Ours: the re-link edit also tries swapping the links of two action dimensions as ONE edit.
   # (neotm.py only moves one dimension at a time; set this to false for that behaviour.)

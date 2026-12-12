@@ -69,8 +69,8 @@ phase1:
 
 # Phase 2: the world changes.
 phase2:
-  # The changes. The env id is CarRacingWM-<change>-v0.
-  changes: [SwapPedals, WeakGas]
+  # The changes: the 12 changed worlds of the study. The env id is CarRacingWM-<change>-v0.
+  changes: [SwapPedals, WeakGas, NoBrake, NoGas, FlipSteer, WeakSteer, LowGrip, SwapPedalsWeakSteer, StuckRight, StuckLeft, AlwaysGas, NoSteer]
   # The change happens inside a real episode: first this many uniformly random actions (fixed seed, the same
   # for every algorithm) in the normal world (this also skips CarRacing's zoom-in over the first 50 frames), then
   # the world is switched in place.

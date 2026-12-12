@@ -11,7 +11,7 @@
 #   rule reads it, so a reversed motor is gain -1 and a weaker one gain 0.5, each a one-number edit instead of a new
 #   rule. A re-link puts the moved dimension's gain back to 1 (its new rule is used as trained).
 # Which official file it ports:
-#   Port of our own .claude/neotm.py, PART 6 (relink_stage, theta_stage, new_rule_stage, fine_tune,
+#   Port of our own prototype file neotm.py, which is not part of this repository, PART 6 (relink_stage, theta_stage, new_rule_stage, fine_tune,
 #   fine_tune_stage, repair), adapted to latent sequences with an LSTM memory. Lines copied from it are
 #   marked "neotm.py line N".
 # Which scripts use it:

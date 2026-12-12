@@ -6,22 +6,22 @@
       rule/.style={box, minimum width=38pt},
       theory/.style={orange!80!black},
       node distance=6pt and 10pt]
-    % motors
+    % action components
     \node (a1) {$a_{1,t}$};
-    \node[below=10pt of a1] (a2) {$a_{2,t}$};
+    \node[below=16pt of a1] (a2) {$a_{2,t}$};
     \node[below=4pt of a2] (adots) {$\vdots$};
     \node[below=4pt of adots] (am) {$a_{m,t}$};
-    \node[above=2pt of a1, align=center] {motor commands};
-    % knobs + rules
+    \node[above=10pt of a1, align=center] {action components};
+    % gains, offsets and rules
     \node[rule, right=44pt of a1] (r1) {$c_1$, {\color{orange!80!black}$\theta_1$}};
     \node[rule, right=44pt of a2] (r2) {$c_2$, {\color{orange!80!black}$\theta_2$}};
     \node[rule, right=44pt of am] (rm) {$c_m$, {\color{orange!80!black}$\theta_m$}};
-    \node[above=2pt of r1] {rules};
+    \node[above=10pt of r1, xshift=14pt] {rules (shared network $u$)};
     \node[box, dashed, below=6pt of rm, minimum width=38pt] (spare) {spare $c_{m+1},\dots,c_K$};
     \draw[->, theory] (a1) -- node[above, pos=.5] {$\gamma_1 a + o_1$} (r1);
     \draw[->, theory] (a2) -- node[above, pos=.5] {$\gamma_2 a + o_2$} (r2);
     \draw[->, theory] (am) -- node[above, pos=.5] {$\gamma_m a + o_m$} (rm);
-    \node[theory, above=14pt of r1, xshift=-30pt] {links $\ell$, knobs $\gamma, o$};
+    \node[theory, above=24pt of r1, xshift=-30pt] {links $\ell$, gains $\gamma$, offsets $o$};
     % sum
     \node[circle, draw, inner sep=1pt, right=30pt of r2] (sum) {$\Sigma$};
     \draw[->] (r1.east) -- node[above, sloped, pos=.6] {$e_{1,t}$} (sum);
@@ -38,13 +38,18 @@
     \node[right=16pt of plus] (zn) {$\hat z_{t+1}$};
     \node[above=50pt of plus] (zt) {$z_t$};
     \draw[->] (mix) -- (plus);
-    \draw[->] (bg) -| (plus);
+    \draw[->] (bg.east) -- (plus.north west);
     \draw[->] (zt) -- (plus);
     \draw[->] (plus) -- (zn);
     \node[right=16pt of mem] (hn) {$h_{t+1}$};
     \draw[->] (mem) -- (hn);
-    \node[left=14pt of mem] (ht) {$h_t$};
-    \draw[->] (ht) -- (mem);
+    % the state q_t = [z_t, h_t] that every network reads: one small grey arrow per network
+    \draw[->, black!55] ($(r1.north)+(10pt,9pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- ($(r1.north)+(10pt,0pt)$);
+    \draw[->, black!55] ($(r2.north)+(10pt,9pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- ($(r2.north)+(10pt,0pt)$);
+    \draw[->, black!55] ($(rm.north)+(10pt,9pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- ($(rm.north)+(10pt,0pt)$);
+    \draw[->, black!55] ($(bg.west)+(-12pt,0pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- (bg.west);
+    \draw[->, black!55] ($(mix.north)+(0pt,9pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- (mix.north);
+    \draw[->, black!55] ($(mem.south)+(0pt,-9pt)$) node[left, inner sep=1pt, font=\tiny] {$q_t$} -- (mem.south);
     % VAE
     \node[box, right=14pt of zt] (enc) {VAE encoder};
     \node[right=10pt of enc] (xt) {$x_t$};
@@ -52,8 +57,9 @@
     \draw[->] (enc) -- (zt);
     \node[box, right=10pt of zn] (dec) {VAE decoder};
     \draw[->] (zn) -- (dec);
-    \node[right=8pt of dec] {$\hat x_{t+1}$};
+    \node[right=10pt of dec] (xn) {$\hat x_{t+1}$};
+    \draw[->] (dec) -- (xn);
   \end{tikzpicture}
-  \caption{The world theory model as the memory of a pixel world model (the figure of the longer write-up). The shared VAE encodes the picture into the code $z_t$. Each motor command passes through its knobs ($\gamma_i a + o_i$) and follows the rule it is linked to; a rule is a learned code $c_k$ adjusted by a setting $\theta_k$ and computed by the shared action network $u$, the effect equation. The effects are summed into $E_t$, which drives the change of code through the mixing network and the memory through $\rho$, the next-code and memory equations; the background network adds what happens with no command. The networks also read $[z_t, h_t]$ (not drawn). The theory, in orange, is the links, the knobs and the settings; repair edits the theory first.}
+  \caption{Architecture of the World Theory Model (WTM) dynamics module. The shared VAE encodes frame $x_t$ into $z_t$. Each action component $a_{i,t}$ is rescaled ($\gamma_i a_{i,t} + o_i$) and linked via $\ell(i)$ to a rule $(c_k, \theta_k)$, which the shared network $u$ maps to an effect $e_{i,t}$ (Eq.~2). The summed effect $E_t$ drives the next-code prediction through mixing network $\mu$ and background network $g$ (Eq.~4), and updates the LSTM $\rho$ (Eq.~5). Grey arrows indicate conditioning on $q_t = [z_t, h_t]$. Orange components ($\ell, \gamma, o, \theta$) form the editable theory targeted first during repair.}
   \label{fig:model}
 \end{figure*}

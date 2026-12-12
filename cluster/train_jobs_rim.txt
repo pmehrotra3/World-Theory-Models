@@ -1,3 +1,0 @@
-hopper_stand, rim_style, rim_style_normal, series_normal1000.npz, --keep-best --eval-every 250
-reacher_easy, rim_style, rim_style_normal, series_normal1000.npz, --keep-best --eval-every 250
-carracing, rim_style, rim_style_normal, series_normal1000.npz, --keep-best --eval-every 250

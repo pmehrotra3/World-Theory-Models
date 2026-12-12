@@ -1,11 +1,11 @@
 # What this file does:
-#   Summarises the probe scores written by scripts/14_motion_score.py (runs/<task>/<folder>/<world>.csv) into one data
+#   Summarises the probe scores written by scripts/14_motion_score.py (<results folder>/<task>/<folder>/<world>.csv) into one data
 #   file and one Markdown file: per task and held-out set, the mean over worlds and repeats of the latent, pose and
 #   pixel errors of the World Theory Model and World Models at every round, the number of worlds each score is won in,
 #   and the read-out accuracy and floors. Rows named <run>_r1 / _r2 are repeats of <run> and are averaged in.
 # Which scripts use it:
-#   Run it directly after cluster/collect_probe.sh:
-#   python scripts/15_probe_summary.py "<project root>" report_material/probe_data.json report_material/probe_tables.md
+#   Run it directly:
+#   python scripts/15_probe_summary.py results/csv results/probe_data.json results/probe_tables.md
 
 # csv reads the score files; json writes the data file; os and sys handle paths and arguments; glob lists files.
 import csv
@@ -138,7 +138,7 @@ def fmt(value, column, decimals):
 
 # What it does:
 #   The main function: reads every task, writes the data file and the Markdown tables.
-# Inputs: none (command line: project root, output json, output markdown).   Returns: nothing.
+# Inputs: none (command line: the folder of result CSVs, output json, output markdown).   Returns: nothing.
 def main():
     root = sys.argv[1]
     out_json = sys.argv[2]
@@ -159,7 +159,7 @@ def main():
                  "(the floor) is listed per task.")
     lines.append("")
     for task, task_name in TASKS:
-        folder = os.path.join(root, "runs", task, folder_name)
+        folder = os.path.join(root, task, folder_name)
         if not os.path.isdir(folder):
             continue
         scores, floors = read_task(folder)

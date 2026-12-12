@@ -3,7 +3,7 @@
 #   and the friction can be changed. With the standard settings it is the normal world, FingerSpinWM-v0.
 # Which official file it ports:
 #   None (the official World Models code has no such task). It wraps the task of dm_control.suite. The changeable
-#   physics port our own .claude/neotm.py (randomise_physics, make_env).
+#   physics port our own prototype file neotm.py (not part of this repository) (randomise_physics, make_env).
 # NOTE: every environment folder is self-contained on purpose. The other MuJoCo environments have their own copies
 #   of this file, so a change here must be repeated there by hand.
 # Which scripts use it:

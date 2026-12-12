@@ -7,15 +7,33 @@ CS 839 (Fall 2026) final project by Pranav Mehrotra and Aniket Patel, University
 | What | Where |
 |---|---|
 | Code | `algorithms/`, `envs/`, `scripts/`, `configs/`, `tests/` |
-| Executable | `scripts/run_all.sh` (the whole study) and `scripts/run.sh` (one task) |
+| Executable | `scripts/run_all.sh` (every task) and `scripts/run.sh` (one task) |
 | How to run | [Quick start](#quick-start) below, then [How to run it](#how-to-run-it) for every option |
 | Documentation of AI usage | [AI_USAGE.md](AI_USAGE.md) |
 | Report and slides | `report/main.pdf`, `report/slides.pdf` |
-| Results behind every number | `report_material/` |
+| Logged results behind every number | `results/` |
+
+## How the pieces fit
+
+    run the experiment          log the results               collect                 visualise
+    scripts/run.sh       -->    one CSV table per       -->   one JSON data    -->    figures and tables
+    (stages 01 to 08)           changed world                 file                    (what the report shows)
+
+                                scripts/08_fair_test.py       scripts/12_report_      scripts/16_visualize.py
+                                                              data.py
+
+    your own run:               runs/<name>/<task>/           runs/<name>/            runs/<name>/figures/
+                                matched/<world>.csv           results.json            curves.pdf, summary.csv
+
+    the report's results:       results/csv/<task>/...        results/                report/figures/*.pdf
+                                (released in this repo)       report_data.json        report/tables/*.tex
+
+Every number in the report is read from `results/csv/` by these scripts; none is typed in by hand.
 
 ## Quick start
 
-Run these from a terminal, in order. Python 3.10 or newer is needed.
+Run these from a terminal, in order. Python 3.10 or newer is needed (if your system has no `python` command, type
+`python3` in the `python -m venv` line). Every later command uses the Python in `.venv/` by itself.
 
     # 1. Get the code and install it. --recurse-submodules also fetches the official World Models code and
     #    weights, which one test (tests/test_port.py) compares our port against.
@@ -24,22 +42,38 @@ Run these from a terminal, in order. Python 3.10 or newer is needed.
     python -m venv .venv
     .venv/bin/pip install -r requirements.txt
 
-    # 2. Check the install (no GPU needed).
+    # On a Linux machine without a screen, let MuJoCo draw the camera pictures off-screen. egl works with or
+    # without a GPU; osmesa is the alternative if the OSMesa library is installed.
+    export MUJOCO_GL=egl
+
+    # 2. Check the install.
     bash scripts/run_tests.sh
 
-    # 3. Rebuild every table and figure of the report from the released result files (no training).
+    # 3. Rebuild every table and figure of the report from the released results (no training).
     bash scripts/run_all.sh report
 
-    # 4. Run the experiment itself for one task with the two main models (trains from scratch).
-    ALGORITHMS="world_models world_theory_model" bash scripts/run_all.sh --name run1 --only cheetah_run
+    # 4. A small version of the whole experiment: every stage and all seven models, at a small size (a few dozen
+    #    episodes, 20 training steps, short fits after the change, 2 changed worlds, n up to 20). Its numbers
+    #    mean nothing; it shows that every stage works. No GPU is needed.
+    QUICK=1 bash scripts/run_all.sh --name quick --only cheetah_run
 
-    # 5. Run the whole study: all six tasks and all seven models.
+    # 5. The experiment of the report for one task, at full size (trains from scratch; use a GPU).
+    bash scripts/run_all.sh --name run1 --only cheetah_run
+
+    # 6. The whole study: all six tasks at full size.
     bash scripts/run_all.sh --name run1
 
-Step 4 writes its result to `runs/run1/cheetah_run/matched/<change>.csv`: the 10-step prediction error of each model
-after n transitions of each changed world. Steps 4 and 5 train neural networks; use a machine with a GPU. The full
-study in step 5 took about 2,100 core-hours on a cluster. On a Linux machine without a screen, set
-`export MUJOCO_GL=osmesa` (or `egl` with a GPU) before steps 4 and 5 so MuJoCo can draw the camera pictures.
+Steps 4 to 6 run the same stages and end by writing `runs/<name>/figures/curves.pdf` (the 10-step prediction error
+of every model against n, the number of transitions seen of the changed world) and `summary.csv` (the same numbers as
+a table). Steps 5 and 6 are the full-size runs behind the report; they were run on a lab server and a campus
+cluster and take far longer than step 4. `PARALLEL=8` in front of the command runs eight adaptation runs at a time.
+
+These steps were checked on a fresh copy of the repository on a Linux cluster node with 8 CPU cores and no GPU
+(Python 3.12): the install took 2 minutes, step 2 between 7 and 13 minutes, step 3 a few seconds and step 4
+27 minutes. Step 4 was also checked on a node with one GPU.
+
+If you cloned without `--recurse-submodules`, fetch the official World Models code with
+`git submodule update --init` before step 2.
 
 ## What the project is
 
@@ -71,13 +105,14 @@ The question is how many transitions of the changed world each memory needs befo
 
 Each robot task has ten changed worlds: five that touch one motor (dead, weak, crossed with another, reversed, and a
 change of the ground or the joints) and five massive ones (half the motors dead, every motor weak, left and right
-swapped, every motor reversed, gravity or damping changed). The car has eight (pedals crossed, gas weak or dead, brake
-dead, steering reversed or weak, low grip, two at once). They are defined in `envs/<task>/changed.py`.
+swapped, every motor reversed, gravity or damping changed). The car has twelve (pedals crossed, gas weak, dead or stuck
+on, brake dead, steering reversed, weak, dead or stuck to one side, low grip, two at once). They are defined in `envs/<task>/changed.py` and listed in `configs/<task>/experiment.yaml`.
 
 ## The setting of the reported results
 
-- Both memories are trained on 1,000 random-policy episodes of the **normal world only**: no changed or randomised
-  world is ever seen in training, by either model.
+- Every memory is trained on 1,000 random-policy episodes of the **normal world only**: no memory sees a changed or
+  randomised world in training. The shared VAE (the eyes) is trained once per task on frames of the task's training
+  worlds, which vary motor strength, damping and friction but look the same.
 - After the change, both get the same n transitions of random exploration, for n = 0, 1, 5, 20, 50, 100, 500, 2,500
   and 10,000 (the car stops at 100), three times with different random numbers.
 - The fair test (`scripts/08_fair_test.py`) scores every adapted memory on the same 20 fixed held-out episodes of the
@@ -90,68 +125,83 @@ dead, steering reversed or weak, low grip, two at once). They are defined in `en
 - CarRacing explores after the change, and is tested, with the official World Models data-collection controller (the
   policy that made the training data); every episode has its own random track, so the fair test scores every model on
   the same 20 fixed episodes. The World Theory Model's edits on the car are bounded, keep each pedal in its range, and
-  must pass a rollout guard and a training-world check (see `report_material/hyperparameters.md`).
+  must pass a rollout guard and a training-world check (see `results/hyperparameters.md`).
 
-The results, tables, figures and the settings of every run are in `report_material/` (see its README).
+The results, tables and the settings of every run are in `results/` (see its README).
 
 ## How to run it
 
 Install first, as in steps 1 and 2 of the [Quick start](#quick-start). A GPU makes the memory training much faster.
 
-### One command for the whole study
+### One command
 
-`scripts/run_all.sh` runs every stage for every task, in order. `scripts/run.sh` does the same for a single task;
-`run_all.sh` simply loops it over all six.
+`scripts/run.sh <task>` runs every stage of the study for one task. `scripts/run_all.sh` loops it over all six tasks
+and takes the same stage names.
 
     bash scripts/run_all.sh --name run1                      # all six tasks, every stage, into runs/run1/<task>/
     bash scripts/run_all.sh --name run1 --only cheetah_run   # just cheetah, every stage
-    bash scripts/run_all.sh --name run1 vision               # just the VAE stage, every task
     bash scripts/run_all.sh --name run1 memory adapt test    # just these stages, every task
-    bash scripts/run_all.sh report                           # rebuild the report data, tables and figures (no training)
+    bash scripts/run_all.sh report                           # rebuild the report's data, tables and figures (no training)
 
-To run fewer models in the `memory`, `adapt` and `test` stages, set `ALGORITHMS` (default: all seven):
+Settings are read from the environment (all optional):
 
-    ALGORITHMS="world_models world_theory_model" bash scripts/run_all.sh --name run1 memory
+| Setting | What it does | Default |
+|---|---|---|
+| `ALGORITHMS` | the models to run | all seven: `world_models world_theory_model dreamer_style tdmpc2_style rim_style dreamerv3_official tdmpc2_official` |
+| `REPEATS` | the adaptation repeats (different random exploration after the change) | `0 1 2`, as in the report (`0` with `QUICK=1`) |
+| `PARALLEL` | how many adaptation runs and fair tests run at the same time (they share the CPU cores) | `1` |
+| `WORKERS` | worker processes for collecting episodes | the machine's CPU cores |
+| `QUICK` | `QUICK=1` runs a small version of every stage as a check | off |
 
-Everything of a run (data, models, results, logs) goes to `runs/<name>/<task>/`, with the logs in
-`runs/<name>/<task>/logs/`. The run stops at the first stage that fails; re-run with the same `--name` and the
-remaining stages to continue where it stopped.
+For example, the two main models only, eight runs at a time:
+
+    ALGORITHMS="world_models world_theory_model" PARALLEL=8 bash scripts/run_all.sh --name run1 --only cheetah_run
+
+Everything of a run (data, models, results, logs) goes to `runs/<name>/<task>/`, with one log per command in
+`runs/<name>/<task>/logs/`. The run stops at the first stage that fails and names the log to read; re-run with the same
+`--name` and the remaining stages to continue.
 
 ### The stages, and what each one reads and writes
 
 The stages run in this order, each reading the previous one's files. Each calls one or more of the numbered scripts
 in `scripts/` (every script also runs on its own with `--env <task>`; `--help` lists its options). Shared data (the
-episodes, the VAE and the codes) lives under `runs/<name>/<task>/shared/<seed>/`.
+episodes, the VAE and the codes) lives under `runs/<name>/<task>/shared/0/`.
 
 | Stage | Script(s) | Reads | Writes |
 |---|---|---|---|
-| `data` | `01_collect.py` | the task's normal, training and changed worlds | `shared/<seed>/episodes/*.npz` — raw episodes (frames + actions): the normal world, the training worlds, and one held-out set per changed world |
-| `vision` | `02_train_vae.py` | the recorded frames | `shared/<seed>/vae.pt` — the shared VAE (64×64 frame → 32 numbers), plus `vae_train_log.csv` |
-| `encode` | `03_encode.py` | `vae.pt`, the episodes | `shared/<seed>/series.npz` (and `series_normal.npz`, one per changed world) — every frame as its 32-number code |
-| `memory` | `04_train_memory.py`, once per model | `series.npz` | `<algo>/<seed>/memory.pt` — the trained memory of World Models, the World Theory Model and the five rivals (plus `memory_last.pt`, `memory_train_log.csv`) |
-| `controller` *(optional, not in the study)* | `05_train_controller.py` | `vae.pt`, `memory.pt` | `<algo>/<seed>/controller.pt` — a linear controller trained in the dream |
-| `score` *(optional)* | `06_evaluate.py` | the controllers | returns in the normal and changed worlds |
-| `adapt` | `07_adapt.py`, per model × per change | `memory.pt`, fresh changed-world transitions | `<algo>/<seed>/phase2/<change>/round_<n>/memory.pt` — each memory after n = 0, 1, 5, … , 10000 transitions |
-| `test` | `08_fair_test.py`, per change | every adapted `memory.pt`, the held-out episodes | `matched/<change>.csv` — the 10-step error of every model at every n (the headline numbers), beside the "nothing changes" baseline |
-| `figures` | `09_figures.py` | the CSVs (`adapt_results.csv`) | `figures/*.pdf`, `summary_table.csv` — the per-task figures |
+| `data` | `01_collect.py` | the task's worlds | `shared/0/episodes*/` — raw random-policy episodes (frames + actions): the frames the VAE is trained on, 1,000 episodes of the normal world, and one held-out set per changed world |
+| `vision` | `02_train_vae.py` | the recorded frames | `shared/0/vae.pt` — the shared VAE (64×64 frame → 32 numbers) |
+| `encode` | `03_encode.py` | `vae.pt`, the episodes | `shared/0/series_normal1000.npz` (the memories' training data) and one `series_*.npz` per episode set — every frame as its 32-number code |
+| `memory` | `04_train_memory.py`, once per model | `series_normal1000.npz` | `<model>/0/memory.pt` — the trained memory of each model, plus `memory_train_log.csv` |
+| `adapt` | `07_adapt.py`, per model × changed world × repeat | `memory.pt`, fresh changed-world transitions | `<model>/0/phase2/<world>/round_<n>/memory.pt` — each memory after n = 0, 1, 5, … , 10,000 transitions (repeats in `<model>_r1`, `<model>_r2`) |
+| `test` | `08_fair_test.py`, per changed world | every adapted `memory.pt` | **`matched/<world>.csv`** — the logged results: one row per model, repeat and n with its 10-step error, beside the "nothing changes" baseline |
+| `plot` | `12_report_data.py`, `16_visualize.py` | the `matched/*.csv` of every task of the run | `runs/<name>/results.json` (the collected data), `runs/<name>/figures/curves.pdf` and `summary.csv` |
 
-Three more analysis scripts are run on their own (not part of `run_all.sh`'s stages), on a finished run:
+Two more stages are not part of the reported study and run only when named: `controller` (`05_train_controller.py`,
+a linear controller for the two main models, trained in the real environment) and `score` (`06_evaluate.py`, its
+returns in the normal world and in every changed world), for example
+`bash scripts/run.sh cheetah_run --name run1 controller score`.
 
-    python scripts/10_base_check.py --env hopper_stand                    # how well each memory predicts the UNCHANGED world
-    python scripts/14_motion_score.py --env cheetah_run --change Swap03   # pose- and pixel-space scores
-    python scripts/15_probe_summary.py "$PWD" report_material/probe_data.json report_material/probe_tables.md
+To plot a run again without re-running it:
 
-### Rebuild the report, tables and figures from the CSVs (no training)
+    .venv/bin/python scripts/12_report_data.py runs/run1 runs/run1/results.json
+    .venv/bin/python scripts/16_visualize.py --data runs/run1/results.json --out runs/run1/figures
 
-The released results are already in `report_material/`, so the documents rebuild without running anything:
+More analysis scripts were run by hand on the finished runs of the study and are not part of `run.sh`:
+`10_base_check.py` (how well each memory predicts the unchanged world), `11_filmstrip.py` (pictures of predicted
+against real frames) and `14_motion_score.py` (pose- and pixel-space scores); `--help` lists their options.
+`15_probe_summary.py` collects the released probe scores into `results/probe_data.json` and
+`results/probe_tables.md` (the command is in `results/README.md`).
 
-    bash scripts/run_all.sh report                  # -> report_material/report_data.json, tables.md; report/figures/, report/tables/
+### Rebuild the report from the released results (no training)
+
+The result tables of the study are in `results/csv/`, so the report rebuilds without running any experiment:
+
+    bash scripts/run_all.sh report                  # results/csv -> results/report_data.json, results/tables.md -> report/figures/, report/tables/
     (cd report && tectonic -X compile main.tex)      # the course report (ICML layout)
     (cd report && tectonic -X compile slides.tex)    # the lightning-talk slides
 
 ### Tests
-
-The tests are separate from the pipeline; run them once after installing:
 
     bash scripts/run_tests.sh
 
@@ -159,19 +209,20 @@ The tests are separate from the pipeline; run them once after installing:
 
 | Folder or file | What it holds |
 |---|---|
-| `scripts/run.sh`, `scripts/run_tests.sh` | run the experiment, or some of its steps; run every test |
-| `scripts/01_collect.py` … `08_fair_test.py` | the steps of the experiment, numbered in order |
-| `scripts/09_figures.py` … `13_report_tables.py` | figures, the base-model check, the filmstrips, the report data file and its tables |
+| `scripts/run.sh`, `scripts/run_all.sh`, `scripts/run_tests.sh` | run the experiment for one task or all six; run every test |
+| `scripts/01_collect.py` … `08_fair_test.py` | the stages of the experiment, numbered in order |
+| `scripts/12_report_data.py`, `13_report_tables.py`, `16_visualize.py` | collect the result tables into one data file; write the Markdown tables; draw the figures |
+| `scripts/09_figures.py`, `10_base_check.py`, `11_filmstrip.py`, `14_motion_score.py`, `15_probe_summary.py` | further analysis scripts |
 | `algorithms/world_models/` | World Models (a PyTorch port of the original code) and its fine-tuning adaptation |
 | `algorithms/world_theory_model/` | the World Theory Model and its repair (the search over theory edits) |
 | `algorithms/dreamer_style/`, `tdmpc2_style/`, `rim_style/`, `dreamerv3_official/`, `tdmpc2_official/` | the other rivals, one folder each: DreamerV3-style, TD-MPC2-style and RIM-style re-implementations, and the official DreamerV3 and TD-MPC2 world models, all over the same latents (the two official folders hold the vendored official code in `third_party/`, MIT) |
 | `envs/` | one folder per task: its normal world and its changed worlds |
-| `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity, ablation and retraining variants (see `configs/README.md`) |
+| `configs/<task>/` | every size, count and learning rate; `stages/` holds the sensitivity and ablation variants (see `configs/README.md`) |
 | `tests/` | the tests |
-| `cluster/` | HTCondor submit files, job scripts and container recipes (see `cluster/README.md`) |
-| `report/` | the course report and the lightning-talk slides (LaTeX and PDF), with `make_figures.py`, which builds `figures/` and `tables/` from the result files |
+| `results/` | the logged results of the study: the raw CSV tables, the collected data file, the Markdown tables, the hyper-parameters and the findings (see its README) |
+| `report/` | the course report and the lightning-talk slides (LaTeX and PDF); `figures/` and `tables/` are written by `scripts/16_visualize.py` |
 | `AI_USAGE.md` | documentation of AI usage |
-| `report_material/` | the results: tables, data file, the raw CSVs, the filmstrips, hyper-parameters, findings (see its README) |
+| `third_party/WorldModelsExperiments` | the official World Models code and weights (a git submodule), used by one test |
 | `runs/` | made by the scripts, not in git: one folder per run name, then per task |
 
-The two algorithm folders share no code on purpose, so each can be read on its own.
+The algorithm folders share no code on purpose, so each can be read on its own.

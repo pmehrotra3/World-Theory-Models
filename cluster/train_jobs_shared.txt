@@ -1,4 +1,0 @@
-hopper_stand, world_theory_model, wtm_shared, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/hopper_stand/stages/world_theory_model_shared.yaml
-hopper_stand, world_theory_model, wtm_ms_shared, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/hopper_stand/stages/world_theory_model_ms_shared.yaml
-walker_walk, world_theory_model, wtm_shared, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/walker_walk/stages/world_theory_model_shared.yaml
-walker_walk, world_theory_model, wtm_ms_shared, series_normal1000.npz, --keep-best --eval-every 250 --wtm-config configs/walker_walk/stages/world_theory_model_ms_shared.yaml

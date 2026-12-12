@@ -7,7 +7,8 @@
 #   bash scripts/run_tests.sh
 #
 # Note: tests/test_port.py checks the port against the official World Models weights; the official CarRacing code and
-# weights are kept in .claude/references/WorldModelsExperiments (a copy of the carracing part of the public repository).
+# weights are the git submodule third_party/WorldModelsExperiments (the public repository; clone with
+# --recurse-submodules, or run  git submodule update --init).
 
 # Work from the project root (the folder above this one).
 cd "$(dirname "$0")/.."
