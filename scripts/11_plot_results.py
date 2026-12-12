@@ -10,7 +10,7 @@
 # Which scripts use it:
 #   python scripts/11_plot_results.py                                                    # the report's figures and tables
 #   python scripts/11_plot_results.py --data runs/<name>/results.json --out runs/<name>/figures      # your own run
-#   scripts/run_all.sh report  and the  plot  stage of scripts/run.sh call it.
+#   scripts/run.sh calls it (its  plot  stage, and  report  when the report is made).
 
 # argparse reads the command-line arguments.
 import argparse
@@ -863,7 +863,8 @@ def figure_run(data, out):
     # The legend sits under the panels; "tight" keeps it inside the saved picture.
     figure.legend(handles, labels, loc="upper center", ncol=4, fontsize=6, frameon=False, bbox_to_anchor=(0.5, 0.0))
     figure.savefig(os.path.join(out, "curves.pdf"), bbox_inches="tight")
-    print("wrote " + os.path.join(out, "curves.pdf"))
+    figure.savefig(os.path.join(out, "curves.png"), bbox_inches="tight", dpi=200)
+    print("wrote " + os.path.join(out, "curves.pdf") + " and curves.png")
     # The same numbers, and every changed world, as one table next to the figures folder: runs/<name>/results.csv.
     write_results_csv(data, os.path.join(os.path.dirname(os.path.abspath(out)), "results.csv"))
 
@@ -900,7 +901,8 @@ def main():
     table_base(data)
     tables_worlds(data)
     table_ablation(data)
-    write_results_csv(data, os.path.join(ROOT, "results", "results.csv"))
+    # The released results in the layout of a run: results/results.csv and results/figures/curves.pdf, curves.png.
+    figure_run(data, os.path.join(ROOT, "results", "figures"))
     probe_path = os.path.join(ROOT, "results", "probe_data.json")
     if os.path.exists(probe_path):
         with open(probe_path) as probe_file:

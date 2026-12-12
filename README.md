@@ -35,10 +35,10 @@ export MUJOCO_GL=egl
 
 ## Running Experiments
 
-A single command executes the complete experimental pipeline for a given task, including data collection, VAE and dynamics training for all seven models, environment modification, adaptation, evaluation, and plotting:
+A single command executes the complete experimental pipeline, including data collection, VAE and dynamics training for all seven models, environment modification, adaptation, evaluation, and plotting. It runs all six tasks, or a single task when `--task` is given:
 
 ```bash
-bash scripts/run.sh <task> --name <name>
+bash scripts/run.sh --name <name> [--task <task>]
 ```
 
 ### Configuration Options
@@ -47,33 +47,33 @@ Environment variables (`QUICK`, `DEVICE`, `PARALLEL`, and `ALGORITHMS`) should b
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
-| `<task>` | Target environment: `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy`, or `carracing` | Required |
-| `--name <name>` | Run identifier; all outputs are written to `runs/<name>/` | Current date |
+| `--name <name>` | Run identifier; all outputs are written to `runs/<name>/` | Required |
+| `--task <task>` | Target environment: `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy`, or `carracing` | All six tasks, one after the other |
 | `QUICK=1` | Reduced-scale verification run (~30 minutes on 8 CPU cores) to confirm end-to-end execution; metrics are not representative of full-scale results | Full scale |
 | `DEVICE` | Compute backend: `auto`, `gpu`, or `cpu` (`auto` selects a GPU if available) | `auto` |
-| `PARALLEL` | Number of adaptation and evaluation jobs executed concurrently | `1` |
+| `PARALLEL` | Number of adaptation and evaluation jobs executed concurrently. There is no fixed limit; the jobs share the machine's CPU cores, so the largest useful value is the number of cores (e.g., `PARALLEL=8` on an 8-core machine) | `1` |
 | `ALGORITHMS` | Space-separated list of models to evaluate (e.g., `"world_models world_theory_model"`) | All seven |
 
 ### Usage Examples
 
 ```bash
 # Lightweight end-to-end verification (CPU only)
-QUICK=1 bash scripts/run.sh cheetah_run --name quick
+QUICK=1 bash scripts/run.sh --name quick --task cheetah_run
 
 # Full experimental run for a single task
-bash scripts/run.sh cheetah_run --name run1
+bash scripts/run.sh --name run1 --task cheetah_run
 
 # Full experimental run on GPU with 8 parallel workers
-DEVICE=gpu PARALLEL=8 bash scripts/run.sh cheetah_run --name run1
+DEVICE=gpu PARALLEL=8 bash scripts/run.sh --name run1 --task cheetah_run
 
-# Sequential execution across all six tasks
-bash scripts/run_all.sh --name run1
+# Full experimental run across all six tasks
+bash scripts/run.sh --name run1
 ```
 
 ### Outputs and Logging
 
 - **Metrics:** `runs/<name>/results.csv` (follows the schema of `results/results.csv`).
-- **Figures:** `runs/<name>/figures/curves.pdf` (open-loop 10-step prediction error as a function of *n*).
+- **Figures:** `runs/<name>/figures/curves.pdf` and `curves.png` (open-loop 10-step prediction error as a function of *n*; the figure of the reported results is shown under [Results](#results)).
 - **Logs:** `runs/<name>/<task>/logs/` (execution terminates upon the first error and reports the corresponding log file).
 
 > **Note:** Full-scale experiments train all models from scratch and require multiple GPU hours per task. Use `QUICK=1` to validate the environment before launching full runs.
@@ -88,11 +88,15 @@ bash scripts/run_all.sh --name run1
 | 4 | `scripts/04_train_memory.py` | Trains the dynamics modules for all seven models on the unchanged environment |
 | 5 | `scripts/07_adapt.py` | Adapts each model across *n* = 0, 1, 5, …, 10,000 post-change transitions (3 seeds) |
 | 6 | `scripts/08_evaluate_prediction.py` | Evaluates each adapted model on 20 fixed held-out episodes per modified environment |
-| 7 | `scripts/09_collect_results.py`, `scripts/11_plot_results.py` | Aggregates evaluation metrics into `results.csv` and generates `curves.pdf` |
+| 7 | `scripts/09_collect_results.py`, `scripts/11_plot_results.py` | Aggregates evaluation metrics into `results.csv` and generates the `curves` figure |
 
 **Auxiliary scripts:** `scripts/05_train_controller.py` and `scripts/06_evaluate_controller.py` train and evaluate controllers for the WTM and World Models (excluded from the main report). `scripts/10_results_tables.py` formats aggregated results as Markdown tables.
 
-## Results Format
+## Results
+
+The reported results are stored in the same layout as the output of a run: [`results/results.csv`](results/results.csv) and [`results/figures/curves.pdf`](results/figures/curves.pdf).
+
+![Open-loop 10-step prediction error of every model against the number of post-change transitions, one panel per task](results/figures/curves.png)
 
 `results/results.csv` contains one row per (task, modified environment, model) combination, reporting open-loop 10-step prediction error at *n* = 0, 1, 5, 20, 50, 100, 500, 2,500, and 10,000 transitions (CarRacing is evaluated up to *n* = 100).
 
@@ -121,9 +125,9 @@ bash scripts/run_tests.sh
 │   └── tdmpc2_official/      # Official TD-MPC2 dynamics baseline (MIT, in third_party/)
 ├── envs/                     # Environment definitions for all six tasks and 62 modified worlds
 ├── configs/                  # Per-task hyperparameter configurations
-├── scripts/                  # Pipeline scripts, run.sh (single task), and run_all.sh (all tasks)
+├── scripts/                  # Pipeline scripts and run.sh (the single entry point)
 ├── tests/                    # Unit and integration tests
-├── results/                  # Precomputed results.csv
+├── results/                  # Reported results: results.csv and figures/
 ├── report/                   # LaTeX source, figures, tables, and compiled PDF
 └── third_party/              # Original World Models submodule (used for verification tests)
 ```

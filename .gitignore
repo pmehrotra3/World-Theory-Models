@@ -38,4 +38,5 @@ guide/
 # notes stay on disk only. The analysis scripts that run.sh does not use stay on disk only as well.
 results/*
 !results/results.csv
+!results/figures/
 scripts/unused/

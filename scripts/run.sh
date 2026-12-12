@@ -1,6 +1,7 @@
 #!/bin/bash
 # What this file is for:
-#   Runs the experiment of the report for ONE task, by calling the numbered scripts in this folder in order. Every model goes through exactly the same stages.
+#   Runs the experiment of the report, for all six tasks or for one (--task), by calling the numbered scripts in this
+#   folder in order. Every model goes through exactly the same stages.
 #
 #   The stages, in order (each reads the files of the one before):
 #     data       collect random-policy episodes: the frames the VAE is trained on, 1,000 episodes of the normal world
@@ -19,8 +20,9 @@
 #     score      score those controllers in the normal world and in every changed world
 #
 # How to run it (from the project root):
-#   bash scripts/run.sh cheetah_run --name first_try        # the whole experiment, in the folder runs/first_try/
-#   (To continue a run that stopped, add the names of the remaining stages after the name.)
+#   bash scripts/run.sh --name first_try                      # all six tasks, in the folder runs/first_try/
+#   bash scripts/run.sh --name first_try --task cheetah_run   # one task
+#   (To continue a run that stopped, add the names of the remaining stages at the end.)
 #
 # Settings read from the environment (all optional):
 #   ALGORITHMS  the models to run (default: all seven)
@@ -31,9 +33,8 @@
 #   QUICK       QUICK=1 runs a small version of every stage to check that everything works (a few dozen episodes,
 #               20 training steps, short fits after the change, 2 changed worlds, n up to 20, 1 repeat). Its numbers mean nothing.
 #
-# Everything of a run (data, trained models, results and logs) goes to runs/<name>/<task>/. Without --name the name is
-# today's date, so runs on the same day share a folder. The logs are in runs/<name>/<task>/logs/. The run stops at the
-# first command that fails.
+# Everything of a run (data, trained models, results and logs) goes to runs/<name>/<task>/. The logs are in
+# runs/<name>/<task>/logs/. The run stops at the first command that fails.
 
 # Stop at the first error, and treat a missing variable as an error.
 set -eu
@@ -44,20 +45,54 @@ cd "$(dirname "$0")/.."
 PYTHON=python
 if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
 
-# The task is the first argument; the stages are the rest (none = the stages of the study).
-if [ $# -lt 1 ]; then
-  echo "usage: bash scripts/run.sh <task> [--name <name>]"
-  echo "tasks:  carracing cheetah_run walker_walk hopper_stand finger_spin reacher_easy"
+# The six tasks, in the order the study runs them.
+TASKS="cheetah_run walker_walk hopper_stand finger_spin reacher_easy carracing"
+
+# Special target (used when the report is made): rebuild the report's data file, tables and figures from the raw
+# result CSVs in results/csv/, which are kept outside the repository. This runs no experiment.
+if [ "${1:-}" = "report" ]; then
+  if [ ! -d results/csv ]; then
+    echo "results/csv/ is not here: the raw result CSVs of the study are not in the repository (see results/results.csv)."
+    exit 1
+  fi
+  $PYTHON scripts/09_collect_results.py results/csv results/report_data.json
+  $PYTHON scripts/10_results_tables.py results/report_data.json results/tables.md
+  $PYTHON scripts/11_plot_results.py
+  echo "ALL DONE (report)"
+  exit 0
+fi
+
+# The arguments: --name <name> (required), --task <task> (optional: without it, all six tasks run), then, only to
+# continue a run that stopped, the names of the stages still to run.
+NAME=""
+ENV=""
+while [ $# -ge 1 ]; do
+  case "$1" in
+    --name) NAME=$2; shift 2 ;;
+    --task) ENV=$2; shift 2 ;;
+    *) break ;;
+  esac
+done
+if [ -z "$NAME" ]; then
+  echo "usage: bash scripts/run.sh --name <name> [--task <task>]"
+  echo "tasks: $TASKS   (without --task, all six run one after the other)"
   exit 1
 fi
-ENV=$1
-shift
-# The name of this run: --name <name>, or today's date.
-NAME=$(date +%Y-%m-%d)
-if [ $# -ge 2 ] && [ "$1" = "--name" ]; then
-  NAME=$2
-  shift 2
+# No task given: run every task under the same name, one after the other, and stop.
+if [ -z "$ENV" ]; then
+  for TASK in $TASKS; do
+    echo ""
+    echo "## TASK: $TASK"
+    bash scripts/run.sh --name "$NAME" --task $TASK "$@"
+  done
+  echo ""
+  echo "ALL TASKS DONE. The results are in runs/$NAME/results.csv and runs/$NAME/figures/."
+  exit 0
 fi
+case " $TASKS " in
+  *" $ENV "*) ;;
+  *) echo "unknown task: $ENV   (tasks: $TASKS)"; exit 1 ;;
+esac
 STEPS="$*"
 if [ -z "$STEPS" ]; then STEPS="data vision encode memory adapt test plot"; fi
 
