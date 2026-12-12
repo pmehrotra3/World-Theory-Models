@@ -1,98 +1,129 @@
 # World Theory Models
 
-CS 839 (Fall 2026) final project by Pranav Mehrotra and Aniket Patel, University of Wisconsin-Madison.
+**CS 839 (Fall 2026) Final Project**  
+Pranav Mehrotra and Aniket Patel  
+University of Wisconsin–Madison
 
-A World Theory Model (WTM) predicts an environment from camera pictures with a small set of rules, one per action
-component. When the environment changes (for example an actuator is disabled), it repairs the few rules that changed
-instead of retraining everything. We compare it with World Models and five further baselines, all with the same VAE,
-the same training data and the same evaluation: how well does each model predict the changed environment after seeing
-n transitions of it?
+## Overview
 
-| What | Where |
-|---|---|
-| Report | [report/main.pdf](report/main.pdf) |
-| Results | [results/results.csv](results/results.csv) |
-| Documentation of AI usage | [AI_USAGE.md](AI_USAGE.md) |
-| Code | `algorithms/`, `envs/`, `scripts/`, `configs/`, `tests/` |
+A **World Theory Model (WTM)** models pixel-based environments using an explicit, editable set of action-conditioned rules, with one rule per action component. When the environment undergoes a dynamics shift (such as a disabled, weakened, or swapped actuator), the WTM repairs only the affected rules rather than retraining the entire dynamics network from scratch.
 
-## Setup
+This repository benchmarks WTMs against **World Models** and five additional dynamics baselines (**DreamerV3-style**, **TD-MPC2-style**, **RIM**, official **DreamerV3 RSSM**, and official **TD-MPC2 dynamics**). All models share the same Variational Autoencoder (VAE), training data, and evaluation protocol: open-loop 10-step prediction error after observing $n$ transitions from the modified environment.
 
-Python 3.10 or newer.
+| Artifact | Location |
+| :--- | :--- |
+| Technical Report | [`report/main.pdf`](report/main.pdf) |
+| Experimental Results | [`results/results.csv`](results/results.csv) |
+| AI Usage Documentation | [`AI_USAGE.md`](AI_USAGE.md) |
+| Source Code | `algorithms/`, `envs/`, `scripts/`, `configs/`, `tests/` |
 
-    git clone --recurse-submodules https://github.com/pmehrotra3/World-Theory-Models.git
-    cd World-Theory-Models
-    python -m venv .venv
-    .venv/bin/pip install -r requirements.txt
-    export MUJOCO_GL=egl          # on a Linux machine without a screen
+---
 
-## Run
+## Installation
 
-One command runs the whole experiment for a task: it collects the data, trains the VAE and the seven models, changes
-the environment, lets every model adapt, evaluates them and writes the results.
+Python 3.10 or newer is required.
 
-    bash scripts/run.sh <task> --name <name>
+```bash
+git clone --recurse-submodules https://github.com/pmehrotra3/World-Theory-Models.git
+cd World-Theory-Models
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
 
-| Option | Meaning | Default |
-|---|---|---|
-| `<task>` | `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy` or `carracing` | required |
-| `--name <name>` | the name of the run; everything is written to `runs/<name>/` | today's date |
-| `QUICK=1` | a small version of the experiment (about half an hour on 8 CPU cores) that checks that everything works; its numbers mean nothing | full size |
-| `DEVICE=auto`, `gpu` or `cpu` | `auto` uses a GPU if the machine has one and the CPU otherwise | `auto` |
-| `PARALLEL=8` | how many adaptation runs and evaluations run at the same time | `1` |
-| `ALGORITHMS="..."` | the models to run, for example `"world_models world_theory_model"` | all seven |
+# Required on headless Linux systems
+export MUJOCO_GL=egl
+```
 
-`QUICK`, `DEVICE`, `PARALLEL` and `ALGORITHMS` go in front of the command. Examples:
+## Running Experiments
 
-    QUICK=1 bash scripts/run.sh cheetah_run --name quick       # a quick check, no GPU needed
-    bash scripts/run.sh cheetah_run --name run1                # the experiment of the report for one task
-    DEVICE=gpu PARALLEL=8 bash scripts/run.sh cheetah_run --name run1
-    bash scripts/run_all.sh --name run1                        # all six tasks, one after the other
+A single command executes the complete experimental pipeline for a given task, including data collection, VAE and dynamics training for all seven models, environment modification, adaptation, evaluation, and plotting:
 
-**Output.** `runs/<name>/results.csv` holds the results of the run in the same layout as
-[results/results.csv](results/results.csv), and `runs/<name>/figures/curves.pdf` shows the error of every model
-against n. Logs are in `runs/<name>/<task>/logs/`; the run stops at the first command that fails and names its log.
+```bash
+bash scripts/run.sh <task> --name <name>
+```
 
-The full-size experiment trains from scratch and takes many GPU hours per task; use `QUICK=1` to see every step work.
+### Configuration Options
 
-## What the command runs
+Environment variables (`QUICK`, `DEVICE`, `PARALLEL`, and `ALGORITHMS`) should be specified before the command.
 
-| Step | Script | What it does |
-|---|---|---|
-| 1 | `scripts/01_collect.py` | records random-policy episodes of the unchanged environment and of every changed one |
-| 2 | `scripts/02_train_vae.py` | trains the VAE shared by all models (64x64 frame to 32 numbers) |
-| 3 | `scripts/03_encode.py` | turns every recorded frame into its 32-number code |
-| 4 | `scripts/04_train_memory.py` | trains the dynamics of each of the seven models on the unchanged environment |
-| 5 | `scripts/07_adapt.py` | changes the environment and lets every model adapt to n = 0, 1, 5, ... , 10,000 transitions (three seeds) |
-| 6 | `scripts/08_evaluate_prediction.py` | scores every adapted model on the same 20 held-out episodes of each changed environment |
-| 7 | `scripts/09_collect_results.py`, `scripts/11_plot_results.py` | collects the scores and writes `results.csv` and `curves.pdf` |
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `<task>` | Target environment: `cheetah_run`, `walker_walk`, `hopper_stand`, `finger_spin`, `reacher_easy`, or `carracing` | Required |
+| `--name <name>` | Run identifier; all outputs are written to `runs/<name>/` | Current date |
+| `QUICK=1` | Reduced-scale verification run (~30 minutes on 8 CPU cores) to confirm end-to-end execution; metrics are not representative of full-scale results | Full scale |
+| `DEVICE` | Compute backend: `auto`, `gpu`, or `cpu` (`auto` selects a GPU if available) | `auto` |
+| `PARALLEL` | Number of adaptation and evaluation jobs executed concurrently | `1` |
+| `ALGORITHMS` | Space-separated list of models to evaluate (e.g., `"world_models world_theory_model"`) | All seven |
 
-`scripts/05_train_controller.py` and `scripts/06_evaluate_controller.py` train and score a controller for the two
-main models; they are not part of the reported experiment. `scripts/10_results_tables.py` writes the scores as
-Markdown tables.
+### Usage Examples
 
-## Results
+```bash
+# Lightweight end-to-end verification (CPU only)
+QUICK=1 bash scripts/run.sh cheetah_run --name quick
 
-[results/results.csv](results/results.csv) has one row per task, changed environment and model, with the 10-step
-prediction error after n = 0, 1, 5, 20, 50, 100, 500, 2,500 and 10,000 transitions (CarRacing stops at 100). The
-values are means over three seeds; lower is better. Rows marked `ALL (mean)` are the means over a task's changed
-environments, as plotted in the report. `Nothing changes` is the reference that predicts that the picture stays the
-same.
+# Full experimental run for a single task
+bash scripts/run.sh cheetah_run --name run1
 
-## Tests
+# Full experimental run on GPU with 8 parallel workers
+DEVICE=gpu PARALLEL=8 bash scripts/run.sh cheetah_run --name run1
 
-    bash scripts/run_tests.sh
+# Sequential execution across all six tasks
+bash scripts/run_all.sh --name run1
+```
 
-## Repository layout
+### Outputs and Logging
 
-    algorithms/     the seven models, one folder each
-        world_theory_model/     our model and its repair process
-        world_models/           World Models (PyTorch port of the original code)
-        dreamer_style/  tdmpc2_style/  rim_style/     our implementations of three baselines
-        dreamerv3_official/  tdmpc2_official/          baselines built on official code (in their third_party/, MIT)
-    envs/           the six tasks: the unchanged environment and the changed ones of each
-    configs/        every setting, one folder per task
-    scripts/        the steps of the experiment, run.sh (one task) and run_all.sh (all tasks)
-    tests/          the tests
-    results/        results.csv
-    report/         the report (LaTeX and PDF) with its figures and tables
-    third_party/    the original World Models code and weights (a git submodule), used by one test
+- **Metrics:** `runs/<name>/results.csv` (follows the schema of `results/results.csv`).
+- **Figures:** `runs/<name>/figures/curves.pdf` (open-loop 10-step prediction error as a function of $n$).
+- **Logs:** `runs/<name>/<task>/logs/` (execution terminates upon the first error and reports the corresponding log file).
+
+> **Note:** Full-scale experiments train all models from scratch and require multiple GPU hours per task. Use `QUICK=1` to validate the environment before launching full runs.
+
+## Experimental Pipeline
+
+| Stage | Script(s) | Description |
+| :--- | :--- | :--- |
+| 1 | `scripts/01_collect.py` | Collects random-policy episodes in the unchanged and modified environments |
+| 2 | `scripts/02_train_vae.py` | Trains the shared VAE mapping $64 \times 64$ RGB frames to 32-dimensional latent vectors |
+| 3 | `scripts/03_encode.py` | Encodes all collected frames into 32-dimensional latent representations |
+| 4 | `scripts/04_train_memory.py` | Trains the dynamics modules for all seven models on the unchanged environment |
+| 5 | `scripts/07_adapt.py` | Adapts each model across $n \in \{0, 1, 5, \dots, 10{,}000\}$ post-change transitions (3 seeds) |
+| 6 | `scripts/08_evaluate_prediction.py` | Evaluates each adapted model on 20 fixed held-out episodes per modified environment |
+| 7 | `scripts/09_collect_results.py`, `scripts/11_plot_results.py` | Aggregates evaluation metrics into `results.csv` and generates `curves.pdf` |
+
+**Auxiliary scripts:** `scripts/05_train_controller.py` and `scripts/06_evaluate_controller.py` train and evaluate controllers for the WTM and World Models (excluded from the main report). `scripts/10_results_tables.py` formats aggregated results as Markdown tables.
+
+## Results Format
+
+`results/results.csv` contains one row per (task, modified environment, model) combination, reporting open-loop 10-step prediction error at $n \in \{0, 1, 5, 20, 50, 100, 500, 2{,}500, 10{,}000\}$ transitions (CarRacing is evaluated up to $n = 100$).
+
+- All reported values are means over three random seeds (lower is better).
+- Rows labeled `ALL (mean)` represent the task-level average across all modified environments, corresponding to the curves in the report.
+- `Nothing changes` is a static reference baseline that predicts no state transition from the current frame.
+
+## Testing
+
+To execute the test suite:
+
+```bash
+bash scripts/run_tests.sh
+```
+
+## Repository Structure
+
+```text
+├── algorithms/
+│   ├── world_theory_model/   # World Theory Model architecture and structured repair algorithm
+│   ├── world_models/         # PyTorch implementation of World Models
+│   ├── dreamer_style/        # Compact DreamerV3-style baseline
+│   ├── tdmpc2_style/         # Compact TD-MPC2-style baseline
+│   ├── rim_style/            # RIM baseline (our implementation)
+│   ├── dreamerv3_official/   # Official DreamerV3 RSSM baseline (MIT, in third_party/)
+│   └── tdmpc2_official/      # Official TD-MPC2 dynamics baseline (MIT, in third_party/)
+├── envs/                     # Environment definitions for all six tasks and 62 modified worlds
+├── configs/                  # Per-task hyperparameter configurations
+├── scripts/                  # Pipeline scripts, run.sh (single task), and run_all.sh (all tasks)
+├── tests/                    # Unit and integration tests
+├── results/                  # Precomputed results.csv
+├── report/                   # LaTeX source, figures, tables, and compiled PDF
+└── third_party/              # Original World Models submodule (used for verification tests)
+```
