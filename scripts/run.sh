@@ -1,7 +1,6 @@
 #!/bin/bash
 # What this file is for:
-#   Runs the experiment of the report for ONE task, or only some of its stages, by calling the numbered scripts in this
-#   folder in order. Every model goes through exactly the same stages.
+#   Runs the experiment of the report for ONE task, by calling the numbered scripts in this folder in order. Every model goes through exactly the same stages.
 #
 #   The stages, in order (each reads the files of the one before):
 #     data       collect random-policy episodes: the frames the VAE is trained on, 1,000 episodes of the normal world
@@ -12,22 +11,22 @@
 #     adapt      change the world and let every memory adapt to n = 0, 1, 5, ... transitions of it (3 repeats)
 #     test       the evaluation: the 10-step prediction error of every adapted memory, on the same held-out episodes
 #                -> runs/<name>/<task>/matched/<world>.csv   (the logged results, one table per changed world)
-#     plot       collect those tables into runs/<name>/results.json and draw runs/<name>/figures/
+#     plot       collect those tables into runs/<name>/results.json, write runs/<name>/results.csv (the results as
+#                one table) and draw runs/<name>/figures/curves.pdf
 #
 #   Two more stages exist but are not part of the reported study, so they only run when named:
 #     controller train the linear controller of the two main models
 #     score      score those controllers in the normal world and in every changed world
 #
 # How to run it (from the project root):
-#   bash scripts/run.sh cheetah_run                         # every stage of the study
-#   bash scripts/run.sh cheetah_run adapt test plot         # only these stages
-#   bash scripts/run.sh cheetah_run --name first_try        # every stage, in the folder runs/first_try/
-#   bash scripts/run.sh cheetah_run --name first_try test   # one stage of an earlier named run
+#   bash scripts/run.sh cheetah_run --name first_try        # the whole experiment, in the folder runs/first_try/
+#   (To continue a run that stopped, add the names of the remaining stages after the name.)
 #
 # Settings read from the environment (all optional):
 #   ALGORITHMS  the models to run (default: all seven)
 #   REPEATS     the adaptation repeats (default "0 1 2", as in the report; "0" with QUICK=1)
 #   PARALLEL    how many adaptation runs and evaluations to run at the same time (default 1)
+#   DEVICE      auto (default: a GPU when the machine has one, else the CPU), gpu (stop if there is no GPU) or cpu
 #   WORKERS     worker processes for collecting episodes (default: the number of CPU cores of this machine)
 #   QUICK       QUICK=1 runs a small version of every stage to check that everything works (a few dozen episodes,
 #               20 training steps, short fits after the change, 2 changed worlds, n up to 20, 1 repeat). Its numbers mean nothing.
@@ -47,9 +46,8 @@ if [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
 
 # The task is the first argument; the stages are the rest (none = the stages of the study).
 if [ $# -lt 1 ]; then
-  echo "usage: bash scripts/run.sh <task> [--name <name>] [stages...]"
+  echo "usage: bash scripts/run.sh <task> [--name <name>]"
   echo "tasks:  carracing cheetah_run walker_walk hopper_stand finger_spin reacher_easy"
-  echo "stages: data vision encode memory adapt test plot     (optional: controller score)"
   exit 1
 fi
 ENV=$1
@@ -74,6 +72,13 @@ DEFAULT_REPEATS="0 1 2"
 if [ "$QUICK" = "1" ]; then DEFAULT_REPEATS="0"; fi
 REPEATS=${REPEATS:-$DEFAULT_REPEATS}
 PARALLEL=${PARALLEL:-1}
+# The device for training and adapting: auto finds a GPU by itself and falls back to the CPU; gpu and cpu force one.
+DEVICE=${DEVICE:-auto}
+case $DEVICE in
+  auto|gpu|cpu) ;;
+  *) echo "DEVICE must be auto, gpu or cpu (got: $DEVICE)"; exit 1 ;;
+esac
+export WTM_DEVICE=$DEVICE
 # Worker processes for collecting episodes: the CPU cores this process may use.
 WORKERS=${WORKERS:-$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN)}
 # The sizes of the study; QUICK=1 replaces them with small ones (see the top of this file).

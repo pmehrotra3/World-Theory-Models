@@ -6,7 +6,7 @@
 #        no number in the report is typed in by hand (the report \input{}s the tables).
 #     2. Your own run (--data and --out): reads the data file of a run made by scripts/run.sh and writes, for whatever
 #        tasks and models that run has, the error curves (curves.pdf: 10-step error against n, one panel per task)
-#        and the same numbers as a table (summary.csv).
+#        and the same numbers as one table (results.csv, next to the figures folder).
 # Which scripts use it:
 #   python scripts/11_plot_results.py                                                    # the report's figures and tables
 #   python scripts/11_plot_results.py --data runs/<name>/results.json --out runs/<name>/figures      # your own run
@@ -757,11 +757,57 @@ def table_probe(probe):
 
 
 # What it does:
+#   Writes the results as ONE table (results.csv): for every task and model the mean 10-step prediction error at every
+#   n, as the mean over the task's changed worlds ("ALL (mean)") and for every changed world. Mean over the adaptation
+#   seeds; lower is better; an empty cell means that n was not run (the car stops at 100).
+# Inputs:
+#   data: the results data (scripts/09_collect_results.py).   path: string, the CSV file to write.
+# Returns: nothing (writes the file).
+def write_results_csv(data, path):
+    all_ns = [0, 1, 5, 20, 50, 100, 500, 2500, 10000]
+    names = MODELS + [["nothing_changes", "Nothing changes"]]
+    header = ["task", "changed_world", "model"]
+    for n in all_ns:
+        header.append("error_n%d" % n)
+    lines = [",".join(header)]
+    for key, task_name in TASKS:
+        if key not in data["tasks"]:
+            continue
+        task = data["tasks"][key]
+        matched = task["sets"]["matched"]
+        # First the mean over the task's changed worlds, then one block per changed world.
+        blocks = [["ALL (mean)", matched["mean"]]]
+        for world in task["worlds"]:
+            of_world = {}
+            for model, label in names:
+                if model in matched["per_world"] and world in matched["per_world"][model]:
+                    of_world[model] = matched["per_world"][model][world]
+            blocks.append([world, of_world])
+        for world, values in blocks:
+            for model, label in names:
+                if model not in values:
+                    continue
+                # The two baselines built on official code say so in the table.
+                if model.endswith("_official_normal"):
+                    label = label + " (official)"
+                cells = [key, world, label]
+                for n in all_ns:
+                    if n in task["ns"] and values[model][task["ns"].index(n)] is not None:
+                        cells.append("%.3f" % values[model][task["ns"].index(n)])
+                    else:
+                        cells.append("")
+                lines.append(",".join(cells))
+    with open(path, "w") as table_file:
+        table_file.write("\n".join(lines) + "\n")
+    print("wrote " + path)
+
+
+# What it does:
 #   Draws the results of one run made by scripts/run.sh: the 10-step error against n for every task the run has, one
 #   line per model, with the "nothing changes" baseline dashed; and writes the same numbers as a table.
 # Inputs:
 #   data: the run's data (scripts/09_collect_results.py).   out: string, the folder to write to.
-# Returns: nothing (writes <out>/curves.pdf and <out>/summary.csv).
+# Returns: nothing (writes <out>/curves.pdf and, next to <out>, results.csv).
 def figure_run(data, out):
     os.makedirs(out, exist_ok=True)
     # The tasks this run has, in report order.
@@ -777,7 +823,6 @@ def figure_run(data, out):
     for index in range(2, len(MODELS)):
         colors[MODELS[index][0]] = COLOR_RIVALS[index - 2]
     figure, axes = plt.subplots(1, len(present), figsize=(max(4.8, 3.2 * len(present)), 3.0), squeeze=False)
-    rows = ["task,model,n,error_mean1to10"]
     for index in range(len(present)):
         key, name = present[index]
         task = data["tasks"][key]
@@ -793,9 +838,6 @@ def figure_run(data, out):
                 axis.axhline(means[model][0], color="#444444", linewidth=1.0, linestyle=":", label=label)
             else:
                 axis.plot(positions, means[model], color=colors[model], marker="o", markersize=3, linewidth=1.4, label=label)
-            for position in positions:
-                if means[model][position] is not None:
-                    rows.append(key + "," + label + "," + str(ns[position]) + "," + str(means[model][position]))
         labels = []
         for n in ns:
             if n >= 1000:
@@ -821,9 +863,9 @@ def figure_run(data, out):
     # The legend sits under the panels; "tight" keeps it inside the saved picture.
     figure.legend(handles, labels, loc="upper center", ncol=4, fontsize=6, frameon=False, bbox_to_anchor=(0.5, 0.0))
     figure.savefig(os.path.join(out, "curves.pdf"), bbox_inches="tight")
-    with open(os.path.join(out, "summary.csv"), "w") as table_file:
-        table_file.write("\n".join(rows) + "\n")
-    print("wrote " + os.path.join(out, "curves.pdf") + " and " + os.path.join(out, "summary.csv"))
+    print("wrote " + os.path.join(out, "curves.pdf"))
+    # The same numbers, and every changed world, as one table next to the figures folder: runs/<name>/results.csv.
+    write_results_csv(data, os.path.join(os.path.dirname(os.path.abspath(out)), "results.csv"))
 
 
 # What it does:
@@ -858,6 +900,7 @@ def main():
     table_base(data)
     tables_worlds(data)
     table_ablation(data)
+    write_results_csv(data, os.path.join(ROOT, "results", "results.csv"))
     probe_path = os.path.join(ROOT, "results", "probe_data.json")
     if os.path.exists(probe_path):
         with open(probe_path) as probe_file:

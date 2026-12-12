@@ -181,8 +181,11 @@ def pick_device(compute_config):
     # because asking through PyTorch would open every GPU, which fails when one of them is full. The choice is made
     # visible as the only GPU of this process. This must happen before PyTorch touches a GPU.
     # A machine without an NVIDIA GPU has no nvidia-smi: nothing to choose, the CPU is used below.
-    if (compute_config["device"] == "cuda" and "CUDA_VISIBLE_DEVICES" not in os.environ
-            and shutil.which("nvidia-smi") is not None):
+    # WTM_DEVICE (set by DEVICE=... in front of scripts/run.sh) chooses the device: "auto" uses a GPU when the machine
+    # has one and the CPU otherwise, "cpu" always uses the CPU, "gpu" stops with an error when no GPU is usable.
+    choice = os.environ.get("WTM_DEVICE", "auto")
+    wants_gpu = compute_config["device"] == "cuda" and choice != "cpu"
+    if wants_gpu and "CUDA_VISIBLE_DEVICES" not in os.environ and shutil.which("nvidia-smi") is not None:
         answer = subprocess.run(["nvidia-smi", "--query-gpu=uuid,memory.free", "--format=csv,noheader,nounits"],
                                 capture_output=True, text=True, check=False)
         best_uuid = None
@@ -196,7 +199,9 @@ def pick_device(compute_config):
         if best_uuid is not None:
             os.environ["CUDA_VISIBLE_DEVICES"] = best_uuid
     # Check whether the config asks for a GPU and one is usable.
-    if compute_config["device"] == "cuda" and torch.cuda.is_available():
+    if choice == "gpu" and not torch.cuda.is_available():
+        raise SystemExit("DEVICE=gpu was asked for, but PyTorch finds no usable GPU on this machine.")
+    if wants_gpu and torch.cuda.is_available():
         # The chosen GPU is the first (and only) visible one.
         device = torch.device("cuda:0")
     else:

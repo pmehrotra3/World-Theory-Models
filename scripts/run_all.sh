@@ -24,15 +24,12 @@
 # How to run it (from the project root):
 #   bash scripts/run_all.sh                          # every task, every stage (the whole study)
 #   bash scripts/run_all.sh --name run1              # the same, in runs/run1/<task>/
-#   bash scripts/run_all.sh --name run1 vision       # only the VAE stage, every task
-#   bash scripts/run_all.sh --name run1 memory adapt test   # only these stages, every task
 #   bash scripts/run_all.sh --only cheetah_run       # every stage, this one task only
-#   bash scripts/run_all.sh report                   # rebuild the report data, tables and figures from the CSVs
 #
-#   To run fewer models in the memory/adapt/test stages, set ALGORITHMS (default: all seven), e.g.
-#   ALGORITHMS="world_models world_theory_model" bash scripts/run_all.sh --name run1 memory
+#   To run fewer models, set ALGORITHMS (default: all seven), e.g.
+#   ALGORITHMS="world_models world_theory_model" bash scripts/run_all.sh --name run1
 #
-# The run stops at the first task/stage that fails; re-run with the same --name and the remaining stages to continue.
+# The run stops at the first task/stage that fails; re-run with the same --name (and the names of the remaining stages) to continue.
 
 # Stop at the first error, and treat a missing variable as an error.
 set -eu
@@ -90,4 +87,4 @@ for TASK in $TASKS; do
 done
 
 echo ""
-echo "ALL TASKS DONE. Rebuild the report tables and figures with:  bash scripts/run_all.sh report"
+echo "ALL TASKS DONE. The results are in runs/<name>/results.csv and runs/<name>/figures/curves.pdf."

@@ -10,7 +10,6 @@
 
 # json reads the data file; sys reads the arguments.
 import json
-import os
 import sys
 data = json.load(open(sys.argv[1]))
 out = open(sys.argv[2], "w")
@@ -251,54 +250,3 @@ if "hedged" in data and data["hedged"]:
         w()
 out.close()
 print("written", sys.argv[2])
-
-
-# The main result as ONE table (results.csv, next to the Markdown file): for every task and model the mean 10-step
-# prediction error at every n, as the mean over the task's changed worlds ("ALL (mean)") and for every changed world.
-# Mean over the adaptation seeds; lower is better; an empty cell means that n was not run (the car stops at 100).
-SUMMARY_TASKS = ["cheetah_run", "finger_spin", "reacher_easy", "carracing", "hopper_stand", "walker_walk"]
-SUMMARY_MODELS = [["world_theory_model_normal", "WTM (ours)"], ["world_models_normal", "World Models"],
-                  ["dreamer_style_normal", "DreamerV3-style"], ["tdmpc2_style_normal", "TD-MPC2-style"],
-                  ["rim_style_normal", "RIM"], ["dreamerv3_official_normal", "DreamerV3 RSSM (official)"],
-                  ["tdmpc2_official_normal", "TD-MPC2 dynamics (official)"], ["nothing_changes", "Nothing changes"]]
-SUMMARY_NS = [0, 1, 5, 20, 50, 100, 500, 2500, 10000]
-
-
-# What it does:
-#   One line of results.csv: the errors of one model at every n of SUMMARY_NS.
-# Inputs:
-#   task_name, world_name, model_name: strings.   ns: the task's list of n.   values: the errors, one per n of ns.
-# Returns:
-#   string (one CSV line, no newline).
-def summary_line(task_name, world_name, model_name, ns, values):
-    cells = [task_name, world_name, model_name]
-    for n in SUMMARY_NS:
-        if n in ns and values[ns.index(n)] is not None:
-            cells.append("%.3f" % values[ns.index(n)])
-        else:
-            cells.append("")
-    return ",".join(cells)
-
-
-summary_path = os.path.join(os.path.dirname(os.path.abspath(sys.argv[2])), "results.csv")
-summary_lines = []
-header = ["task", "changed_world", "model"]
-for n in SUMMARY_NS:
-    header.append("error_n%d" % n)
-summary_lines.append(",".join(header))
-for task in SUMMARY_TASKS:
-    if task not in data["tasks"]:
-        continue
-    entry = data["tasks"][task]
-    matched = entry["sets"]["matched"]
-    for model, model_name in SUMMARY_MODELS:
-        if model in matched["mean"]:
-            summary_lines.append(summary_line(task, "ALL (mean)", model_name, entry["ns"], matched["mean"][model]))
-    for world in entry["worlds"]:
-        for model, model_name in SUMMARY_MODELS:
-            if model in matched["per_world"] and world in matched["per_world"][model]:
-                summary_lines.append(summary_line(task, world, model_name, entry["ns"], matched["per_world"][model][world]))
-summary_file = open(summary_path, "w")
-summary_file.write("\n".join(summary_lines) + "\n")
-summary_file.close()
-print("written", summary_path)
